@@ -52,6 +52,8 @@ const DEFAULT_SETTINGS: AppSettings = {
   quotaBytes: DEFAULT_QUOTA_BYTES,
   leftWidth: 470,
   pageMargin: 64,
+  saveMode: 'auto',
+  autoSaveSeconds: 5,
   currentProjectId: null,
   lastBackupAt: null
 }
@@ -246,6 +248,8 @@ export class NotesDatabase {
       quotaBytes: this.getSetting('quotaBytes', DEFAULT_SETTINGS.quotaBytes),
       leftWidth: this.getSetting('leftWidth', DEFAULT_SETTINGS.leftWidth),
       pageMargin: this.getSetting('pageMargin', DEFAULT_SETTINGS.pageMargin),
+      saveMode: this.getSetting('saveMode', DEFAULT_SETTINGS.saveMode),
+      autoSaveSeconds: this.getSetting('autoSaveSeconds', DEFAULT_SETTINGS.autoSaveSeconds),
       currentProjectId: this.getSetting('currentProjectId', null),
       lastBackupAt: this.getSetting('lastBackupAt', null)
     }
@@ -270,6 +274,12 @@ export class NotesDatabase {
     }
     if (patch.pageMargin !== undefined) {
       this.setSetting('pageMargin', Math.min(160, Math.max(24, Math.round(patch.pageMargin))))
+    }
+    if (patch.saveMode !== undefined) {
+      this.setSetting('saveMode', patch.saveMode === 'manual' ? 'manual' : 'auto')
+    }
+    if (patch.autoSaveSeconds !== undefined) {
+      this.setSetting('autoSaveSeconds', Math.min(60, Math.max(1, Math.round(patch.autoSaveSeconds))))
     }
     if (patch.currentProjectId !== undefined) this.setSetting('currentProjectId', patch.currentProjectId)
     if (patch.lastBackupAt !== undefined) this.setSetting('lastBackupAt', patch.lastBackupAt)

@@ -24,6 +24,8 @@ import type {
 import { EditorPane } from './components/EditorPane'
 import { ExportDialog } from './components/ExportDialog'
 import { MoveNoteDialog } from './components/MoveNoteDialog'
+import { NewNoteDialog } from './components/NewNoteDialog'
+import { QuickCaptureDialog } from './components/QuickCaptureDialog'
 import { CombinedSidebar, type NavigationMode } from './components/CombinedSidebar'
 import { ProjectDialog } from './components/ProjectDialog'
 import { SettingsDialog } from './components/SettingsDialog'
@@ -71,10 +73,12 @@ export default function App() {
   const [leftWidth, setLeftWidth] = useState(470)
   const [loading, setLoading] = useState(true)
   const [listLoading, setListLoading] = useState(false)
-  const [settingsDialog, setSettingsDialog] = useState<'general' | 'storage' | null>(null)
+  const [settingsDialog, setSettingsDialog] = useState<'general' | 'storage' | 'changelog' | null>(null)
   const [projectDialog, setProjectDialog] = useState<'manage' | 'create' | null>(null)
   const [exportOpen, setExportOpen] = useState(false)
   const [moveOpen, setMoveOpen] = useState(false)
+  const [newNoteDialogOpen, setNewNoteDialogOpen] = useState(false)
+  const [quickCaptureOpen, setQuickCaptureOpen] = useState(false)
   const [confirmState, setConfirmState] = useState<ConfirmState>(null)
   const [toast, setToast] = useState<ToastState | null>(null)
   const toastTimer = useRef<number | null>(null)
@@ -286,10 +290,6 @@ export default function App() {
     } catch (error) {
       showError(error)
     }
-  }
-
-  async function openDailyReview() {
-    await createNote('daily_review')
   }
 
   async function quickCapture(text: string) {
@@ -706,9 +706,8 @@ export default function App() {
           onTypeFilter={setTypeFilter}
           onTagFilter={setSelectedTag}
           onSelectNote={setSelectedNoteId}
-          onNewNote={(type) => void createNote(type)}
-          onDailyReview={() => void openDailyReview()}
-          onQuickCapture={quickCapture}
+          onOpenNewNoteDialog={() => setNewNoteDialogOpen(true)}
+          onOpenQuickCapture={() => setQuickCaptureOpen(true)}
           onDeleteNote={(note, permanent) => requestDelete(note, permanent)}
           onBatchDelete={(items, permanent) => requestBatchDelete(items, permanent)}
           onEmptyTrash={() =>
@@ -746,6 +745,8 @@ export default function App() {
           project={currentProject}
           pageMargin={snapshot.settings.pageMargin}
           onPageMarginChange={(value) => void updateSettings({ pageMargin: value })}
+          saveMode={snapshot.settings.saveMode}
+          autoSaveSeconds={snapshot.settings.autoSaveSeconds}
           onSave={saveNote}
           onSaved={onNoteSaved}
           onDelete={() => {
@@ -830,6 +831,21 @@ export default function App() {
           currentProject={currentProject}
           onClose={() => setMoveOpen(false)}
           onMove={moveNote}
+        />
+      )}
+
+      {newNoteDialogOpen && (
+        <NewNoteDialog
+          onClose={() => setNewNoteDialogOpen(false)}
+          onSelect={(type) => void createNote(type)}
+        />
+      )}
+
+      {quickCaptureOpen && (
+        <QuickCaptureDialog
+          date={selectedDate}
+          onClose={() => setQuickCaptureOpen(false)}
+          onSave={quickCapture}
         />
       )}
 

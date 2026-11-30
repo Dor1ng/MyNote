@@ -69,6 +69,8 @@ export interface AppSettings {
   quotaBytes: number
   leftWidth: number
   pageMargin: number
+  saveMode: 'auto' | 'manual'
+  autoSaveSeconds: number
   currentProjectId: string | null
   lastBackupAt: string | null
 }

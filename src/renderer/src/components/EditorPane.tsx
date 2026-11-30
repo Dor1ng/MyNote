@@ -30,6 +30,7 @@ import {
   MoreHorizontal,
   MoveRight,
   Redo2,
+  Save,
   Strikethrough,
   Table2,
   Trash2,
@@ -107,6 +108,14 @@ const ResizableImage = Image.extend({
             style: `width: ${attributes.width}`
           }
         }
+      },
+      offsetX: {
+        default: 0,
+        parseHTML: (element) => Number(element.getAttribute('data-offset-x') ?? 0),
+        renderHTML: (attributes) => {
+          if (!attributes.offsetX) return {}
+          return { 'data-offset-x': String(attributes.offsetX) }
+        }
       }
     }
   },
@@ -116,12 +125,18 @@ const ResizableImage = Image.extend({
       dom.className = 'resizable-image'
       dom.contentEditable = 'false'
       const image = document.createElement('img')
+      const moveHandle = document.createElement('button')
+      moveHandle.type = 'button'
+      moveHandle.className = 'image-move-handle'
+      moveHandle.textContent = '移动'
+      moveHandle.setAttribute('aria-label', '拖动图片位置')
+      moveHandle.title = '拖动调整图片位置'
       const handle = document.createElement('button')
       handle.type = 'button'
       handle.className = 'image-resize-handle'
       handle.setAttribute('aria-label', '调整图片大小')
       handle.title = '拖动调整图片大小'
-      dom.append(image, handle)
+      dom.append(image, moveHandle, handle)
 
       let currentNode = initialNode
       let currentWidth = 0
@@ -132,8 +147,41 @@ const ResizableImage = Image.extend({
         image.alt = String(node.attrs.alt ?? '')
         image.title = String(node.attrs.title ?? '')
         image.style.width = String(node.attrs.width ?? 'auto')
+        dom.style.transform = `translateX(${Number(node.attrs.offsetX ?? 0)}px)`
       }
       applyNode(initialNode)
+
+      moveHandle.addEventListener('pointerdown', (event) => {
+        event.preventDefault()
+        event.stopPropagation()
+        const startX = event.clientX
+        const startOffset = Number(currentNode.attrs.offsetX ?? 0)
+        let currentOffset = startOffset
+        const onMove = (moveEvent: PointerEvent) => {
+          const available = Math.max(
+            0,
+            (editor.view.dom.clientWidth - image.getBoundingClientRect().width) / 2 - 4
+          )
+          currentOffset = Math.round(
+            Math.min(available, Math.max(-available, startOffset + moveEvent.clientX - startX))
+          )
+          dom.style.transform = `translateX(${currentOffset}px)`
+        }
+        const onUp = () => {
+          window.removeEventListener('pointermove', onMove)
+          window.removeEventListener('pointerup', onUp)
+          const position = getPos()
+          if (typeof position !== 'number') return
+          editor.view.dispatch(
+            editor.state.tr.setNodeMarkup(position, undefined, {
+              ...currentNode.attrs,
+              offsetX: currentOffset
+            })
+          )
+        }
+        window.addEventListener('pointermove', onMove)
+        window.addEventListener('pointerup', onUp)
+      })
 
       handle.addEventListener('pointerdown', (event) => {
         event.preventDefault()
@@ -150,10 +198,16 @@ const ResizableImage = Image.extend({
           window.removeEventListener('pointerup', onUp)
           const position = getPos()
           if (typeof position !== 'number' || currentWidth <= 0) return
+          const available = Math.max(0, (editor.view.dom.clientWidth - currentWidth) / 2 - 4)
+          const clampedOffset = Math.min(
+            available,
+            Math.max(-available, Number(currentNode.attrs.offsetX ?? 0))
+          )
           editor.view.dispatch(
             editor.state.tr.setNodeMarkup(position, undefined, {
               ...currentNode.attrs,
-              width: `${currentWidth}px`
+              width: `${currentWidth}px`,
+              offsetX: clampedOffset
             })
           )
         }
@@ -192,7 +246,7 @@ const EMPTY_EDITOR_STATE = {
   fontFamily: 'DengXian',
   fontSize: '16px',
   textColor: '#202020',
-  lineHeight: '1.6',
+  lineHeight: '1.5',
   textAlign: 'left',
   highlight: false,
   highlightColor: '#ffe58f',
@@ -215,6 +269,8 @@ interface EditorPaneProps {
   project: ProjectRecord
   pageMargin: number
   onPageMarginChange: (value: number) => void
+  saveMode: 'auto' | 'manual'
+  autoSaveSeconds: number
   onSave: (input: SaveNoteInput) => Promise<NoteRecord>
   onSaved: (note: NoteRecord) => void
   onDelete: () => void
@@ -230,6 +286,8 @@ export function EditorPane({
   project,
   pageMargin,
   onPageMarginChange,
+  saveMode,
+  autoSaveSeconds,
   onSave,
   onSaved,
   onDelete,
@@ -245,6 +303,9 @@ export function EditorPane({
   const [status, setStatus] = useState<NoteStatus>(null)
   const [saveState, setSaveState] = useState<SaveState>('saved')
   const [highlightColor, setHighlightColor] = useState('#ffe58f')
+  const [tableMenuOpen, setTableMenuOpen] = useState(false)
+  const [tableRows, setTableRows] = useState(3)
+  const [tableCols, setTableCols] = useState(3)
   const latestRef = useRef<DraftData | null>(null)
   const dirtyRef = useRef(false)
   const timerRef = useRef<number | null>(null)
@@ -254,6 +315,8 @@ export function EditorPane({
   const onSavedRef = useRef(onSaved)
   const onShowToastRef = useRef(onShowToast)
   const noteTypeRef = useRef<NoteType | null>(null)
+  const saveModeRef = useRef(saveMode)
+  const autoSaveSecondsRef = useRef(autoSaveSeconds)
   const queueSaveRef = useRef<() => void>(() => {})
   const persistNowRef = useRef<() => Promise<void>>(async () => {})
 
@@ -261,6 +324,8 @@ export function EditorPane({
   onSavedRef.current = onSaved
   onShowToastRef.current = onShowToast
   noteTypeRef.current = note?.type ?? null
+  saveModeRef.current = saveMode
+  autoSaveSecondsRef.current = autoSaveSeconds
 
   const extensions = useMemo(
     () => [
@@ -383,7 +448,7 @@ export function EditorPane({
         fontFamily: String(textStyle.fontFamily ?? 'DengXian'),
         fontSize: String(textStyle.fontSize ?? '16px'),
         textColor: String(textStyle.color ?? '#202020'),
-        lineHeight: String(heading.lineHeight ?? paragraph.lineHeight ?? '1.6'),
+        lineHeight: String(heading.lineHeight ?? paragraph.lineHeight ?? '1.5'),
         textAlign: current.isActive({ textAlign: 'center' })
           ? 'center'
           : current.isActive({ textAlign: 'right' })
@@ -407,6 +472,7 @@ export function EditorPane({
     }
     if (dirtyRef.current) void persistNowRef.current()
     hydratingRef.current = true
+    setTableMenuOpen(false)
     setTitle(note.title)
     setTags(note.tags)
     setStatus(note.status)
@@ -434,14 +500,26 @@ export function EditorPane({
     editor?.setEditable(!note.deletedAt)
   }, [editor, note?.deletedAt])
 
+  useEffect(() => {
+    const handleSaveShortcut = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
+        event.preventDefault()
+        void persistNowRef.current()
+      }
+    }
+    window.addEventListener('keydown', handleSaveShortcut)
+    return () => window.removeEventListener('keydown', handleSaveShortcut)
+  }, [])
+
   const queueSave = useCallback(() => {
     if (!note || note.deletedAt || !latestRef.current) return
     dirtyRef.current = true
     setSaveState('dirty')
     if (timerRef.current) window.clearTimeout(timerRef.current)
+    if (saveModeRef.current === 'manual') return
     timerRef.current = window.setTimeout(() => {
       void persistNowRef.current()
-    }, 700)
+    }, autoSaveSecondsRef.current * 1000)
   }, [note?.id, note?.deletedAt])
 
   const persistNow = useCallback(async () => {
@@ -475,6 +553,15 @@ export function EditorPane({
   queueSaveRef.current = queueSave
   persistNowRef.current = persistNow
 
+  useEffect(() => {
+    if (timerRef.current) window.clearTimeout(timerRef.current)
+    if (saveMode === 'auto' && dirtyRef.current) {
+      timerRef.current = window.setTimeout(() => {
+        void persistNowRef.current()
+      }, autoSaveSeconds * 1000)
+    }
+  }, [saveMode, autoSaveSeconds])
+
   const addTag = () => {
     const value = tagInput.trim().replace(/^#/, '')
     if (!value || tags.some((tag) => tag.toLowerCase() === value.toLowerCase())) {
@@ -498,6 +585,24 @@ export function EditorPane({
     setStatus(value)
     if (latestRef.current) latestRef.current.status = value
     queueSave()
+  }
+
+  const applyLineHeight = (lineHeight: string) => {
+    if (!editor) return
+    const { from, to } = editor.state.selection
+    if (from === to) {
+      const nodeType = editor.isActive('heading') ? 'heading' : 'paragraph'
+      editor.chain().focus().updateAttributes(nodeType, { lineHeight }).run()
+      return
+    }
+    const transaction = editor.state.tr
+    editor.state.doc.nodesBetween(from, to, (node, position) => {
+      if (node.type.name === 'paragraph' || node.type.name === 'heading') {
+        transaction.setNodeMarkup(position, undefined, { ...node.attrs, lineHeight })
+      }
+    })
+    editor.view.dispatch(transaction)
+    editor.commands.focus()
   }
 
   const removeTag = (tag: string) => {
@@ -552,6 +657,7 @@ export function EditorPane({
   const meta = NOTE_TYPE_META[note.type]
   const isDeleted = Boolean(note.deletedAt)
   const statusOptions = meta.statuses ?? []
+  const saveStrategyLabel = saveMode === 'manual' ? '手动保存' : `${autoSaveSeconds} 秒自动保存`
 
   return (
     <main
@@ -578,6 +684,10 @@ export function EditorPane({
             </>
           ) : (
             <>
+              <button className="button ghost" type="button" onClick={() => void persistNow()}>
+                <Save size={14} />
+                {saveMode === 'manual' ? '保存' : '立即保存'}
+              </button>
               <button className="button ghost" type="button" onClick={onExportRequest}>
                 <Download size={14} />
                 导出
@@ -607,7 +717,7 @@ export function EditorPane({
       <div
         className="editor-scroll"
         onBlurCapture={() => {
-          if (dirtyRef.current) void persistNowRef.current()
+          if (dirtyRef.current && saveModeRef.current === 'auto') void persistNowRef.current()
         }}
       >
         <div
@@ -637,7 +747,7 @@ export function EditorPane({
             <span className={`save-indicator ${saveState}`}>
               {saveState === 'saved' && (isDeleted ? '只读' : '已保存')}
               {saveState === 'saving' && '保存中'}
-              {saveState === 'dirty' && '等待保存'}
+              {saveState === 'dirty' && (saveMode === 'manual' ? '未保存' : '等待自动保存')}
               {saveState === 'error' && '保存失败'}
             </span>
           </div>
@@ -655,7 +765,6 @@ export function EditorPane({
               aria-label="笔记标题"
               placeholder={meta.defaultTitle}
               onChange={(event) => updateTitle(event.target.value)}
-              onBlur={() => void persistNow()}
             />
           )}
 
@@ -720,22 +829,24 @@ export function EditorPane({
                   <option key={size}>{size}</option>
                 ))}
               </select>
-              <select
-                className="toolbar-select line-height-select"
-                aria-label="行间距"
-                value={active.lineHeight}
-                onChange={(event) => {
-                  const lineHeight = event.target.value
-                  const nodeType = editor.isActive('heading') ? 'heading' : 'paragraph'
-                  editor.chain().focus().updateAttributes(nodeType, { lineHeight }).run()
-                }}
-              >
-                <option value="1.2">1.2</option>
-                <option value="1.4">1.4</option>
-                <option value="1.6">1.6</option>
-                <option value="1.8">1.8</option>
-                <option value="2.0">2.0</option>
-              </select>
+              <label className="toolbar-labeled-control">
+                <span>行距</span>
+                <select
+                  className="toolbar-select line-height-select"
+                  aria-label="行间距"
+                  value={active.lineHeight}
+                  onChange={(event) => {
+                    applyLineHeight(event.target.value)
+                  }}
+                >
+                  <option value="1.0">1.0 倍</option>
+                  <option value="1.25">1.25 倍</option>
+                  <option value="1.5">1.5 倍</option>
+                  <option value="1.75">1.75 倍</option>
+                  <option value="2.0">2.0 倍</option>
+                  <option value="2.4">2.4 倍</option>
+                </select>
+              </label>
               <span className="toolbar-divider" />
               <ToolbarButton label="粗体" active={active.bold} onClick={() => editor.chain().focus().toggleBold().run()}>
                 <Bold size={15} />
@@ -826,12 +937,91 @@ export function EditorPane({
                 <AlignRight size={15} />
               </ToolbarButton>
               <span className="toolbar-divider" />
-              <ToolbarButton
-                label="插入表格"
-                onClick={() => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}
-              >
-                <Table2 size={15} />
-              </ToolbarButton>
+              <div className="table-tools-wrap">
+                <ToolbarButton
+                  label="表格工具"
+                  active={editor.isActive('table') || tableMenuOpen}
+                  onClick={() => setTableMenuOpen((open) => !open)}
+                >
+                  <Table2 size={15} />
+                </ToolbarButton>
+                {tableMenuOpen && (
+                  <>
+                    <button
+                      className="menu-dismiss"
+                      type="button"
+                      aria-label="关闭表格工具"
+                      onClick={() => setTableMenuOpen(false)}
+                    />
+                    <div className="table-tools-menu">
+                      <div className="menu-label">插入新表格</div>
+                      <div className="table-size-fields">
+                        <label>
+                          <span>行</span>
+                          <input
+                            type="number"
+                            min={1}
+                            max={12}
+                            value={tableRows}
+                            onChange={(event) => setTableRows(Math.min(12, Math.max(1, Number(event.target.value))))}
+                          />
+                        </label>
+                        <span>×</span>
+                        <label>
+                          <span>列</span>
+                          <input
+                            type="number"
+                            min={1}
+                            max={12}
+                            value={tableCols}
+                            onChange={(event) => setTableCols(Math.min(12, Math.max(1, Number(event.target.value))))}
+                          />
+                        </label>
+                        <button
+                          className="button primary compact"
+                          type="button"
+                          onClick={() => {
+                            editor.chain().focus().insertTable({
+                              rows: tableRows,
+                              cols: tableCols,
+                              withHeaderRow: true
+                            }).run()
+                            setTableMenuOpen(false)
+                          }}
+                        >
+                          插入
+                        </button>
+                      </div>
+                      {editor.isActive('table') && (
+                        <>
+                          <hr />
+                          <div className="table-command-grid">
+                            <button type="button" onClick={() => editor.chain().focus().addRowBefore().run()}>上方加行</button>
+                            <button type="button" onClick={() => editor.chain().focus().addRowAfter().run()}>下方加行</button>
+                            <button type="button" onClick={() => editor.chain().focus().deleteRow().run()}>删除当前行</button>
+                            <button type="button" onClick={() => editor.chain().focus().addColumnBefore().run()}>左侧加列</button>
+                            <button type="button" onClick={() => editor.chain().focus().addColumnAfter().run()}>右侧加列</button>
+                            <button type="button" onClick={() => editor.chain().focus().deleteColumn().run()}>删除当前列</button>
+                            <button type="button" onClick={() => editor.chain().focus().mergeCells().run()}>合并单元格</button>
+                            <button type="button" onClick={() => editor.chain().focus().splitCell().run()}>拆分单元格</button>
+                          </div>
+                          <button
+                            className="table-delete-button"
+                            type="button"
+                            onClick={() => {
+                              editor.chain().focus().deleteTable().run()
+                              setTableMenuOpen(false)
+                            }}
+                          >
+                            <Trash2 size={13} />
+                            删除整个表格
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  </>
+                )}
+              </div>
               <ToolbarButton label="插入图片" onClick={() => fileInputRef.current?.click()}>
                 <ImageIcon size={15} />
               </ToolbarButton>
@@ -895,8 +1085,8 @@ export function EditorPane({
           {isDeleted
             ? '回收站中的笔记不会被自动保留超过设置期限'
             : note.type === 'quick'
-              ? '小记最多 50 字'
-              : '仅存储在本地'}
+              ? `小记最多 50 字 · ${saveStrategyLabel}`
+              : `仅存储在本地 · ${saveStrategyLabel}`}
         </span>
         <span>
           {editor?.getText().replace(/\s+/g, '').length ?? 0} 字

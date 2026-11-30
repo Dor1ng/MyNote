@@ -13,6 +13,9 @@ page.on('pageerror', (error) => consoleErrors.push(error.message))
 
 await page.reload()
 await page.waitForLoadState('domcontentloaded')
+await page.evaluate(() => window.notesApi.updateSettings({ saveMode: 'auto', autoSaveSeconds: 1 }))
+await page.reload()
+await page.waitForLoadState('domcontentloaded')
 await page.setViewportSize({ width: 1024, height: 720 })
 await page.waitForTimeout(250)
 
@@ -57,6 +60,14 @@ await page.locator('.calendar-popover').waitFor()
 await page.getByRole('button', { name: /^今天/ }).click()
 await page.locator('.calendar-popover').waitFor({ state: 'detached' })
 
+await page.getByRole('button', { name: '新建', exact: true }).click()
+const newNoteDialog = page.getByRole('dialog', { name: '新建笔记' })
+await newNoteDialog.waitFor()
+if ((await newNoteDialog.locator('.new-note-option').count()) !== 6) {
+  throw new Error('New-note dialog did not show all note types')
+}
+await newNoteDialog.getByLabel('关闭', { exact: true }).click()
+
 const handle = page.locator('.resize-handle').first()
 const box = await handle.boundingBox()
 if (!box) throw new Error('Resize handle has no bounding box')
@@ -93,16 +104,38 @@ if (!defaultFont.includes('DengXian') && !defaultFont.includes('等线')) {
 }
 if (editorOutline !== 'none') throw new Error(`Editor focus outline should be removed: ${editorOutline}`)
 
-await page.getByLabel('行间距').selectOption('1.4')
+await page.getByLabel('行间距').selectOption('1.25')
 const lineHeight = await page.locator('.tiptap-document p').first().evaluate((element) => getComputedStyle(element).lineHeight)
 if (lineHeight === 'normal') throw new Error('Line-height control did not update paragraph spacing')
-await page.getByLabel('行间距').selectOption('1.6')
+await page.getByLabel('行间距').selectOption('1.5')
 
 await page.getByLabel('编辑页左右边距').fill('88')
 await page.getByLabel('编辑页左右边距').blur()
 await page.waitForTimeout(200)
 const pagePadding = await page.locator('.editor-page').evaluate((element) => getComputedStyle(element).paddingLeft)
 if (Math.abs(Number.parseFloat(pagePadding) - 88) > 1) throw new Error(`Page margin did not update: ${pagePadding}`)
+
+await page.getByRole('button', { name: '表格工具' }).click()
+await page.locator('.table-size-fields input').nth(0).fill('2')
+await page.locator('.table-size-fields input').nth(1).fill('4')
+await page.locator('.table-tools-menu').getByRole('button', { name: '插入', exact: true }).click()
+await page.waitForTimeout(100)
+let tableRowCount = await page.locator('.tiptap-document table tr').count()
+let tableColumnCount = await page.locator('.tiptap-document table tr').first().locator('th,td').count()
+if (tableRowCount !== 2 || tableColumnCount !== 4) {
+  throw new Error(`Custom table size failed: ${tableRowCount}x${tableColumnCount}`)
+}
+await page.getByRole('button', { name: '表格工具' }).click()
+await page.locator('.table-tools-menu').getByRole('button', { name: '下方加行' }).click()
+await page.locator('.table-tools-menu').getByRole('button', { name: '右侧加列' }).click()
+await page.waitForTimeout(100)
+tableRowCount = await page.locator('.tiptap-document table tr').count()
+tableColumnCount = await page.locator('.tiptap-document table tr').first().locator('th,td').count()
+if (tableRowCount !== 3 || tableColumnCount !== 5) {
+  throw new Error(`Table resizing failed: ${tableRowCount}x${tableColumnCount}`)
+}
+await page.locator('.table-tools-menu').getByRole('button', { name: '删除整个表格' }).click()
+if ((await page.locator('.tiptap-document table').count()) !== 0) throw new Error('Table deletion failed')
 
 await page.locator('.tiptap-document').click()
 await page.keyboard.press('Control+End')
@@ -115,6 +148,12 @@ const bracketParagraph = await page.locator('.tiptap-document p').last().innerTe
 if (!bracketParagraph.includes('（中X）')) {
   throw new Error(`Cursor moved outside brackets: ${bracketParagraph}`)
 }
+const paragraphGap = await page.locator('.tiptap-document p').evaluateAll((paragraphs) => {
+  const previous = paragraphs.at(-2)?.getBoundingClientRect()
+  const current = paragraphs.at(-1)?.getBoundingClientRect()
+  return previous && current ? current.top - previous.bottom : 999
+})
+if (paragraphGap > 1) throw new Error(`Enter-created paragraph spacing differs from line spacing: ${paragraphGap}`)
 
 await page.locator('.tiptap-document p').last().click({ clickCount: 3 })
 await page.getByRole('button', { name: '高亮' }).click()
@@ -171,7 +210,27 @@ await page.evaluate(({ x, y }) => {
 await page.waitForTimeout(250)
 const resizedImageWidth = await resizableImage.locator('img').evaluate((element) => getComputedStyle(element).width)
 if (Number.parseFloat(resizedImageWidth) < 100) throw new Error(`Image resize failed: ${resizedImageWidth}`)
-await page.waitForTimeout(900)
+const moveHandle = resizableImage.locator('.image-move-handle')
+const moveBox = await moveHandle.boundingBox()
+if (!moveBox) throw new Error('Image move handle has no bounding box')
+await moveHandle.dispatchEvent('pointerdown', {
+  clientX: moveBox.x + 4,
+  clientY: moveBox.y + 4,
+  pointerId: 4,
+  button: 0,
+  bubbles: true,
+  cancelable: true
+})
+await page.evaluate(({ x, y }) => {
+  window.dispatchEvent(new PointerEvent('pointermove', { clientX: x, clientY: y, pointerId: 4, bubbles: true }))
+  window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 4, bubbles: true }))
+}, { x: moveBox.x + 64, y: moveBox.y + 4 })
+await page.waitForTimeout(200)
+const imageTransform = await resizableImage.evaluate((element) => element.style.transform)
+if (imageTransform === 'translateX(0px)' || imageTransform === '') {
+  throw new Error(`Image drag position did not change: ${imageTransform}`)
+}
+await page.waitForTimeout(1400)
 await page.reload()
 await page.waitForLoadState('domcontentloaded')
 const persistedPagePadding = await page.locator('.editor-page').evaluate((element) => getComputedStyle(element).paddingLeft)
@@ -182,22 +241,28 @@ const persistedImage = page.locator('.resizable-image').last()
 await persistedImage.waitFor()
 const persistedImageWidth = await persistedImage.locator('img').evaluate((element) => getComputedStyle(element).width)
 if (Number.parseFloat(persistedImageWidth) < 100) throw new Error(`Image width did not persist: ${persistedImageWidth}`)
+const persistedImageTransform = await persistedImage.evaluate((element) => element.style.transform)
+if (persistedImageTransform === 'translateX(0px)' || persistedImageTransform === '') {
+  throw new Error(`Image position did not persist: ${persistedImageTransform}`)
+}
 
-const quickInput = page.getByLabel('快速记录小记')
 const batchToken = Date.now()
 const batchOne = `第一条批量删除小记-${batchToken}`
 const batchTwo = `第二条批量删除小记-${batchToken + 1}`
-await quickInput.fill(batchOne)
-await quickInput.press('Enter')
+await page.getByRole('button', { name: '快捷小记' }).click()
+await page.getByLabel('小记内容').fill(batchOne)
+await page.getByRole('button', { name: '保存小记' }).click()
 await page.getByText(batchOne, { exact: true }).first().waitFor()
-await quickInput.fill(batchTwo)
-await quickInput.press('Enter')
+await page.getByRole('button', { name: '快捷小记' }).click()
+await page.getByLabel('小记内容').fill(batchTwo)
+await page.getByRole('button', { name: '保存小记' }).click()
 await page.getByText(batchTwo, { exact: true }).first().waitFor()
 await page.locator('.quick-note-editor-label').waitFor()
 if ((await page.getByLabel('笔记标题').count()) !== 0) throw new Error('Quick notes must not show a title field')
 
-await quickInput.fill('长度限制测试')
-await quickInput.press('Enter')
+await page.getByRole('button', { name: '快捷小记' }).click()
+await page.getByLabel('小记内容').fill('长度限制测试')
+await page.getByRole('button', { name: '保存小记' }).click()
 await page.getByText('长度限制测试', { exact: true }).first().waitFor()
 await page.locator('.tiptap-document').click()
 await page.keyboard.press('Control+A')
@@ -226,6 +291,38 @@ if (await page.getByText('no handler registered', { exact: false }).count()) {
   throw new Error('Permanent delete IPC handler is still missing')
 }
 await page.getByRole('button', { name: /全部笔记/ }).click()
+await page.locator('.merged-note-row').filter({ hasText: '每日复盘' }).first().click()
+await page.getByLabel('笔记标题').waitFor()
+
+await page.getByRole('button', { name: '打开设置' }).click()
+const settingsDialog = page.getByRole('dialog', { name: '设置' })
+await settingsDialog.waitFor()
+await settingsDialog.getByLabel('保存策略').selectOption('manual')
+await settingsDialog.locator('.modal-footer').getByRole('button', { name: '保存设置' }).click()
+await page.getByText('设置已保存').first().waitFor()
+await page.waitForTimeout(200)
+await settingsDialog.locator('.modal-footer').getByRole('button', { name: '关闭', exact: true }).click()
+await settingsDialog.waitFor({ state: 'detached' })
+const titleInput = page.getByLabel('笔记标题')
+const titleBeforeManualTest = await titleInput.inputValue()
+await titleInput.fill(`${titleBeforeManualTest}M`)
+await page.waitForTimeout(1600)
+const manualDirtyState = await page.locator('.save-indicator').innerText()
+if (!manualDirtyState.includes('未保存')) throw new Error(`Manual mode saved unexpectedly: ${manualDirtyState}`)
+await page.keyboard.press('Control+S')
+await page.waitForTimeout(250)
+const manualSavedState = await page.locator('.save-indicator').innerText()
+if (!manualSavedState.includes('已保存')) throw new Error(`Ctrl+S did not save: ${manualSavedState}`)
+await page.evaluate(() => window.notesApi.updateSettings({ saveMode: 'auto', autoSaveSeconds: 5 }))
+
+await page.getByRole('button', { name: '打开设置' }).click()
+const changelogDialog = page.getByRole('dialog', { name: '设置' })
+await changelogDialog.getByRole('button', { name: '更新日志' }).click()
+if ((await changelogDialog.locator('.changelog-entry').count()) !== 3) {
+  throw new Error('Changelog must contain 1.0.0, 1.0.1 and 1.0.2')
+}
+await changelogDialog.getByText('我的笔记 1.0.2').waitFor()
+await changelogDialog.getByLabel('关闭', { exact: true }).click()
 
 await page.emulateMedia({ colorScheme: 'dark' })
 const darkBackground = await page.locator('.topbar').evaluate((element) => getComputedStyle(element).backgroundColor)
@@ -235,7 +332,7 @@ if (darkBackground === lightBackground) throw new Error('Theme-aware colors did 
 
 console.log(
   JSON.stringify(
-    { layout, resizedSidebar, defaultFont, editorOutline, emptyStateOffset, lineHeight, pagePadding, persistedPagePadding, bracketParagraph, highlightStyle, underlineStyle, resizedImageWidth, persistedImageWidth, quickLength, darkBackground, lightBackground, consoleErrors },
+    { layout, resizedSidebar, defaultFont, editorOutline, emptyStateOffset, lineHeight, paragraphGap, pagePadding, persistedPagePadding, tableRowCount, tableColumnCount, bracketParagraph, highlightStyle, underlineStyle, resizedImageWidth, persistedImageWidth, imageTransform, persistedImageTransform, quickLength, manualDirtyState, manualSavedState, darkBackground, lightBackground, consoleErrors },
     null,
     2
   )

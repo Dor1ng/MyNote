@@ -11,15 +11,13 @@ import {
   FolderKanban,
   Lightbulb,
   Library,
-  ListChecks,
   NotebookPen,
   Plus,
   RotateCcw,
   Settings,
   Sparkles,
   Star,
-  Trash2,
-  X
+  Trash2
 } from 'lucide-react'
 import { addDays, format, parseISO } from 'date-fns'
 import { zhCN } from 'date-fns/locale'
@@ -61,9 +59,8 @@ interface CombinedSidebarProps {
   onTypeFilter: (type: NoteType | 'all') => void
   onTagFilter: (tag: string | null) => void
   onSelectNote: (noteId: string) => void
-  onNewNote: (type: NoteType) => void
-  onDailyReview: () => void
-  onQuickCapture: (text: string) => Promise<void>
+  onOpenNewNoteDialog: () => void
+  onOpenQuickCapture: () => void
   onDeleteNote: (note: NoteSummary, permanent: boolean) => void
   onBatchDelete: (notes: NoteSummary[], permanent: boolean) => void
   onEmptyTrash: () => void
@@ -91,19 +88,15 @@ export function CombinedSidebar({
   onTypeFilter,
   onTagFilter,
   onSelectNote,
-  onNewNote,
-  onDailyReview,
-  onQuickCapture,
+  onOpenNewNoteDialog,
+  onOpenQuickCapture,
   onDeleteNote,
   onBatchDelete,
   onEmptyTrash
 }: CombinedSidebarProps) {
   const [projectMenuOpen, setProjectMenuOpen] = useState(false)
-  const [newMenuOpen, setNewMenuOpen] = useState(false)
   const [calendarOpen, setCalendarOpen] = useState(false)
   const [monthAnchor, setMonthAnchor] = useState(() => startOfDisplayMonth(selectedDate))
-  const [quickText, setQuickText] = useState('')
-  const [quickSaving, setQuickSaving] = useState(false)
   const [selectMode, setSelectMode] = useState(false)
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
   const today = todayIso()
@@ -161,18 +154,6 @@ export function CombinedSidebar({
               ? `搜索“${searchQuery}”`
               : '搜索'
             : formatChineseDate(selectedDate)
-
-  async function submitQuickNote() {
-    const value = quickText.trim()
-    if (!value || quickSaving) return
-    setQuickSaving(true)
-    try {
-      await onQuickCapture(value)
-      setQuickText('')
-    } finally {
-      setQuickSaving(false)
-    }
-  }
 
   function toggleSelected(noteId: string) {
     setSelectedIds((previous) => {
@@ -293,54 +274,14 @@ export function CombinedSidebar({
         )}
 
         <div className="create-actions">
-          <div className="new-note-wrap">
-            <button className="button primary new-note-button" type="button" aria-expanded={newMenuOpen} onClick={() => setNewMenuOpen((open) => !open)}>
-              <Plus size={15} />
-              新建
-              <ChevronDown size={13} />
-            </button>
-            {newMenuOpen && (
-              <>
-                <button className="menu-dismiss" type="button" aria-label="关闭新建菜单" onClick={() => setNewMenuOpen(false)} />
-                <div className="floating-menu new-note-menu" role="menu">
-                  <button className="menu-row featured" type="button" role="menuitem" onClick={() => { setNewMenuOpen(false); onDailyReview() }}>
-                    <NotebookPen size={15} />
-                    <span><strong>每日复盘</strong><small>打开今天的复盘模板</small></span>
-                  </button>
-                  <hr />
-                  {visibleTypes.filter((type) => type !== 'daily_review' && type !== 'weekly_review').map((type) => {
-                    const meta = NOTE_TYPE_META[type]
-                    const Icon = TYPE_ICONS[type]
-                    return (
-                      <button key={type} className="menu-row" type="button" role="menuitem" onClick={() => { setNewMenuOpen(false); onNewNote(type) }}>
-                        <Icon size={14} style={{ color: meta.color }} />
-                        <span>{meta.label}</span>
-                      </button>
-                    )
-                  })}
-                </div>
-              </>
-            )}
-          </div>
-
-          <div className="quick-capture sidebar-quick-capture">
+          <button className="button primary new-note-button" type="button" onClick={onOpenNewNoteDialog}>
+            <Plus size={15} />
+            新建
+          </button>
+          <button className="button secondary new-note-button" type="button" onClick={onOpenQuickCapture}>
             <Sparkles size={15} />
-            <input
-              value={quickText}
-              type="text"
-              maxLength={50}
-              placeholder="快捷小记，最多 50 字"
-              aria-label="快速记录小记"
-              onChange={(event) => setQuickText(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter') void submitQuickNote()
-              }}
-            />
-            <span className="quick-count">{quickText.length}/50</span>
-            <button className="quick-submit" type="button" aria-label="保存小记" disabled={!quickText.trim() || quickSaving} onClick={() => void submitQuickNote()}>
-              <ListChecks size={15} />
-            </button>
-          </div>
+            快捷小记
+          </button>
         </div>
 
         {mode !== 'trash' && (

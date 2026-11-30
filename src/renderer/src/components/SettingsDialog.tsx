@@ -1,13 +1,16 @@
 import { useEffect, useState } from 'react'
 import {
   Archive,
+  BookOpenText,
   Database,
   FolderOpen,
   HardDrive,
   RefreshCw,
   ShieldAlert,
+  Save,
   Trash2
 } from 'lucide-react'
+import { CHANGELOG, CURRENT_VERSION } from '../../../shared/changelog'
 import type { AppSettings, StorageUsage } from '../../../shared/types'
 import { extractErrorMessage, formatBytes, formatDateTime } from '../utils'
 import { Modal } from './Modal'
@@ -16,7 +19,7 @@ interface SettingsDialogProps {
   settings: AppSettings
   storage: StorageUsage
   dataRoot: string
-  initialTab?: 'general' | 'storage'
+  initialTab?: 'general' | 'storage' | 'changelog'
   onClose: () => void
   onUpdateSettings: (patch: Partial<AppSettings>) => Promise<AppSettings>
   onUpdateQuota: (enabled: boolean, bytes: number) => Promise<StorageUsage>
@@ -44,6 +47,8 @@ export function SettingsDialog({
   const [tab, setTab] = useState(initialTab)
   const [retentionDays, setRetentionDays] = useState(String(settings.trashRetentionDays))
   const [pageMargin, setPageMargin] = useState(String(settings.pageMargin))
+  const [saveMode, setSaveMode] = useState<'auto' | 'manual'>(settings.saveMode)
+  const [autoSaveSeconds, setAutoSaveSeconds] = useState(String(settings.autoSaveSeconds))
   const [quotaEnabled, setQuotaEnabled] = useState(settings.quotaEnabled)
   const [quotaGb, setQuotaGb] = useState(String(Math.round((settings.quotaBytes / 1024 ** 3) * 10) / 10))
   const [localStorage, setLocalStorage] = useState(storage)
@@ -87,7 +92,9 @@ export function SettingsDialog({
               void run(async () => {
                 await onUpdateSettings({
                   trashRetentionDays: Number(retentionDays),
-                  pageMargin: Number(pageMargin)
+                  pageMargin: Number(pageMargin),
+                  saveMode,
+                  autoSaveSeconds: Number(autoSaveSeconds)
                 })
                 const updated = await onUpdateQuota(quotaEnabled, Math.round(Number(quotaGb) * 1024 ** 3))
                 setLocalStorage(updated)
@@ -109,9 +116,13 @@ export function SettingsDialog({
             <HardDrive size={15} />
             存储管理
           </button>
+          <button className={tab === 'changelog' ? 'active' : ''} type="button" onClick={() => setTab('changelog')}>
+            <BookOpenText size={15} />
+            更新日志
+          </button>
         </nav>
         <div className="settings-content">
-          {tab === 'general' ? (
+          {tab === 'general' && (
             <>
               <section className="settings-section">
                 <div className="settings-section-heading">
@@ -160,6 +171,44 @@ export function SettingsDialog({
 
               <section className="settings-section">
                 <div className="settings-section-heading">
+                  <Save size={16} />
+                  <div>
+                    <h3>保存方式</h3>
+                    <p>可以延迟自动保存，也可以完全手动保存；随时可按 Ctrl+S 立即保存。</p>
+                  </div>
+                </div>
+                <div className="two-field-grid">
+                  <label className="field">
+                    <span>保存策略</span>
+                    <select
+                      className="text-input"
+                      value={saveMode}
+                      onChange={(event) => setSaveMode(event.target.value as 'auto' | 'manual')}
+                    >
+                      <option value="auto">延迟自动保存</option>
+                      <option value="manual">仅手动保存</option>
+                    </select>
+                  </label>
+                  <label className="field">
+                    <span>自动保存间隔</span>
+                    <span className="input-suffix">
+                      <input
+                        className="number-input"
+                        type="number"
+                        min={1}
+                        max={60}
+                        disabled={saveMode === 'manual'}
+                        value={autoSaveSeconds}
+                        onChange={(event) => setAutoSaveSeconds(event.target.value)}
+                      />
+                      秒
+                    </span>
+                  </label>
+                </div>
+              </section>
+
+              <section className="settings-section">
+                <div className="settings-section-heading">
                   <FolderOpen size={16} />
                   <div>
                     <h3>数据位置</h3>
@@ -197,7 +246,8 @@ export function SettingsDialog({
                 </div>
               </section>
             </>
-          ) : (
+          )}
+          {tab === 'storage' && (
             <>
               <section className="storage-overview">
                 <div className="storage-ring" style={{ '--percent': Math.min(100, localStorage.percent) } as React.CSSProperties}>
@@ -323,6 +373,31 @@ export function SettingsDialog({
                 </div>
               </section>
             </>
+          )}
+          {tab === 'changelog' && (
+            <div className="changelog-view">
+              <div className="changelog-current">
+                <BookOpenText size={18} />
+                <div>
+                  <strong>我的笔记 {CURRENT_VERSION}</strong>
+                  <span>每次推送都会在这里记录与上一版本的变化。</span>
+                </div>
+              </div>
+              {CHANGELOG.map((entry) => (
+                <section className="changelog-entry" key={entry.version}>
+                  <header>
+                    <div>
+                      <strong>v{entry.version}</strong>
+                      <span>{entry.title}</span>
+                    </div>
+                    <small>{entry.date} · {entry.commit}</small>
+                  </header>
+                  <ul>
+                    {entry.changes.map((change) => <li key={change}>{change}</li>)}
+                  </ul>
+                </section>
+              ))}
+            </div>
           )}
           {error && <p className="form-error" role="alert">{error}</p>}
         </div>
