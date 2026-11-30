@@ -35,6 +35,7 @@ export interface NoteSummary {
   noteDate: string
   type: NoteType
   title: string
+  excerpt: string
   status: NoteStatus
   tags: string[]
   createdAt: string
@@ -66,8 +67,8 @@ export interface AppSettings {
   trashRetentionDays: number
   quotaEnabled: boolean
   quotaBytes: number
-  sidebarWidth: number
-  listWidth: number
+  leftWidth: number
+  pageMargin: number
   currentProjectId: string | null
   lastBackupAt: string | null
 }

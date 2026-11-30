@@ -1,14 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   BookMarked,
-  Box,
   HardDrive,
   Search,
   Settings,
   Sparkles,
   X
 } from 'lucide-react'
-import { addDays, format, parseISO, startOfWeek } from 'date-fns'
+import { format, parseISO, startOfWeek } from 'date-fns'
 import { NOTE_TYPE_META } from '../../shared/constants'
 import type {
   AppSettings,
@@ -25,11 +24,10 @@ import type {
 import { EditorPane } from './components/EditorPane'
 import { ExportDialog } from './components/ExportDialog'
 import { MoveNoteDialog } from './components/MoveNoteDialog'
-import { NoteList } from './components/NoteList'
+import { CombinedSidebar, type NavigationMode } from './components/CombinedSidebar'
 import { ProjectDialog } from './components/ProjectDialog'
 import { SettingsDialog } from './components/SettingsDialog'
 import { ConfirmDialog } from './components/Modal'
-import { Sidebar, type NavigationMode } from './components/Sidebar'
 import {
   extractErrorMessage,
   formatBytes,
@@ -47,11 +45,13 @@ interface ToastState {
 
 type ConfirmState =
   | {
-      kind: 'note' | 'trash' | 'permanent'
+      kind: 'note' | 'trash' | 'permanent' | 'batch'
       title: string
       message: string
       confirmLabel: string
-      note?: NoteRecord
+      note?: NoteSummary
+      notes?: NoteSummary[]
+      permanent?: boolean
     }
   | null
 
@@ -68,8 +68,7 @@ export default function App() {
   const [tags, setTags] = useState<TagRecord[]>([])
   const [selectedNoteId, setSelectedNoteId] = useState<string | null>(null)
   const [currentNote, setCurrentNote] = useState<NoteRecord | null>(null)
-  const [sidebarWidth, setSidebarWidth] = useState(216)
-  const [listWidth, setListWidth] = useState(300)
+  const [leftWidth, setLeftWidth] = useState(470)
   const [loading, setLoading] = useState(true)
   const [listLoading, setListLoading] = useState(false)
   const [settingsDialog, setSettingsDialog] = useState<'general' | 'storage' | null>(null)
@@ -97,8 +96,7 @@ export default function App() {
 
   useEffect(() => {
     if (!snapshot || !currentProject) return
-    setSidebarWidth(snapshot.settings.sidebarWidth)
-    setListWidth(snapshot.settings.listWidth)
+    setLeftWidth(snapshot.settings.leftWidth)
     if (mode === 'day') {
       setSelectedDate(snapshot.currentDateByProject[currentProject.id] ?? selectedDate)
     }
@@ -148,8 +146,7 @@ export default function App() {
       setSnapshot(next)
       const projectId = next.settings.currentProjectId
       if (projectId) setSelectedDate(next.currentDateByProject[projectId] ?? todayIso())
-      setSidebarWidth(next.settings.sidebarWidth)
-      setListWidth(next.settings.listWidth)
+      setLeftWidth(next.settings.leftWidth)
     } catch (error) {
       showError(error)
     } finally {
@@ -160,8 +157,7 @@ export default function App() {
   async function refreshSnapshot(options: { keepDate?: boolean; projectId?: string } = {}) {
     const next = await api.getSnapshot()
     setSnapshot(next)
-    setSidebarWidth(next.settings.sidebarWidth)
-    setListWidth(next.settings.listWidth)
+    setLeftWidth(next.settings.leftWidth)
     if (!options.keepDate && options.projectId) {
       setSelectedDate(next.currentDateByProject[options.projectId] ?? selectedDate)
     }
@@ -194,7 +190,6 @@ export default function App() {
         result.sort((a, b) => b.noteDate.localeCompare(a.noteDate) || b.createdAt.localeCompare(a.createdAt))
       } else if (mode === 'tags') {
         result = await api.listNotes({ projectId: currentProject.id, type: typeFilter })
-        if (selectedTag) result = result.filter((note) => note.tags.includes(selectedTag))
         result.sort((a, b) => b.noteDate.localeCompare(a.noteDate))
       } else {
         result = await api.listNotes({
@@ -202,6 +197,9 @@ export default function App() {
           date: selectedDate,
           type: typeFilter
         })
+      }
+      if (mode !== 'trash' && selectedTag) {
+        result = result.filter((note) => note.tags.includes(selectedTag))
       }
       if (requestId !== visibleLoadRequest.current) return
       setNotes(result)
@@ -273,7 +271,7 @@ export default function App() {
           projectId: currentProject.id,
           noteDate: selectedDate,
           type,
-          title: NOTE_TYPE_META[type].defaultTitle,
+          title: type === 'quick' ? '' : NOTE_TYPE_META[type].defaultTitle,
           status: type === 'question' ? 'open' : type === 'mistake' ? 'review' : null,
           tags: [],
           ...template
@@ -285,7 +283,6 @@ export default function App() {
       setSelectedDate(note.noteDate)
       setSelectedNoteId(note.id)
       setCurrentNote(note)
-      setNotes([toSummary(note)])
     } catch (error) {
       showError(error)
     }
@@ -298,8 +295,9 @@ export default function App() {
   async function quickCapture(text: string) {
     if (!currentProject) return
     try {
-      const template = plainTextDocument(text)
-      const title = text.replace(/\s+/g, ' ').slice(0, 48)
+      const limitedText = Array.from(text.trim()).slice(0, 50).join('')
+      const template = plainTextDocument(limitedText)
+      const title = Array.from(limitedText.replace(/\s+/g, ' ')).slice(0, 50).join('')
       const note = await api.saveNote({
         projectId: currentProject.id,
         noteDate: selectedDate,
@@ -313,7 +311,6 @@ export default function App() {
       await refreshAfterNoteChange()
       setSelectedNoteId(note.id)
       setCurrentNote(note)
-      setNotes([toSummary(note)])
       showToast('小记已保存')
     } catch (error) {
       showError(error)
@@ -332,7 +329,6 @@ export default function App() {
       await refreshAfterNoteChange()
       setSelectedNoteId(note.id)
       setCurrentNote(note)
-      setNotes([toSummary(note)])
     } catch (error) {
       showError(error)
     }
@@ -375,15 +371,17 @@ export default function App() {
     }
   }
 
-  async function deleteCurrentNote() {
-    if (!currentNote) return
+  async function softDeleteNotes(items: NoteSummary[]) {
+    if (items.length === 0) return
     try {
-      await api.deleteNote(currentNote.id)
+      await Promise.all(items.map((note) => api.deleteNote(note.id)))
       setConfirmState(null)
-      setSelectedNoteId(null)
-      setCurrentNote(null)
+      if (currentNote && items.some((note) => note.id === currentNote.id)) {
+        setSelectedNoteId(null)
+        setCurrentNote(null)
+      }
       await refreshAfterNoteChange()
-      showToast('笔记已移入回收站')
+      showToast(items.length > 1 ? `${items.length} 篇笔记已移入回收站` : '笔记已移入回收站')
     } catch (error) {
       showError(error)
     }
@@ -404,18 +402,46 @@ export default function App() {
     }
   }
 
-  async function permanentlyDeleteCurrentNote() {
-    if (!currentNote) return
+  async function permanentlyDeleteNotes(items: NoteSummary[]) {
+    if (items.length === 0) return
     try {
-      await api.permanentlyDeleteNote(currentNote.id)
+      await Promise.all(items.map((note) => api.permanentlyDeleteNote(note.id)))
       setConfirmState(null)
-      setSelectedNoteId(null)
-      setCurrentNote(null)
+      if (currentNote && items.some((note) => note.id === currentNote.id)) {
+        setSelectedNoteId(null)
+        setCurrentNote(null)
+      }
       await refreshAfterNoteChange()
-      showToast('笔记已永久删除')
+      showToast(items.length > 1 ? `${items.length} 篇笔记已永久删除` : '笔记已永久删除')
     } catch (error) {
       showError(error)
     }
+  }
+
+  function requestDelete(note: NoteSummary, permanent: boolean) {
+    setConfirmState({
+      kind: permanent ? 'permanent' : 'note',
+      title: permanent ? '永久删除笔记' : '删除笔记',
+      message: permanent
+        ? `“${note.title || note.excerpt || '这篇笔记'}”和其中的图片附件将被永久删除，此操作无法撤销。`
+        : `“${note.title || note.excerpt || '这篇笔记'}”将移入回收站，可在保留期内恢复。`,
+      confirmLabel: permanent ? '永久删除' : '移入回收站',
+      note
+    })
+  }
+
+  function requestBatchDelete(items: NoteSummary[], permanent: boolean) {
+    if (items.length === 0) return
+    setConfirmState({
+      kind: 'batch',
+      title: permanent ? '批量永久删除' : '批量删除',
+      message: permanent
+        ? `将永久删除选中的 ${items.length} 篇笔记及其图片附件，此操作无法撤销。`
+        : `将选中的 ${items.length} 篇笔记移入回收站，可在保留期内恢复。`,
+      confirmLabel: permanent ? `永久删除 ${items.length} 篇` : `移入回收站 ${items.length} 篇`,
+      notes: items,
+      permanent
+    })
   }
 
   async function emptyCurrentTrash() {
@@ -444,7 +470,6 @@ export default function App() {
     setTypeFilter('all')
     setSelectedNoteId(moved.id)
     setCurrentNote(moved)
-    setNotes([toSummary(moved)])
     setAllProjectNotes([])
     if (!next.currentDateByProject[projectId]) {
       await api.setCurrentDate(projectId, date)
@@ -536,28 +561,21 @@ export default function App() {
     await refreshSnapshot({ keepDate: true })
   }
 
-  function beginResize(kind: 'sidebar' | 'list', event: React.PointerEvent<HTMLDivElement>) {
+  function beginResize(event: React.PointerEvent<HTMLDivElement>) {
     event.preventDefault()
     const startX = event.clientX
-    const startValue = kind === 'sidebar' ? sidebarWidth : listWidth
+    const startValue = leftWidth
     let latestValue = startValue
     const onMove = (moveEvent: PointerEvent) => {
       const delta = moveEvent.clientX - startX
-      if (kind === 'sidebar') {
-        latestValue = Math.min(320, Math.max(190, startValue + delta))
-        setSidebarWidth(latestValue)
-      } else {
-        latestValue = Math.min(420, Math.max(250, startValue + delta))
-        setListWidth(latestValue)
-      }
+      latestValue = Math.min(620, Math.max(360, startValue + delta))
+      setLeftWidth(latestValue)
     }
     const onUp = async () => {
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('pointerup', onUp)
       try {
-        await updateSettings({
-          ...(kind === 'sidebar' ? { sidebarWidth: latestValue } : { listWidth: latestValue })
-        })
+        await updateSettings({ leftWidth: latestValue })
       } catch (error) {
         showError(error)
       }
@@ -566,16 +584,10 @@ export default function App() {
     window.addEventListener('pointerup', onUp)
   }
 
-  function nudgePaneWidth(kind: 'sidebar' | 'list', delta: number) {
-    if (kind === 'sidebar') {
-      const next = Math.min(320, Math.max(190, sidebarWidth + delta))
-      setSidebarWidth(next)
-      void updateSettings({ sidebarWidth: next })
-    } else {
-      const next = Math.min(420, Math.max(250, listWidth + delta))
-      setListWidth(next)
-      void updateSettings({ listWidth: next })
-    }
+  function nudgePaneWidth(delta: number) {
+    const next = Math.min(620, Math.max(360, leftWidth + delta))
+    setLeftWidth(next)
+    void updateSettings({ leftWidth: next })
   }
 
   function showToast(message: string, tone: 'default' | 'error' = 'default') {
@@ -670,71 +682,35 @@ export default function App() {
 
       <div
         className={`workspace ${listLoading ? 'is-loading' : ''}`}
-        style={
-          {
-            '--sidebar-width': `${sidebarWidth}px`,
-            '--list-width': `${listWidth}px`
-          } as React.CSSProperties
-        }
+        style={{ '--left-width': `${leftWidth}px` } as React.CSSProperties}
       >
-        <Sidebar
+        <CombinedSidebar
           snapshot={snapshot}
           project={currentProject}
           selectedDate={selectedDate}
-          navigationMode={mode}
+          mode={mode}
+          notes={notes}
           projectNotes={allProjectNotes}
           tags={tags}
-          selectedTag={selectedTag}
+          selectedNoteId={selectedNoteId}
+          typeFilter={typeFilter}
+          selectedTagName={selectedTag}
+          searchQuery={debouncedSearch}
           onSelectDate={(date) => void selectDate(date)}
           onSwitchProject={(projectId) => void switchProject(projectId)}
           onNewProject={() => setProjectDialog('create')}
           onManageProjects={() => setProjectDialog('manage')}
           onOpenSettings={() => setSettingsDialog('general')}
           onModeChange={(next) => void changeMode(next)}
-          onSelectTag={(tag) => {
-            setSelectedTag(tag)
-            setMode('tags')
-          }}
           onOpenWeeklyReview={() => void openWeeklyReview()}
-        />
-
-        <div
-          className="resize-handle"
-          role="separator"
-          aria-label="调整左侧导航宽度"
-          aria-orientation="vertical"
-          aria-valuemin={190}
-          aria-valuemax={320}
-          aria-valuenow={Math.round(sidebarWidth)}
-          tabIndex={0}
-          onPointerDown={(event) => beginResize('sidebar', event)}
-          onKeyDown={(event) => {
-            if (event.key === 'ArrowLeft') nudgePaneWidth('sidebar', -8)
-            if (event.key === 'ArrowRight') nudgePaneWidth('sidebar', 8)
-          }}
-          onDoubleClick={() => {
-            setSidebarWidth(216)
-            void updateSettings({ sidebarWidth: 216 })
-          }}
-        />
-
-        <NoteList
-          mode={mode}
-          project={currentProject}
-          selectedDate={selectedDate}
-          notes={notes}
-          allProjectNotes={allProjectNotes}
-          selectedNoteId={selectedNoteId}
-          typeFilter={typeFilter}
-          searchQuery={debouncedSearch}
-          selectedTag={selectedTag}
-          tags={tags}
           onTypeFilter={setTypeFilter}
-          onSelectedTag={setSelectedTag}
+          onTagFilter={setSelectedTag}
           onSelectNote={setSelectedNoteId}
           onNewNote={(type) => void createNote(type)}
           onDailyReview={() => void openDailyReview()}
           onQuickCapture={quickCapture}
+          onDeleteNote={(note, permanent) => requestDelete(note, permanent)}
+          onBatchDelete={(items, permanent) => requestBatchDelete(items, permanent)}
           onEmptyTrash={() =>
             setConfirmState({
               kind: 'trash',
@@ -748,49 +724,38 @@ export default function App() {
         <div
           className="resize-handle"
           role="separator"
-          aria-label="调整笔记列表宽度"
+          aria-label="调整左侧栏宽度"
           aria-orientation="vertical"
-          aria-valuemin={250}
-          aria-valuemax={420}
-          aria-valuenow={Math.round(listWidth)}
+          aria-valuemin={360}
+          aria-valuemax={620}
+          aria-valuenow={Math.round(leftWidth)}
           tabIndex={0}
-          onPointerDown={(event) => beginResize('list', event)}
+          onPointerDown={beginResize}
           onKeyDown={(event) => {
-            if (event.key === 'ArrowLeft') nudgePaneWidth('list', -8)
-            if (event.key === 'ArrowRight') nudgePaneWidth('list', 8)
+            if (event.key === 'ArrowLeft') nudgePaneWidth(-8)
+            if (event.key === 'ArrowRight') nudgePaneWidth(8)
           }}
           onDoubleClick={() => {
-            setListWidth(300)
-            void updateSettings({ listWidth: 300 })
+            setLeftWidth(470)
+            void updateSettings({ leftWidth: 470 })
           }}
         />
 
         <EditorPane
           note={currentNote}
           project={currentProject}
-          activeProjects={snapshot.activeProjects}
+          pageMargin={snapshot.settings.pageMargin}
+          onPageMarginChange={(value) => void updateSettings({ pageMargin: value })}
           onSave={saveNote}
           onSaved={onNoteSaved}
           onDelete={() => {
             if (!currentNote) return
-            setConfirmState({
-              kind: 'note',
-              title: '删除笔记',
-              message: `“${currentNote.title}”将移入回收站，可在保留期内恢复。`,
-              confirmLabel: '移入回收站',
-              note: currentNote
-            })
+            requestDelete(toSummary(currentNote), false)
           }}
           onRestore={() => void restoreCurrentNote()}
           onPermanentDelete={() => {
             if (!currentNote) return
-            setConfirmState({
-              kind: 'permanent',
-              title: '永久删除笔记',
-              message: '这篇笔记和其中的图片附件将被永久删除，此操作无法撤销。',
-              confirmLabel: '永久删除',
-              note: currentNote
-            })
+            requestDelete(toSummary(currentNote), true)
           }}
           onMoveRequest={() => setMoveOpen(true)}
           onExportRequest={() => setExportOpen(true)}
@@ -876,9 +841,16 @@ export default function App() {
           destructive
           onCancel={() => setConfirmState(null)}
           onConfirm={() => {
-            if (confirmState.kind === 'note') void deleteCurrentNote()
-            else if (confirmState.kind === 'trash') void emptyCurrentTrash()
-            else void permanentlyDeleteCurrentNote()
+            if (confirmState.kind === 'trash') {
+              void emptyCurrentTrash()
+            } else if (confirmState.kind === 'batch') {
+              const items = confirmState.notes ?? []
+              if (confirmState.permanent) void permanentlyDeleteNotes(items)
+              else void softDeleteNotes(items)
+            } else if (confirmState.note) {
+              if (confirmState.kind === 'permanent') void permanentlyDeleteNotes([confirmState.note])
+              else void softDeleteNotes([confirmState.note])
+            }
           }}
         />
       )}

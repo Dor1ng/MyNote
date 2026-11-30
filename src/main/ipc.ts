@@ -33,7 +33,7 @@ export function registerIpc(db: NotesDatabase, workspace: WorkspaceService): voi
   ipcMain.handle('notes:move', (_event, input: MoveNoteInput) => db.moveNote(input))
   ipcMain.handle('notes:delete', (_event, noteId: string) => db.deleteNote(noteId))
   ipcMain.handle('notes:restore', (_event, noteId: string) => db.restoreNote(noteId))
-  ipcMain.handle('notes:permanentDelete', (_event, noteId: string) => db.permanentlyDeleteNote(noteId))
+  ipcMain.handle('notes:permanentlyDelete', (_event, noteId: string) => db.permanentlyDeleteNote(noteId))
   ipcMain.handle('notes:emptyTrash', (_event, projectId: string) => db.emptyTrash(projectId))
   ipcMain.handle('notes:search', (_event, query: SearchQuery) => db.searchNotes(query))
   ipcMain.handle('notes:getOrCreateDailyReview', (_event, projectId: string, date: string) =>

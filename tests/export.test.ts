@@ -16,6 +16,7 @@ function note(): NoteRecord {
     noteDate: '2026-11-30',
     type: 'tip',
     title: '删除节点先找后继',
+    excerpt: '技巧 先找中序后继。',
     status: null,
     tags: ['数据结构', '二叉搜索树'],
     createdAt: '2026-11-30T10:00:00.000Z',

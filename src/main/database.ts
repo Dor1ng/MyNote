@@ -50,8 +50,8 @@ const DEFAULT_SETTINGS: AppSettings = {
   trashRetentionDays: 30,
   quotaEnabled: true,
   quotaBytes: DEFAULT_QUOTA_BYTES,
-  sidebarWidth: 216,
-  listWidth: 300,
+  leftWidth: 470,
+  pageMargin: 64,
   currentProjectId: null,
   lastBackupAt: null
 }
@@ -244,8 +244,8 @@ export class NotesDatabase {
       trashRetentionDays: this.getSetting('trashRetentionDays', DEFAULT_SETTINGS.trashRetentionDays),
       quotaEnabled: this.getSetting('quotaEnabled', DEFAULT_SETTINGS.quotaEnabled),
       quotaBytes: this.getSetting('quotaBytes', DEFAULT_SETTINGS.quotaBytes),
-      sidebarWidth: this.getSetting('sidebarWidth', DEFAULT_SETTINGS.sidebarWidth),
-      listWidth: this.getSetting('listWidth', DEFAULT_SETTINGS.listWidth),
+      leftWidth: this.getSetting('leftWidth', DEFAULT_SETTINGS.leftWidth),
+      pageMargin: this.getSetting('pageMargin', DEFAULT_SETTINGS.pageMargin),
       currentProjectId: this.getSetting('currentProjectId', null),
       lastBackupAt: this.getSetting('lastBackupAt', null)
     }
@@ -265,11 +265,11 @@ export class NotesDatabase {
       }
       this.setSetting('quotaBytes', bytes)
     }
-    if (patch.sidebarWidth !== undefined) {
-      this.setSetting('sidebarWidth', Math.min(320, Math.max(190, Math.round(patch.sidebarWidth))))
+    if (patch.leftWidth !== undefined) {
+      this.setSetting('leftWidth', Math.min(620, Math.max(360, Math.round(patch.leftWidth))))
     }
-    if (patch.listWidth !== undefined) {
-      this.setSetting('listWidth', Math.min(420, Math.max(250, Math.round(patch.listWidth))))
+    if (patch.pageMargin !== undefined) {
+      this.setSetting('pageMargin', Math.min(160, Math.max(24, Math.round(patch.pageMargin))))
     }
     if (patch.currentProjectId !== undefined) this.setSetting('currentProjectId', patch.currentProjectId)
     if (patch.lastBackupAt !== undefined) this.setSetting('lastBackupAt', patch.lastBackupAt)
@@ -441,7 +441,10 @@ export class NotesDatabase {
     if (!project || project.archivedAt) throw new Error('当前项目不可用')
     if (!NOTE_TYPE_META[input.type]) throw new Error('笔记类型无效')
     const noteDate = normalizeDate(input.noteDate)
-    const title = input.title.trim().slice(0, 200) || NOTE_TYPE_META[input.type].defaultTitle
+    const quickTitle =
+      input.type === 'quick' ? Array.from(input.plainText.trim()).slice(0, 50).join('') : ''
+    const title =
+      quickTitle || input.title.trim().slice(0, 200) || NOTE_TYPE_META[input.type].defaultTitle
     const tags = [...new Set(input.tags.map((tag) => tag.trim()).filter(Boolean))].slice(0, 20)
     const tagsText = tags.join('\n')
     const status = this.normalizeStatus(input.type, input.status)
@@ -465,7 +468,7 @@ export class NotesDatabase {
               `UPDATE notes SET
                 project_id = ?, note_date = ?, type = ?, title = ?, content_json = ?,
                 content_html = ?, plain_text = ?, status = ?, tags_text = ?, week_start = ?,
-                updated_at = ?, deleted_at = NULL
+                updated_at = ?
                WHERE id = ?`
             )
             .run(
@@ -667,12 +670,13 @@ export class NotesDatabase {
     return (
       this.db
         .prepare(
-          `SELECT t.id, t.project_id, t.name, COUNT(nt.note_id) AS note_count
+          `SELECT t.id, t.project_id, t.name, COUNT(n.id) AS note_count
            FROM tags t
            LEFT JOIN note_tags nt ON nt.tag_id = t.id
            LEFT JOIN notes n ON n.id = nt.note_id AND n.deleted_at IS NULL
            WHERE t.project_id = ?
            GROUP BY t.id
+           HAVING COUNT(n.id) > 0
            ORDER BY t.name COLLATE NOCASE`
         )
         .all(projectId) as Row[]
@@ -981,6 +985,7 @@ export class NotesDatabase {
       noteDate: String(row.note_date),
       type: String(row.type) as NoteType,
       title: String(row.title),
+      excerpt: Array.from(String(row.plain_text ?? '').replace(/\s+/g, ' ').trim()).slice(0, 60).join(''),
       status: (row.status ?? null) as NoteStatus,
       tags: String(row.tag_names ?? '')
         .split(String.fromCharCode(31))

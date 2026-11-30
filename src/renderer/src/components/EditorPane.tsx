@@ -1,5 +1,5 @@
 import { Extension } from '@tiptap/core'
-import { useEditor, EditorContent } from '@tiptap/react'
+import { useEditor, EditorContent, useEditorState } from '@tiptap/react'
 import { StarterKit } from '@tiptap/starter-kit'
 import { TextStyle } from '@tiptap/extension-text-style'
 import { TextAlign } from '@tiptap/extension-text-align'
@@ -25,12 +25,10 @@ import {
   Highlighter,
   ImageIcon,
   Italic,
-  Link2,
   List,
   ListOrdered,
   MoreHorizontal,
   MoveRight,
-  Quote,
   Redo2,
   Strikethrough,
   Table2,
@@ -40,12 +38,7 @@ import {
 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { NOTE_TYPE_META } from '../../../shared/constants'
-import type {
-  NoteRecord,
-  NoteStatus,
-  ProjectRecord,
-  SaveNoteInput
-} from '../../../shared/types'
+import type { NoteRecord, NoteStatus, NoteType, ProjectRecord, SaveNoteInput } from '../../../shared/types'
 import { extractErrorMessage, formatChineseDate } from '../utils'
 
 const FontSize = Extension.create({
@@ -74,6 +67,138 @@ const FontSize = Extension.create({
   }
 })
 
+const LineHeight = Extension.create({
+  name: 'lineHeight',
+  addOptions() {
+    return {
+      types: ['paragraph', 'heading']
+    }
+  },
+  addGlobalAttributes() {
+    return [
+      {
+        types: this.options.types,
+        attributes: {
+          lineHeight: {
+            default: null,
+            parseHTML: (element) => element.style.lineHeight || null,
+            renderHTML: (attributes) => {
+              if (!attributes.lineHeight) return {}
+              return { style: `line-height: ${attributes.lineHeight}` }
+            }
+          }
+        }
+      }
+    ]
+  }
+})
+
+const ResizableImage = Image.extend({
+  addAttributes() {
+    return {
+      ...this.parent?.(),
+      width: {
+        default: null,
+        parseHTML: (element) => element.getAttribute('width') || element.style.width || null,
+        renderHTML: (attributes) => {
+          if (!attributes.width) return {}
+          return {
+            width: attributes.width,
+            style: `width: ${attributes.width}`
+          }
+        }
+      }
+    }
+  },
+  addNodeView() {
+    return ({ node: initialNode, editor, getPos }) => {
+      const dom = document.createElement('div')
+      dom.className = 'resizable-image'
+      dom.contentEditable = 'false'
+      const image = document.createElement('img')
+      const handle = document.createElement('button')
+      handle.type = 'button'
+      handle.className = 'image-resize-handle'
+      handle.setAttribute('aria-label', '调整图片大小')
+      handle.title = '拖动调整图片大小'
+      dom.append(image, handle)
+
+      let currentNode = initialNode
+      let currentWidth = 0
+
+      const applyNode = (node: typeof initialNode) => {
+        currentNode = node
+        image.src = String(node.attrs.src ?? '')
+        image.alt = String(node.attrs.alt ?? '')
+        image.title = String(node.attrs.title ?? '')
+        image.style.width = String(node.attrs.width ?? 'auto')
+      }
+      applyNode(initialNode)
+
+      handle.addEventListener('pointerdown', (event) => {
+        event.preventDefault()
+        event.stopPropagation()
+        const startX = event.clientX
+        const startWidth = image.getBoundingClientRect().width
+        const maxWidth = Math.max(160, editor.view.dom.clientWidth - 8)
+        const onMove = (moveEvent: PointerEvent) => {
+          currentWidth = Math.round(Math.min(maxWidth, Math.max(120, startWidth + moveEvent.clientX - startX)))
+          image.style.width = `${currentWidth}px`
+        }
+        const onUp = () => {
+          window.removeEventListener('pointermove', onMove)
+          window.removeEventListener('pointerup', onUp)
+          const position = getPos()
+          if (typeof position !== 'number' || currentWidth <= 0) return
+          editor.view.dispatch(
+            editor.state.tr.setNodeMarkup(position, undefined, {
+              ...currentNode.attrs,
+              width: `${currentWidth}px`
+            })
+          )
+        }
+        window.addEventListener('pointermove', onMove)
+        window.addEventListener('pointerup', onUp)
+      })
+
+      return {
+        dom,
+        update(updatedNode) {
+          if (updatedNode.type.name !== 'image') return false
+          applyNode(updatedNode)
+          return true
+        },
+        selectNode() {
+          dom.classList.add('selected')
+        },
+        deselectNode() {
+          dom.classList.remove('selected')
+        }
+      }
+    }
+  }
+})
+
+const EMPTY_EDITOR_STATE = {
+  bold: false,
+  italic: false,
+  underline: false,
+  strike: false,
+  bulletList: false,
+  orderedList: false,
+  taskList: false,
+  codeBlock: false,
+  heading: 'p' as 'p' | 'h1' | 'h2' | 'h3',
+  fontFamily: 'DengXian',
+  fontSize: '16px',
+  textColor: '#202020',
+  lineHeight: '1.6',
+  textAlign: 'left',
+  highlight: false,
+  highlightColor: '#ffe58f',
+  imageSelected: false
+}
+
 type SaveState = 'saved' | 'saving' | 'dirty' | 'error'
 
 interface DraftData {
@@ -88,7 +213,8 @@ interface DraftData {
 interface EditorPaneProps {
   note: NoteRecord | null
   project: ProjectRecord
-  activeProjects: ProjectRecord[]
+  pageMargin: number
+  onPageMarginChange: (value: number) => void
   onSave: (input: SaveNoteInput) => Promise<NoteRecord>
   onSaved: (note: NoteRecord) => void
   onDelete: () => void
@@ -102,7 +228,8 @@ interface EditorPaneProps {
 export function EditorPane({
   note,
   project,
-  activeProjects,
+  pageMargin,
+  onPageMarginChange,
   onSave,
   onSaved,
   onDelete,
@@ -117,7 +244,7 @@ export function EditorPane({
   const [tagInput, setTagInput] = useState('')
   const [status, setStatus] = useState<NoteStatus>(null)
   const [saveState, setSaveState] = useState<SaveState>('saved')
-  const [, setRevision] = useState(0)
+  const [highlightColor, setHighlightColor] = useState('#ffe58f')
   const latestRef = useRef<DraftData | null>(null)
   const dirtyRef = useRef(false)
   const timerRef = useRef<number | null>(null)
@@ -126,28 +253,36 @@ export function EditorPane({
   const onSaveRef = useRef(onSave)
   const onSavedRef = useRef(onSaved)
   const onShowToastRef = useRef(onShowToast)
+  const noteTypeRef = useRef<NoteType | null>(null)
   const queueSaveRef = useRef<() => void>(() => {})
   const persistNowRef = useRef<() => Promise<void>>(async () => {})
 
   onSaveRef.current = onSave
   onSavedRef.current = onSaved
   onShowToastRef.current = onShowToast
+  noteTypeRef.current = note?.type ?? null
 
   const extensions = useMemo(
     () => [
       StarterKit.configure({
         heading: { levels: [1, 2, 3] },
-        link: { openOnClick: false, autolink: true },
+        link: false,
         underline: {}
       }),
       TextAlign.configure({ types: ['heading', 'paragraph'] }),
       TextStyle,
       FontSize,
+      LineHeight,
       FontFamily,
       Color,
       Highlight.configure({ multicolor: true }),
-      Image.configure({ allowBase64: false }),
-      Placeholder.configure({ placeholder: '开始记录今天的学习与思考……' }),
+      ResizableImage.configure({ allowBase64: false, inline: false }),
+      Placeholder.configure({
+        placeholder: () =>
+          noteTypeRef.current === 'quick'
+            ? '写一条 50 字以内的小记……'
+            : '开始记录今天的学习与思考……'
+      }),
       TaskList,
       TaskItem.configure({ nested: true }),
       Table.configure({ resizable: true }),
@@ -167,25 +302,100 @@ export function EditorPane({
       attributes: {
         class: 'tiptap-document',
         spellcheck: 'true'
+      },
+      handleTextInput: (view, from, to, text) => {
+        if (noteTypeRef.current !== 'quick') return false
+        const current = view.state.doc.textBetween(0, view.state.doc.content.size, '\n', '\n')
+        const nextLength = Array.from(current).length - (to - from) + Array.from(text).length
+        if (nextLength <= 50) return false
+        onShowToastRef.current('小记最多只能输入 50 字', 'error')
+        return true
+      },
+      handlePaste: (view, event) => {
+        if (noteTypeRef.current !== 'quick') return false
+        const pasted = event.clipboardData?.getData('text/plain') ?? ''
+        const selection = view.state.selection
+        const current = view.state.doc.textBetween(0, view.state.doc.content.size, '\n', '\n')
+        const nextLength =
+          Array.from(current).length -
+          (selection.to - selection.from) +
+          Array.from(pasted).length
+        if (nextLength <= 50) return false
+        onShowToastRef.current('小记最多只能输入 50 字', 'error')
+        return true
       }
     },
     onUpdate: ({ editor: current }) => {
       if (hydratingRef.current || !latestRef.current) return
+      let plainText = current.getText({ blockSeparator: '\n' })
+      if (noteTypeRef.current === 'quick' && Array.from(plainText).length > 50) {
+        plainText = Array.from(plainText).slice(0, 50).join('')
+        hydratingRef.current = true
+        current.commands.setContent(
+          {
+            type: 'doc',
+            content: [
+              {
+                type: 'paragraph',
+                content: plainText ? [{ type: 'text', text: plainText }] : []
+              }
+            ]
+          },
+          { emitUpdate: false }
+        )
+        current.commands.focus('end')
+        hydratingRef.current = false
+        onShowToastRef.current('小记最多只能输入 50 字', 'error')
+      }
       latestRef.current.contentJson = current.getJSON()
       latestRef.current.contentHtml = current.getHTML()
-      latestRef.current.plainText = current.getText({ blockSeparator: '\n' })
+      latestRef.current.plainText = plainText
+      if (noteTypeRef.current === 'quick') {
+        latestRef.current.title = Array.from(plainText.trim()).slice(0, 50).join('')
+      }
       queueSaveRef.current()
     }
   })
 
-  useEffect(() => {
-    if (!editor) return
-    const rerender = () => setRevision((value) => value + 1)
-    editor.on('transaction', rerender)
-    return () => {
-      editor.off('transaction', rerender)
+  const editorState = useEditorState({
+    editor,
+    selector: ({ editor: current }) => {
+      if (!current) return EMPTY_EDITOR_STATE
+      const textStyle = current.getAttributes('textStyle')
+      const paragraph = current.getAttributes('paragraph')
+      const heading = current.getAttributes('heading')
+      return {
+        bold: current.isActive('bold'),
+        italic: current.isActive('italic'),
+        underline: current.isActive('underline'),
+        strike: current.isActive('strike'),
+        bulletList: current.isActive('bulletList'),
+        orderedList: current.isActive('orderedList'),
+        taskList: current.isActive('taskList'),
+        codeBlock: current.isActive('codeBlock'),
+        heading: current.isActive('heading', { level: 1 })
+          ? ('h1' as const)
+          : current.isActive('heading', { level: 2 })
+            ? ('h2' as const)
+            : current.isActive('heading', { level: 3 })
+              ? ('h3' as const)
+              : ('p' as const),
+        fontFamily: String(textStyle.fontFamily ?? 'DengXian'),
+        fontSize: String(textStyle.fontSize ?? '16px'),
+        textColor: String(textStyle.color ?? '#202020'),
+        lineHeight: String(heading.lineHeight ?? paragraph.lineHeight ?? '1.6'),
+        textAlign: current.isActive({ textAlign: 'center' })
+          ? 'center'
+          : current.isActive({ textAlign: 'right' })
+            ? 'right'
+            : 'left',
+        highlight: current.isActive('highlight'),
+        highlightColor: String(current.getAttributes('highlight').color ?? '#ffe58f'),
+        imageSelected: current.isActive('image')
+      }
     }
-  }, [editor])
+  })
+  const active = editorState ?? EMPTY_EDITOR_STATE
 
   useEffect(() => {
     if (!note) {
@@ -297,18 +507,6 @@ export function EditorPane({
     queueSave()
   }
 
-  const insertLink = () => {
-    if (!editor) return
-    const previous = editor.getAttributes('link').href as string | undefined
-    const url = window.prompt('输入链接地址', previous ?? 'https://')
-    if (url === null) return
-    if (!url.trim()) {
-      editor.chain().focus().unsetLink().run()
-      return
-    }
-    editor.chain().focus().extendMarkRange('link').setLink({ href: url.trim() }).run()
-  }
-
   const uploadImage = async (file: File) => {
     if (!note || !editor) return
     if (!['image/png', 'image/jpeg', 'image/webp', 'image/gif'].includes(file.type)) {
@@ -412,7 +610,10 @@ export function EditorPane({
           if (dirtyRef.current) void persistNowRef.current()
         }}
       >
-        <div className="editor-page">
+        <div
+          className="editor-page"
+          style={{ '--page-margin': `${pageMargin}px` } as React.CSSProperties}
+        >
           <div className="note-meta-row">
             <span className="type-pill">{meta.label}</span>
             <span className="meta-date">
@@ -441,15 +642,22 @@ export function EditorPane({
             </span>
           </div>
 
-          <input
-            className="editor-title"
-            value={title}
-            readOnly={isDeleted}
-            aria-label="笔记标题"
-            placeholder={meta.defaultTitle}
-            onChange={(event) => updateTitle(event.target.value)}
-            onBlur={() => void persistNow()}
-          />
+          {note.type === 'quick' ? (
+            <div className="quick-note-editor-label">
+              <span>小记</span>
+              <small>最多 50 字，无标题</small>
+            </div>
+          ) : (
+            <input
+              className="editor-title"
+              value={title}
+              readOnly={isDeleted}
+              aria-label="笔记标题"
+              placeholder={meta.defaultTitle}
+              onChange={(event) => updateTitle(event.target.value)}
+              onBlur={() => void persistNow()}
+            />
+          )}
 
           <div className="editor-tags">
             {tags.map((tag) => (
@@ -488,18 +696,18 @@ export function EditorPane({
               <select
                 className="toolbar-select font-select"
                 aria-label="字体"
-                value={(editor.getAttributes('textStyle').fontFamily as string | undefined) ?? 'Microsoft YaHei UI'}
+                value={active.fontFamily}
                 onChange={(event) => editor.chain().focus().setFontFamily(event.target.value).run()}
               >
-                <option value="Microsoft YaHei UI">微软雅黑</option>
                 <option value="DengXian">等线</option>
+                <option value="Microsoft YaHei UI">微软雅黑</option>
                 <option value="SimSun">宋体</option>
                 <option value="Segoe UI">Segoe UI</option>
               </select>
               <select
                 className="toolbar-select size-select"
                 aria-label="字号"
-                value={(editor.getAttributes('textStyle').fontSize as string | undefined) ?? '16px'}
+                value={active.fontSize}
                 onChange={(event) =>
                   editor
                     .chain()
@@ -512,23 +720,39 @@ export function EditorPane({
                   <option key={size}>{size}</option>
                 ))}
               </select>
+              <select
+                className="toolbar-select line-height-select"
+                aria-label="行间距"
+                value={active.lineHeight}
+                onChange={(event) => {
+                  const lineHeight = event.target.value
+                  const nodeType = editor.isActive('heading') ? 'heading' : 'paragraph'
+                  editor.chain().focus().updateAttributes(nodeType, { lineHeight }).run()
+                }}
+              >
+                <option value="1.2">1.2</option>
+                <option value="1.4">1.4</option>
+                <option value="1.6">1.6</option>
+                <option value="1.8">1.8</option>
+                <option value="2.0">2.0</option>
+              </select>
               <span className="toolbar-divider" />
-              <ToolbarButton label="粗体" active={editor.isActive('bold')} onClick={() => editor.chain().focus().toggleBold().run()}>
+              <ToolbarButton label="粗体" active={active.bold} onClick={() => editor.chain().focus().toggleBold().run()}>
                 <Bold size={15} />
               </ToolbarButton>
-              <ToolbarButton label="斜体" active={editor.isActive('italic')} onClick={() => editor.chain().focus().toggleItalic().run()}>
+              <ToolbarButton label="斜体" active={active.italic} onClick={() => editor.chain().focus().toggleItalic().run()}>
                 <Italic size={15} />
               </ToolbarButton>
               <ToolbarButton
                 label="下划线"
-                active={editor.isActive('underline')}
+                active={active.underline}
                 onClick={() => editor.chain().focus().toggleUnderline().run()}
               >
                 <UnderlineIcon size={15} />
               </ToolbarButton>
               <ToolbarButton
                 label="删除线"
-                active={editor.isActive('strike')}
+                active={active.strike}
                 onClick={() => editor.chain().focus().toggleStrike().run()}
               >
                 <Strikethrough size={15} />
@@ -538,22 +762,39 @@ export function EditorPane({
                 <input
                   type="color"
                   aria-label="文字颜色"
-                  value="#116eb8"
+                  value={active.textColor}
                   onChange={(event) => editor.chain().focus().setColor(event.target.value).run()}
                 />
               </label>
-              <ToolbarButton
-                label="高亮"
-                active={editor.isActive('highlight')}
-                onClick={() => editor.chain().focus().toggleHighlight({ color: '#ffe58f' }).run()}
-              >
-                <Highlighter size={15} />
-              </ToolbarButton>
+              <span className="highlight-control">
+                <ToolbarButton
+                  label="高亮"
+                  active={active.highlight}
+                  onClick={() => editor.chain().focus().toggleHighlight({ color: highlightColor }).run()}
+                >
+                  <Highlighter size={15} />
+                </ToolbarButton>
+                <label
+                  className="highlight-color-input"
+                  title="选择荧光笔颜色"
+                  style={{ color: highlightColor }}
+                >
+                  <input
+                    type="color"
+                    aria-label="荧光笔颜色"
+                    value={highlightColor}
+                    onChange={(event) => {
+                      setHighlightColor(event.target.value)
+                      editor.chain().focus().setHighlight({ color: event.target.value }).run()
+                    }}
+                  />
+                </label>
+              </span>
               <span className="toolbar-divider" />
               <select
                 className="toolbar-select heading-select"
                 aria-label="段落样式"
-                value={editor.isActive('heading', { level: 1 }) ? 'h1' : editor.isActive('heading', { level: 2 }) ? 'h2' : editor.isActive('heading', { level: 3 }) ? 'h3' : 'p'}
+                value={active.heading}
                 onChange={(event) => {
                   const value = event.target.value
                   if (value === 'p') editor.chain().focus().setParagraph().run()
@@ -565,26 +806,23 @@ export function EditorPane({
                 <option value="h2">标题 2</option>
                 <option value="h3">标题 3</option>
               </select>
-              <ToolbarButton label="项目列表" active={editor.isActive('bulletList')} onClick={() => editor.chain().focus().toggleBulletList().run()}>
+              <ToolbarButton label="项目列表" active={active.bulletList} onClick={() => editor.chain().focus().toggleBulletList().run()}>
                 <List size={15} />
               </ToolbarButton>
-              <ToolbarButton label="编号列表" active={editor.isActive('orderedList')} onClick={() => editor.chain().focus().toggleOrderedList().run()}>
+              <ToolbarButton label="编号列表" active={active.orderedList} onClick={() => editor.chain().focus().toggleOrderedList().run()}>
                 <ListOrdered size={15} />
               </ToolbarButton>
-              <ToolbarButton label="待办列表" active={editor.isActive('taskList')} onClick={() => editor.chain().focus().toggleTaskList().run()}>
+              <ToolbarButton label="待办列表" active={active.taskList} onClick={() => editor.chain().focus().toggleTaskList().run()}>
                 <CheckSquare size={15} />
               </ToolbarButton>
-              <ToolbarButton label="引用" active={editor.isActive('blockquote')} onClick={() => editor.chain().focus().toggleBlockquote().run()}>
-                <Quote size={15} />
-              </ToolbarButton>
               <span className="toolbar-divider" />
-              <ToolbarButton label="左对齐" active={editor.isActive({ textAlign: 'left' })} onClick={() => editor.chain().focus().setTextAlign('left').run()}>
+              <ToolbarButton label="左对齐" active={active.textAlign === 'left'} onClick={() => editor.chain().focus().setTextAlign('left').run()}>
                 <AlignLeft size={15} />
               </ToolbarButton>
-              <ToolbarButton label="居中" active={editor.isActive({ textAlign: 'center' })} onClick={() => editor.chain().focus().setTextAlign('center').run()}>
+              <ToolbarButton label="居中" active={active.textAlign === 'center'} onClick={() => editor.chain().focus().setTextAlign('center').run()}>
                 <AlignCenter size={15} />
               </ToolbarButton>
-              <ToolbarButton label="右对齐" active={editor.isActive({ textAlign: 'right' })} onClick={() => editor.chain().focus().setTextAlign('right').run()}>
+              <ToolbarButton label="右对齐" active={active.textAlign === 'right'} onClick={() => editor.chain().focus().setTextAlign('right').run()}>
                 <AlignRight size={15} />
               </ToolbarButton>
               <span className="toolbar-divider" />
@@ -597,12 +835,26 @@ export function EditorPane({
               <ToolbarButton label="插入图片" onClick={() => fileInputRef.current?.click()}>
                 <ImageIcon size={15} />
               </ToolbarButton>
-              <ToolbarButton label="插入链接" active={editor.isActive('link')} onClick={insertLink}>
-                <Link2 size={15} />
-              </ToolbarButton>
-              <ToolbarButton label="代码块" active={editor.isActive('codeBlock')} onClick={() => editor.chain().focus().toggleCodeBlock().run()}>
+              <ToolbarButton label="代码块" active={active.codeBlock} onClick={() => editor.chain().focus().toggleCodeBlock().run()}>
                 <Code2 size={15} />
               </ToolbarButton>
+              <span className="toolbar-divider" />
+              <label className="toolbar-page-margin" title="调整编辑页左右边距">
+                <span>页边距</span>
+                <input
+                  type="number"
+                  min={24}
+                  max={160}
+                  step={4}
+                  value={pageMargin}
+                  aria-label="编辑页左右边距"
+                  onChange={(event) => {
+                    const value = Number(event.target.value)
+                    if (Number.isFinite(value) && value >= 24 && value <= 160) onPageMarginChange(value)
+                  }}
+                />
+                <span>px</span>
+              </label>
               <span className="toolbar-divider" />
               <ToolbarButton label="撤销" disabled={!editor.can().undo()} onClick={() => editor.chain().focus().undo().run()}>
                 <Undo2 size={15} />
@@ -639,7 +891,13 @@ export function EditorPane({
       </div>
 
       <footer className="editor-statusbar">
-        <span>{isDeleted ? '回收站中的笔记不会被自动保留超过设置期限' : '仅存储在本地'}</span>
+        <span>
+          {isDeleted
+            ? '回收站中的笔记不会被自动保留超过设置期限'
+            : note.type === 'quick'
+              ? '小记最多 50 字'
+              : '仅存储在本地'}
+        </span>
         <span>
           {editor?.getText().replace(/\s+/g, '').length ?? 0} 字
           <span className="status-separator">·</span>

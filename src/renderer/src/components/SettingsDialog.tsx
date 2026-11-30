@@ -43,6 +43,7 @@ export function SettingsDialog({
 }: SettingsDialogProps) {
   const [tab, setTab] = useState(initialTab)
   const [retentionDays, setRetentionDays] = useState(String(settings.trashRetentionDays))
+  const [pageMargin, setPageMargin] = useState(String(settings.pageMargin))
   const [quotaEnabled, setQuotaEnabled] = useState(settings.quotaEnabled)
   const [quotaGb, setQuotaGb] = useState(String(Math.round((settings.quotaBytes / 1024 ** 3) * 10) / 10))
   const [localStorage, setLocalStorage] = useState(storage)
@@ -85,7 +86,8 @@ export function SettingsDialog({
             onClick={() =>
               void run(async () => {
                 await onUpdateSettings({
-                  trashRetentionDays: Number(retentionDays)
+                  trashRetentionDays: Number(retentionDays),
+                  pageMargin: Number(pageMargin)
                 })
                 const updated = await onUpdateQuota(quotaEnabled, Math.round(Number(quotaGb) * 1024 ** 3))
                 setLocalStorage(updated)
@@ -129,6 +131,30 @@ export function SettingsDialog({
                     value={retentionDays}
                     onChange={(event) => setRetentionDays(event.target.value)}
                   />
+                </label>
+              </section>
+
+              <section className="settings-section">
+                <div className="settings-section-heading">
+                  <Archive size={16} />
+                  <div>
+                    <h3>编辑器页面</h3>
+                    <p>控制 Word 式编辑页正文的左右留白。</p>
+                  </div>
+                </div>
+                <label className="field horizontal-field">
+                  <span>左右页边距</span>
+                  <span className="input-suffix">
+                    <input
+                      className="number-input"
+                      type="number"
+                      min={24}
+                      max={160}
+                      value={pageMargin}
+                      onChange={(event) => setPageMargin(event.target.value)}
+                    />
+                    px
+                  </span>
                 </label>
               </section>
 

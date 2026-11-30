@@ -120,6 +120,34 @@ describe('projects and notes', () => {
     expect(first.noteDate).toBe('2026-12-06')
     expect(otherProject.id).not.toBe(first.id)
   })
+
+  it('derives quick-note titles from at most 50 characters of content', () => {
+    const { defaultProject } = setup()
+    const content = '一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十'
+    const note = db.saveNote(
+      basicNote(defaultProject.id, 'quick', {
+        title: '',
+        plainText: content,
+        contentHtml: `<p>${content}</p>`,
+        contentJson: {
+          type: 'doc',
+          content: [{ type: 'paragraph', content: [{ type: 'text', text: content }] }]
+        }
+      })
+    )
+    expect(Array.from(note.title)).toHaveLength(50)
+    expect(note.excerpt).toBe(content)
+  })
+
+  it('hides tags that are only referenced by deleted notes', () => {
+    const { defaultProject } = setup()
+    const note = db.saveNote(basicNote(defaultProject.id, 'tip', { tags: ['临时标签'] }))
+    expect(db.listTags(defaultProject.id).map((tag) => tag.name)).toContain('临时标签')
+    db.deleteNote(note.id)
+    expect(db.listTags(defaultProject.id).map((tag) => tag.name)).not.toContain('临时标签')
+    db.restoreNote(note.id)
+    expect(db.listTags(defaultProject.id).map((tag) => tag.name)).toContain('临时标签')
+  })
 })
 
 describe('trash lifecycle', () => {
@@ -145,6 +173,19 @@ describe('trash lifecycle', () => {
 
     expect(db.purgeExpiredTrash()).toBe(1)
     expect(db.listNotes({ projectId: defaultProject.id, deleted: true })).toHaveLength(0)
+  })
+
+  it('does not resurrect a deleted note when an autosave arrives afterwards', () => {
+    const { defaultProject } = setup()
+    const note = db.saveNote(basicNote(defaultProject.id, 'quick', { plainText: '删除后的自动保存' }))
+    db.deleteNote(note.id)
+    db.saveNote({
+      ...basicNote(defaultProject.id, 'quick', { plainText: '删除后的自动保存更新' }),
+      id: note.id
+    })
+    const stored = db.getNote(note.id)
+    expect(stored?.deletedAt).not.toBeNull()
+    expect(db.listNotes({ projectId: defaultProject.id, deleted: true })).toHaveLength(1)
   })
 })
 
