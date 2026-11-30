@@ -1,0 +1,1882 @@
+<div id="my-notes-preview">
+  <style>
+    #my-notes-preview {
+      color-scheme: light dark;
+      --mn-bg: light-dark(#e8e8e8, #181818);
+      --mn-window: light-dark(#f7f7f7, #202020);
+      --mn-panel: light-dark(#f3f3f3, #242424);
+      --mn-panel-strong: light-dark(#ffffff, #2a2a2a);
+      --mn-panel-soft: light-dark(#ededed, #1f1f1f);
+      --mn-text: light-dark(#1b1b1b, #f3f3f3);
+      --mn-text-soft: light-dark(#5f6368, #b8b8b8);
+      --mn-text-faint: light-dark(#7a7f87, #909090);
+      --mn-border: light-dark(#dfdfdf, #3a3a3a);
+      --mn-border-strong: light-dark(#c8c8c8, #484848);
+      --mn-hover: light-dark(#e9e9e9, #303030);
+      --mn-selected: light-dark(#e6f2fb, #223544);
+      --mn-accent: light-dark(#0f6cbd, #65aef0);
+      --mn-accent-strong: light-dark(#0b5a9e, #8ac7ff);
+      --mn-accent-soft: light-dark(#d9ecfa, #173b57);
+      --mn-shadow: 0 18px 44px light-dark(rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0.46));
+      --mn-blue: light-dark(#0f6cbd, #65aef0);
+      --mn-teal: light-dark(#0f7b6c, #5fd0bd);
+      --mn-orange: light-dark(#b45f06, #ffb75d);
+      --mn-red: light-dark(#b42318, #ff8c82);
+      --mn-indigo: light-dark(#5558b5, #aeb2ff);
+      --mn-amber: light-dark(#8a6100, #e8bd58);
+      --mn-radius: 7px;
+      --mn-font: "Segoe UI Variable", "Segoe UI", "Microsoft YaHei UI", sans-serif;
+      font-family: var(--mn-font);
+      color: var(--mn-text);
+      width: 100%;
+      max-width: 100%;
+      overflow: hidden;
+      background: transparent;
+    }
+
+    #my-notes-preview *,
+    #my-notes-preview *::before,
+    #my-notes-preview *::after {
+      box-sizing: border-box;
+    }
+
+    #my-notes-preview button,
+    #my-notes-preview input {
+      font: inherit;
+    }
+
+    #my-notes-preview .mn-app {
+      width: 100%;
+      height: 720px;
+      min-width: 0;
+      display: grid;
+      grid-template-rows: 42px minmax(0, 1fr);
+      overflow: hidden;
+      border: 1px solid var(--mn-border-strong);
+      border-radius: 10px;
+      background: var(--mn-window);
+      box-shadow: var(--mn-shadow);
+    }
+
+    #my-notes-preview .mn-titlebar {
+      min-width: 0;
+      display: grid;
+      grid-template-columns: minmax(170px, 1fr) minmax(260px, 440px) minmax(170px, 1fr);
+      align-items: center;
+      gap: 18px;
+      padding: 0 10px 0 14px;
+      border-bottom: 1px solid var(--mn-border);
+      background: var(--mn-panel);
+      user-select: none;
+    }
+
+    #my-notes-preview .mn-brand,
+    #my-notes-preview .mn-title-actions,
+    #my-notes-preview .mn-search,
+    #my-notes-preview .mn-calendar-head,
+    #my-notes-preview .mn-day-head,
+    #my-notes-preview .mn-editor-head,
+    #my-notes-preview .mn-meta-row,
+    #my-notes-preview .mn-toolbar,
+    #my-notes-preview .mn-toolbar-group,
+    #my-notes-preview .mn-status,
+    #my-notes-preview .mn-side-link,
+    #my-notes-preview .mn-quick-capture,
+    #my-notes-preview .mn-filter-row,
+    #my-notes-preview .mn-editor-actions,
+    #my-notes-preview .mn-tag-row,
+    #my-notes-preview .mn-window-controls {
+      display: flex;
+      align-items: center;
+    }
+
+    #my-notes-preview .mn-brand {
+      gap: 9px;
+      min-width: 0;
+    }
+
+    #my-notes-preview .mn-logo {
+      width: 24px;
+      height: 24px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      border-radius: 6px;
+      color: #ffffff;
+      background: var(--mn-accent);
+    }
+
+    #my-notes-preview .mn-logo svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    #my-notes-preview .mn-brand-name {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0;
+    }
+
+    #my-notes-preview .mn-brand-context {
+      flex: 0 0 auto;
+      padding-left: 8px;
+      border-left: 1px solid var(--mn-border);
+      color: var(--mn-text-soft);
+      font-size: 11px;
+    }
+
+    #my-notes-preview .mn-search {
+      height: 28px;
+      min-width: 0;
+      gap: 8px;
+      padding: 0 10px;
+      border: 1px solid var(--mn-border);
+      border-radius: 6px;
+      background: var(--mn-panel-strong);
+      color: var(--mn-text-faint);
+      font-size: 12px;
+    }
+
+    #my-notes-preview .mn-search svg {
+      width: 14px;
+      height: 14px;
+      flex: 0 0 auto;
+    }
+
+    #my-notes-preview .mn-search-text {
+      min-width: 0;
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    #my-notes-preview .mn-keycap {
+      flex: 0 0 auto;
+      padding: 1px 5px;
+      border: 1px solid var(--mn-border);
+      border-radius: 4px;
+      color: var(--mn-text-faint);
+      font-size: 10px;
+      line-height: 16px;
+      background: var(--mn-panel-soft);
+    }
+
+    #my-notes-preview .mn-title-actions {
+      justify-content: flex-end;
+      min-width: 0;
+      gap: 4px;
+    }
+
+    #my-notes-preview .mn-icon-button,
+    #my-notes-preview .mn-tool-button,
+    #my-notes-preview .mn-window-button {
+      appearance: none;
+      display: inline-grid;
+      place-items: center;
+      flex: 0 0 auto;
+      border: 0;
+      border-radius: 5px;
+      color: var(--mn-text-soft);
+      background: transparent;
+      cursor: pointer;
+    }
+
+    #my-notes-preview .mn-icon-button {
+      width: 30px;
+      height: 30px;
+    }
+
+    #my-notes-preview .mn-icon-button:hover,
+    #my-notes-preview .mn-tool-button:hover,
+    #my-notes-preview .mn-window-button:hover {
+      color: var(--mn-text);
+      background: var(--mn-hover);
+    }
+
+    #my-notes-preview .mn-icon-button svg,
+    #my-notes-preview .mn-tool-button svg {
+      width: 15px;
+      height: 15px;
+      stroke-width: 1.8;
+    }
+
+    #my-notes-preview .mn-window-controls {
+      flex: 0 0 auto;
+      align-self: stretch;
+      margin: 0 -10px 0 5px;
+    }
+
+    #my-notes-preview .mn-window-button {
+      width: 42px;
+      height: 100%;
+      border-radius: 0;
+    }
+
+    #my-notes-preview .mn-window-button.mn-close:hover {
+      color: #ffffff;
+      background: #c42b1c;
+    }
+
+    #my-notes-preview .mn-window-button svg {
+      width: 12px;
+      height: 12px;
+    }
+
+    #my-notes-preview .mn-workspace {
+      min-height: 0;
+      min-width: 0;
+      display: grid;
+      grid-template-columns: 216px 304px minmax(0, 1fr);
+      background: var(--mn-window);
+    }
+
+    #my-notes-preview .mn-sidebar {
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding: 14px 12px 12px;
+      border-right: 1px solid var(--mn-border);
+      background: var(--mn-panel);
+      overflow: hidden;
+    }
+
+    #my-notes-preview .mn-today-button {
+      appearance: none;
+      width: 100%;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 10px;
+      border: 1px solid color-mix(in srgb, var(--mn-accent) 36%, var(--mn-border));
+      border-radius: var(--mn-radius);
+      color: var(--mn-accent-strong);
+      background: var(--mn-accent-soft);
+      cursor: pointer;
+      text-align: left;
+    }
+
+    #my-notes-preview .mn-today-button svg {
+      width: 15px;
+      height: 15px;
+      flex: 0 0 auto;
+    }
+
+    #my-notes-preview .mn-today-copy {
+      min-width: 0;
+      display: grid;
+      gap: 1px;
+    }
+
+    #my-notes-preview .mn-today-copy strong {
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    #my-notes-preview .mn-today-copy span {
+      color: color-mix(in srgb, var(--mn-accent-strong) 78%, var(--mn-text-soft));
+      font-size: 10.5px;
+    }
+
+    #my-notes-preview .mn-section {
+      min-width: 0;
+    }
+
+    #my-notes-preview .mn-section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      color: var(--mn-text-soft);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    #my-notes-preview .mn-calendar-head {
+      justify-content: space-between;
+      margin-bottom: 7px;
+    }
+
+    #my-notes-preview .mn-month {
+      color: var(--mn-text);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    #my-notes-preview .mn-month-actions {
+      display: flex;
+      gap: 1px;
+    }
+
+    #my-notes-preview .mn-month-button {
+      appearance: none;
+      width: 23px;
+      height: 23px;
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 5px;
+      color: var(--mn-text-faint);
+      background: transparent;
+      cursor: pointer;
+    }
+
+    #my-notes-preview .mn-month-button:hover {
+      background: var(--mn-hover);
+      color: var(--mn-text);
+    }
+
+    #my-notes-preview .mn-month-button svg {
+      width: 12px;
+      height: 12px;
+    }
+
+    #my-notes-preview .mn-weekdays,
+    #my-notes-preview .mn-calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 2px;
+    }
+
+    #my-notes-preview .mn-weekdays {
+      margin-bottom: 3px;
+      color: var(--mn-text-faint);
+      font-size: 9.5px;
+      text-align: center;
+    }
+
+    #my-notes-preview .mn-calendar-day {
+      appearance: none;
+      aspect-ratio: 1;
+      min-width: 0;
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 5px;
+      color: var(--mn-text-soft);
+      background: transparent;
+      font-size: 10.5px;
+      cursor: pointer;
+    }
+
+    #my-notes-preview .mn-calendar-day:hover {
+      background: var(--mn-hover);
+      color: var(--mn-text);
+    }
+
+    #my-notes-preview .mn-calendar-day.mn-outside {
+      color: color-mix(in srgb, var(--mn-text-faint) 54%, transparent);
+    }
+
+    #my-notes-preview .mn-calendar-day.mn-has-notes::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 2px;
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: var(--mn-accent);
+      transform: translateX(-50%);
+    }
+
+    #my-notes-preview .mn-calendar-day {
+      position: relative;
+    }
+
+    #my-notes-preview .mn-calendar-day.mn-today {
+      color: #ffffff;
+      background: var(--mn-accent);
+      font-weight: 600;
+    }
+
+    #my-notes-preview .mn-calendar-day.mn-today::after {
+      background: #ffffff;
+    }
+
+    #my-notes-preview .mn-recent-list {
+      display: grid;
+      gap: 2px;
+    }
+
+    #my-notes-preview .mn-recent-row {
+      appearance: none;
+      min-width: 0;
+      display: grid;
+      grid-template-columns: 8px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 7px;
+      border: 0;
+      border-radius: 5px;
+      color: var(--mn-text-soft);
+      background: transparent;
+      cursor: pointer;
+      text-align: left;
+      font-size: 11px;
+    }
+
+    #my-notes-preview .mn-recent-row:hover {
+      background: var(--mn-hover);
+      color: var(--mn-text);
+    }
+
+    #my-notes-preview .mn-recent-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: color-mix(in srgb, var(--mn-accent) 62%, var(--mn-text-faint));
+    }
+
+    #my-notes-preview .mn-recent-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    #my-notes-preview .mn-recent-count {
+      color: var(--mn-text-faint);
+      font-size: 10px;
+    }
+
+    #my-notes-preview .mn-sidebar-bottom {
+      min-height: 0;
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    #my-notes-preview .mn-nav-list {
+      display: grid;
+      gap: 2px;
+    }
+
+    #my-notes-preview .mn-side-link {
+      appearance: none;
+      min-width: 0;
+      gap: 9px;
+      padding: 7px 8px;
+      border: 0;
+      border-radius: 5px;
+      color: var(--mn-text-soft);
+      background: transparent;
+      cursor: pointer;
+      text-align: left;
+      font-size: 11px;
+    }
+
+    #my-notes-preview .mn-side-link:hover {
+      color: var(--mn-text);
+      background: var(--mn-hover);
+    }
+
+    #my-notes-preview .mn-side-link svg {
+      width: 14px;
+      height: 14px;
+      flex: 0 0 auto;
+    }
+
+    #my-notes-preview .mn-side-link span:first-of-type {
+      min-width: 0;
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    #my-notes-preview .mn-nav-count,
+    #my-notes-preview .mn-nav-state {
+      flex: 0 0 auto;
+      color: var(--mn-text-faint);
+      font-size: 9.5px;
+    }
+
+    #my-notes-preview .mn-nav-state {
+      padding: 1px 5px;
+      border: 1px solid var(--mn-border);
+      border-radius: 10px;
+    }
+
+    #my-notes-preview .mn-local-status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 8px 0;
+      border-top: 1px solid var(--mn-border);
+      color: var(--mn-text-faint);
+      font-size: 9.5px;
+      white-space: nowrap;
+    }
+
+    #my-notes-preview .mn-local-dot {
+      width: 6px;
+      height: 6px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      background: var(--mn-teal);
+    }
+
+    #my-notes-preview .mn-list-pane {
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--mn-border);
+      background: var(--mn-panel-soft);
+    }
+
+    #my-notes-preview .mn-day-head {
+      justify-content: space-between;
+      gap: 10px;
+      padding: 15px 14px 11px;
+    }
+
+    #my-notes-preview .mn-day-head-copy {
+      min-width: 0;
+      display: grid;
+      gap: 2px;
+    }
+
+    #my-notes-preview .mn-day-head-copy strong {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0;
+    }
+
+    #my-notes-preview .mn-day-head-copy span {
+      color: var(--mn-text-soft);
+      font-size: 10.5px;
+    }
+
+    #my-notes-preview .mn-primary-button {
+      appearance: none;
+      min-width: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 7px 10px;
+      border: 1px solid color-mix(in srgb, var(--mn-accent) 82%, transparent);
+      border-radius: 5px;
+      color: #ffffff;
+      background: var(--mn-accent);
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    #my-notes-preview .mn-primary-button:hover {
+      background: var(--mn-accent-strong);
+    }
+
+    #my-notes-preview .mn-primary-button svg {
+      width: 13px;
+      height: 13px;
+    }
+
+    #my-notes-preview .mn-filter-row {
+      gap: 4px;
+      padding: 0 14px 10px;
+      overflow: hidden;
+      flex-wrap: wrap;
+    }
+
+    #my-notes-preview .mn-filter {
+      appearance: none;
+      flex: 0 0 auto;
+      padding: 3px 7px;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      color: var(--mn-text-soft);
+      background: transparent;
+      cursor: pointer;
+      font-size: 10px;
+    }
+
+    #my-notes-preview .mn-filter:hover {
+      background: var(--mn-hover);
+      color: var(--mn-text);
+    }
+
+    #my-notes-preview .mn-filter[aria-pressed="true"] {
+      border-color: var(--mn-border);
+      color: var(--mn-text);
+      background: var(--mn-panel-strong);
+    }
+
+    #my-notes-preview .mn-quick-capture {
+      gap: 7px;
+      margin: 0 14px 10px;
+      padding: 7px 8px;
+      border: 1px solid var(--mn-border);
+      border-radius: 6px;
+      background: var(--mn-panel-strong);
+    }
+
+    #my-notes-preview .mn-quick-capture svg {
+      width: 14px;
+      height: 14px;
+      flex: 0 0 auto;
+      color: var(--mn-amber);
+    }
+
+    #my-notes-preview .mn-quick-input {
+      min-width: 0;
+      flex: 1;
+      padding: 0;
+      border: 0;
+      outline: 0;
+      color: var(--mn-text);
+      background: transparent;
+      font-size: 11px;
+    }
+
+    #my-notes-preview .mn-quick-input::placeholder {
+      color: var(--mn-text-faint);
+    }
+
+    #my-notes-preview .mn-quick-submit {
+      appearance: none;
+      width: 23px;
+      height: 23px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      border: 0;
+      border-radius: 5px;
+      color: var(--mn-accent);
+      background: var(--mn-accent-soft);
+      cursor: pointer;
+    }
+
+    #my-notes-preview .mn-quick-submit svg {
+      width: 12px;
+      height: 12px;
+      color: currentColor;
+    }
+
+    #my-notes-preview .mn-note-scroll {
+      min-height: 0;
+      flex: 1;
+      overflow: auto;
+      padding: 0 8px 14px;
+      scrollbar-width: thin;
+    }
+
+    #my-notes-preview .mn-note-group-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 6px 7px;
+      color: var(--mn-text-faint);
+      font-size: 9.5px;
+    }
+
+    #my-notes-preview .mn-note-item {
+      appearance: none;
+      width: 100%;
+      min-width: 0;
+      display: grid;
+      grid-template-columns: 3px minmax(0, 1fr);
+      gap: 9px;
+      margin-bottom: 4px;
+      padding: 9px 10px 9px 0;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      color: var(--mn-text);
+      background: transparent;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    #my-notes-preview .mn-note-item:hover {
+      background: var(--mn-hover);
+    }
+
+    #my-notes-preview .mn-note-item.is-selected {
+      border-color: color-mix(in srgb, var(--mn-accent) 22%, var(--mn-border));
+      background: var(--mn-selected);
+    }
+
+    #my-notes-preview .mn-note-accent {
+      width: 3px;
+      min-height: 42px;
+      border-radius: 3px;
+      background: var(--note-color, var(--mn-blue));
+    }
+
+    #my-notes-preview .mn-note-copy {
+      min-width: 0;
+      display: grid;
+      gap: 4px;
+    }
+
+    #my-notes-preview .mn-note-topline,
+    #my-notes-preview .mn-note-footline {
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 7px;
+    }
+
+    #my-notes-preview .mn-note-type {
+      color: var(--note-color, var(--mn-blue));
+      font-size: 9.5px;
+      font-weight: 600;
+    }
+
+    #my-notes-preview .mn-note-time {
+      flex: 0 0 auto;
+      color: var(--mn-text-faint);
+      font-size: 9.5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #my-notes-preview .mn-note-title {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    #my-notes-preview .mn-note-preview {
+      display: -webkit-box;
+      overflow: hidden;
+      color: var(--mn-text-soft);
+      font-size: 10px;
+      line-height: 1.45;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+    }
+
+    #my-notes-preview .mn-note-tag {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--mn-text-faint);
+      font-size: 9px;
+    }
+
+    #my-notes-preview .mn-note-state {
+      flex: 0 0 auto;
+      padding: 1px 5px;
+      border-radius: 9px;
+      color: var(--mn-orange);
+      background: color-mix(in srgb, var(--mn-orange) 10%, transparent);
+      font-size: 8.5px;
+    }
+
+    #my-notes-preview .mn-list-footer {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 14px;
+      border-top: 1px solid var(--mn-border);
+      color: var(--mn-text-faint);
+      font-size: 9.5px;
+    }
+
+    #my-notes-preview .mn-editor {
+      min-width: 0;
+      min-height: 0;
+      display: grid;
+      grid-template-rows: 45px minmax(0, 1fr) 31px;
+      background: var(--mn-panel-strong);
+    }
+
+    #my-notes-preview .mn-editor-head {
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--mn-border);
+    }
+
+    #my-notes-preview .mn-breadcrumbs {
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--mn-text-faint);
+      font-size: 10px;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    #my-notes-preview .mn-breadcrumbs span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #my-notes-preview .mn-breadcrumbs svg {
+      width: 11px;
+      height: 11px;
+      flex: 0 0 auto;
+    }
+
+    #my-notes-preview .mn-editor-actions {
+      flex: 0 0 auto;
+      gap: 3px;
+    }
+
+    #my-notes-preview .mn-text-button {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 7px;
+      border: 1px solid transparent;
+      border-radius: 5px;
+      color: var(--mn-text-soft);
+      background: transparent;
+      cursor: pointer;
+      font-size: 10.5px;
+    }
+
+    #my-notes-preview .mn-text-button:hover {
+      color: var(--mn-text);
+      border-color: var(--mn-border);
+      background: var(--mn-hover);
+    }
+
+    #my-notes-preview .mn-text-button svg {
+      width: 13px;
+      height: 13px;
+    }
+
+    #my-notes-preview .mn-editor-scroll {
+      min-height: 0;
+      overflow: auto;
+      padding: 24px clamp(24px, 4vw, 52px) 40px;
+      scrollbar-width: thin;
+    }
+
+    #my-notes-preview .mn-editor-inner {
+      width: min(100%, 720px);
+      margin: 0 auto;
+    }
+
+    #my-notes-preview .mn-meta-row {
+      min-width: 0;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    #my-notes-preview .mn-type-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 7px;
+      border-radius: 10px;
+      color: var(--note-color, var(--mn-blue));
+      background: color-mix(in srgb, var(--note-color, var(--mn-blue)) 10%, transparent);
+      font-size: 9.5px;
+      font-weight: 600;
+    }
+
+    #my-notes-preview .mn-type-pill::before {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    #my-notes-preview .mn-meta-date,
+    #my-notes-preview .mn-save-state {
+      color: var(--mn-text-faint);
+      font-size: 9.5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #my-notes-preview .mn-save-state {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    #my-notes-preview .mn-save-state::before {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--mn-teal);
+    }
+
+    #my-notes-preview .mn-editor-title {
+      margin: 0;
+      outline: 0;
+      color: var(--mn-text);
+      font-size: 26px;
+      font-weight: 600;
+      line-height: 1.25;
+      letter-spacing: 0;
+    }
+
+    #my-notes-preview .mn-tag-row {
+      gap: 5px;
+      margin: 10px 0 13px;
+      flex-wrap: wrap;
+    }
+
+    #my-notes-preview .mn-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 6px;
+      border: 1px solid var(--mn-border);
+      border-radius: 10px;
+      color: var(--mn-text-soft);
+      background: var(--mn-panel-soft);
+      font-size: 9px;
+    }
+
+    #my-notes-preview .mn-tag svg {
+      width: 9px;
+      height: 9px;
+    }
+
+    #my-notes-preview .mn-add-tag {
+      appearance: none;
+      padding: 2px 6px;
+      border: 1px dashed var(--mn-border);
+      border-radius: 10px;
+      color: var(--mn-text-faint);
+      background: transparent;
+      cursor: pointer;
+      font-size: 9px;
+    }
+
+    #my-notes-preview .mn-toolbar {
+      position: sticky;
+      top: -24px;
+      z-index: 2;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin: 0 -8px 18px;
+      padding: 7px 8px;
+      border-top: 1px solid var(--mn-border);
+      border-bottom: 1px solid var(--mn-border);
+      background: var(--mn-panel-strong);
+      overflow: visible;
+    }
+
+    #my-notes-preview .mn-toolbar-group {
+      gap: 1px;
+      flex: 0 0 auto;
+      padding-right: 3px;
+      margin-right: 2px;
+      border-right: 1px solid var(--mn-border);
+    }
+
+    #my-notes-preview .mn-toolbar-group:last-child {
+      border-right: 0;
+      margin-right: 0;
+      padding-right: 0;
+    }
+
+    #my-notes-preview .mn-tool-button {
+      width: 26px;
+      height: 26px;
+      color: var(--mn-text-soft);
+    }
+
+    #my-notes-preview .mn-tool-button[aria-pressed="true"] {
+      color: var(--mn-accent-strong);
+      background: var(--mn-accent-soft);
+    }
+
+    #my-notes-preview .mn-font-select,
+    #my-notes-preview .mn-size-select {
+      appearance: none;
+      height: 27px;
+      padding: 0 7px;
+      border: 1px solid transparent;
+      border-radius: 5px;
+      color: var(--mn-text-soft);
+      background: transparent;
+      font-size: 10.5px;
+      cursor: pointer;
+    }
+
+    #my-notes-preview .mn-font-select:hover,
+    #my-notes-preview .mn-size-select:hover {
+      border-color: var(--mn-border);
+      background: var(--mn-hover);
+    }
+
+    #my-notes-preview .mn-font-select {
+      width: 82px;
+    }
+
+    #my-notes-preview .mn-size-select {
+      width: 48px;
+    }
+
+    #my-notes-preview .mn-color-button {
+      position: relative;
+      padding-bottom: 3px;
+    }
+
+    #my-notes-preview .mn-color-button::after {
+      content: "";
+      position: absolute;
+      left: 6px;
+      right: 6px;
+      bottom: 3px;
+      height: 2px;
+      border-radius: 1px;
+      background: var(--mn-accent);
+    }
+
+    #my-notes-preview .mn-doc {
+      min-height: 310px;
+      outline: 0;
+      color: var(--mn-text);
+      font-family: "Microsoft YaHei UI", "Segoe UI", sans-serif;
+      font-size: 14px;
+      line-height: 1.8;
+      overflow-wrap: anywhere;
+    }
+
+    #my-notes-preview .mn-doc h3 {
+      margin: 18px 0 7px;
+      color: var(--mn-text);
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    #my-notes-preview .mn-doc h3:first-child {
+      margin-top: 0;
+    }
+
+    #my-notes-preview .mn-doc p {
+      margin: 0 0 10px;
+    }
+
+    #my-notes-preview .mn-doc ul {
+      margin: 5px 0 12px;
+      padding-left: 20px;
+    }
+
+    #my-notes-preview .mn-doc li {
+      margin: 2px 0;
+    }
+
+    #my-notes-preview .mn-doc blockquote {
+      margin: 12px 0;
+      padding: 8px 12px;
+      border-left: 3px solid var(--mn-accent);
+      border-radius: 0 5px 5px 0;
+      color: var(--mn-text);
+      background: var(--mn-accent-soft);
+    }
+
+    #my-notes-preview .mn-doc code {
+      padding: 1px 4px;
+      border: 1px solid var(--mn-border);
+      border-radius: 4px;
+      background: var(--mn-panel-soft);
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 12px;
+    }
+
+    #my-notes-preview .mn-check-list {
+      display: grid;
+      gap: 4px;
+      margin-top: 5px;
+    }
+
+    #my-notes-preview .mn-check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      color: var(--mn-text);
+      font-size: 13px;
+    }
+
+    #my-notes-preview .mn-check-box {
+      width: 14px;
+      height: 14px;
+      margin-top: 4px;
+      flex: 0 0 auto;
+      border: 1px solid var(--mn-border-strong);
+      border-radius: 3px;
+      background: var(--mn-panel-strong);
+    }
+
+    #my-notes-preview .mn-highlight-blue {
+      padding: 0 2px;
+      color: var(--mn-blue);
+      background: color-mix(in srgb, var(--mn-blue) 10%, transparent);
+    }
+
+    #my-notes-preview .mn-highlight-amber {
+      padding: 0 2px;
+      color: var(--mn-amber);
+      background: color-mix(in srgb, var(--mn-amber) 12%, transparent);
+    }
+
+    #my-notes-preview .mn-status {
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 16px;
+      border-top: 1px solid var(--mn-border);
+      color: var(--mn-text-faint);
+      background: var(--mn-panel);
+      font-size: 9.5px;
+    }
+
+    #my-notes-preview .mn-status-left,
+    #my-notes-preview .mn-status-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    #my-notes-preview .mn-status svg {
+      width: 11px;
+      height: 11px;
+    }
+
+    #my-notes-preview .mn-status span {
+      white-space: nowrap;
+    }
+
+    #my-notes-preview .mn-hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 960px) {
+      #my-notes-preview .mn-titlebar {
+        grid-template-columns: minmax(150px, 1fr) minmax(220px, 360px) auto;
+      }
+
+      #my-notes-preview .mn-workspace {
+        grid-template-columns: 188px 280px minmax(0, 1fr);
+      }
+
+      #my-notes-preview .mn-sidebar {
+        padding-left: 9px;
+        padding-right: 9px;
+      }
+
+      #my-notes-preview .mn-editor-scroll {
+        padding-left: 24px;
+        padding-right: 24px;
+      }
+    }
+
+    @media (max-width: 800px) {
+      #my-notes-preview .mn-app {
+        height: 720px;
+        min-height: 720px;
+      }
+
+      #my-notes-preview .mn-titlebar {
+        grid-template-columns: minmax(150px, 1fr) auto;
+      }
+
+      #my-notes-preview .mn-search {
+        display: none;
+      }
+
+      #my-notes-preview .mn-workspace {
+        grid-template-columns: 270px minmax(0, 1fr);
+      }
+
+      #my-notes-preview .mn-sidebar {
+        display: none;
+      }
+
+      #my-notes-preview .mn-list-pane {
+        min-height: 678px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      #my-notes-preview .mn-app {
+        height: auto;
+        min-height: 0;
+        border-radius: 7px;
+      }
+
+      #my-notes-preview .mn-titlebar {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 6px;
+        padding-left: 10px;
+      }
+
+      #my-notes-preview .mn-brand-context,
+      #my-notes-preview .mn-keycap,
+      #my-notes-preview .mn-window-controls {
+        display: none;
+      }
+
+      #my-notes-preview .mn-workspace {
+        grid-template-columns: 1fr;
+      }
+
+      #my-notes-preview .mn-list-pane {
+        min-height: 340px;
+        max-height: 390px;
+        border-right: 0;
+        border-bottom: 1px solid var(--mn-border);
+      }
+
+      #my-notes-preview .mn-note-scroll {
+        padding-bottom: 8px;
+      }
+
+      #my-notes-preview .mn-editor {
+        min-height: 620px;
+      }
+
+      #my-notes-preview .mn-editor-head {
+        padding: 0 10px;
+      }
+
+      #my-notes-preview .mn-editor-scroll {
+        padding: 18px 14px 32px;
+      }
+
+      #my-notes-preview .mn-editor-title {
+        font-size: 22px;
+      }
+
+      #my-notes-preview .mn-toolbar {
+        top: -18px;
+      }
+
+      #my-notes-preview .mn-status {
+        padding: 0 10px;
+      }
+
+      #my-notes-preview .mn-status-right {
+        display: none;
+      }
+    }
+  </style>
+
+  <div class="mn-app" aria-label="我的笔记桌面应用预览">
+    <header class="mn-titlebar">
+      <div class="mn-brand">
+        <span class="mn-logo"><i data-lucide="notebook-pen" aria-hidden="true"></i></span>
+        <span class="mn-brand-name">我的笔记</span>
+        <span class="mn-brand-context">今天</span>
+      </div>
+
+      <div class="mn-search" role="search" aria-label="搜索所有笔记">
+        <i data-lucide="search" aria-hidden="true"></i>
+        <span class="mn-search-text">搜索笔记、标签或日期</span>
+        <span class="mn-keycap">Ctrl K</span>
+      </div>
+
+      <div class="mn-title-actions">
+        <button class="mn-icon-button" type="button" aria-label="设置" data-tooltip="设置">
+          <i data-lucide="settings" aria-hidden="true"></i>
+        </button>
+        <div class="mn-window-controls" aria-hidden="true">
+          <button class="mn-window-button" type="button" tabindex="-1">
+            <i data-lucide="minus" aria-hidden="true"></i>
+          </button>
+          <button class="mn-window-button" type="button" tabindex="-1">
+            <i data-lucide="square" aria-hidden="true"></i>
+          </button>
+          <button class="mn-window-button mn-close" type="button" tabindex="-1">
+            <i data-lucide="x" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="mn-workspace">
+      <aside class="mn-sidebar" aria-label="日期与导航">
+        <button class="mn-today-button" type="button">
+          <i data-lucide="calendar-days" aria-hidden="true"></i>
+          <span class="mn-today-copy">
+            <strong>今天</strong>
+            <span>11月30日，周一</span>
+          </span>
+        </button>
+
+        <section class="mn-section" aria-label="月历">
+          <div class="mn-calendar-head">
+            <span class="mn-month">2026年11月</span>
+            <div class="mn-month-actions">
+              <button class="mn-month-button" type="button" aria-label="上一个月">
+                <i data-lucide="chevron-left" aria-hidden="true"></i>
+              </button>
+              <button class="mn-month-button" type="button" aria-label="下一个月">
+                <i data-lucide="chevron-right" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+          <div class="mn-weekdays" aria-hidden="true">
+            <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+          </div>
+          <div class="mn-calendar-grid" aria-label="2026年11月日历">
+            <button class="mn-calendar-day mn-outside" type="button">26</button>
+            <button class="mn-calendar-day mn-has-notes" type="button">27</button>
+            <button class="mn-calendar-day mn-has-notes" type="button">28</button>
+            <button class="mn-calendar-day" type="button">29</button>
+            <button class="mn-calendar-day mn-today mn-has-notes" type="button" aria-current="date">30</button>
+            <button class="mn-calendar-day mn-outside" type="button">1</button>
+            <button class="mn-calendar-day mn-outside" type="button">2</button>
+            <button class="mn-calendar-day mn-has-notes" type="button">23</button>
+            <button class="mn-calendar-day mn-has-notes" type="button">24</button>
+            <button class="mn-calendar-day" type="button">25</button>
+            <button class="mn-calendar-day mn-has-notes" type="button">26</button>
+            <button class="mn-calendar-day" type="button">27</button>
+            <button class="mn-calendar-day" type="button">28</button>
+            <button class="mn-calendar-day" type="button">29</button>
+            <button class="mn-calendar-day" type="button">16</button>
+            <button class="mn-calendar-day" type="button">17</button>
+            <button class="mn-calendar-day mn-has-notes" type="button">18</button>
+            <button class="mn-calendar-day" type="button">19</button>
+            <button class="mn-calendar-day" type="button">20</button>
+            <button class="mn-calendar-day" type="button">21</button>
+            <button class="mn-calendar-day" type="button">22</button>
+            <button class="mn-calendar-day" type="button">9</button>
+            <button class="mn-calendar-day mn-has-notes" type="button">10</button>
+            <button class="mn-calendar-day" type="button">11</button>
+            <button class="mn-calendar-day" type="button">12</button>
+            <button class="mn-calendar-day" type="button">13</button>
+            <button class="mn-calendar-day" type="button">14</button>
+            <button class="mn-calendar-day" type="button">15</button>
+            <button class="mn-calendar-day" type="button">2</button>
+            <button class="mn-calendar-day mn-has-notes" type="button">3</button>
+            <button class="mn-calendar-day" type="button">4</button>
+            <button class="mn-calendar-day" type="button">5</button>
+            <button class="mn-calendar-day" type="button">6</button>
+            <button class="mn-calendar-day" type="button">7</button>
+            <button class="mn-calendar-day" type="button">8</button>
+          </div>
+        </section>
+
+        <section class="mn-section" aria-label="最近日期">
+          <div class="mn-section-title">
+            <span>最近记录</span>
+            <span>本周 5 天</span>
+          </div>
+          <div class="mn-recent-list">
+            <button class="mn-recent-row" type="button">
+              <span class="mn-recent-dot"></span>
+              <span class="mn-recent-label">11月29日，周日</span>
+              <span class="mn-recent-count">4</span>
+            </button>
+            <button class="mn-recent-row" type="button">
+              <span class="mn-recent-dot"></span>
+              <span class="mn-recent-label">11月28日，周六</span>
+              <span class="mn-recent-count">7</span>
+            </button>
+            <button class="mn-recent-row" type="button">
+              <span class="mn-recent-dot"></span>
+              <span class="mn-recent-label">11月27日，周五</span>
+              <span class="mn-recent-count">5</span>
+            </button>
+          </div>
+        </section>
+
+        <div class="mn-sidebar-bottom">
+          <nav class="mn-nav-list" aria-label="笔记导航">
+            <button class="mn-side-link" type="button">
+              <i data-lucide="library" aria-hidden="true"></i>
+              <span>全部笔记</span>
+              <span class="mn-nav-count">86</span>
+            </button>
+            <button class="mn-side-link" type="button">
+              <i data-lucide="tags" aria-hidden="true"></i>
+              <span>标签</span>
+              <span class="mn-nav-count">12</span>
+            </button>
+            <button class="mn-side-link" type="button">
+              <i data-lucide="calendar-range" aria-hidden="true"></i>
+              <span>周复盘</span>
+              <span class="mn-nav-state">可选</span>
+            </button>
+            <button class="mn-side-link" type="button">
+              <i data-lucide="trash-2" aria-hidden="true"></i>
+              <span>回收站</span>
+              <span class="mn-nav-count">3</span>
+            </button>
+          </nav>
+          <div class="mn-local-status">
+            <span class="mn-local-dot"></span>
+            <span>本地保存</span>
+            <span style="margin-left:auto;">14:36</span>
+          </div>
+        </div>
+      </aside>
+
+      <section class="mn-list-pane" aria-label="当天笔记">
+        <header class="mn-day-head">
+          <div class="mn-day-head-copy">
+            <strong>11月30日</strong>
+            <span>周一 · 今天 · 6 篇笔记</span>
+          </div>
+          <button class="mn-primary-button" type="button">
+            <i data-lucide="plus" aria-hidden="true"></i>
+            <span>新建</span>
+          </button>
+        </header>
+
+        <div class="mn-filter-row" role="group" aria-label="按笔记类型筛选">
+          <button class="mn-filter" type="button" aria-pressed="true">全部</button>
+          <button class="mn-filter" type="button" aria-pressed="false">小记</button>
+          <button class="mn-filter" type="button" aria-pressed="false">复盘</button>
+          <button class="mn-filter" type="button" aria-pressed="false">Tip</button>
+          <button class="mn-filter" type="button" aria-pressed="false">疑问</button>
+          <button class="mn-filter" type="button" aria-pressed="false">易错</button>
+          <button class="mn-filter" type="button" aria-pressed="false">摘要</button>
+        </div>
+
+        <div class="mn-quick-capture">
+          <i data-lucide="sparkles" aria-hidden="true"></i>
+          <input class="mn-quick-input" type="text" aria-label="快速记录小记" placeholder="记下一条小记，回车保存" />
+          <button class="mn-quick-submit" type="button" aria-label="保存小记" data-tooltip="保存小记">
+            <i data-lucide="arrow-up" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <div class="mn-note-scroll">
+          <div class="mn-note-group-label">
+            <span>今日记录</span>
+            <span>按类型与时间排序</span>
+          </div>
+
+          <button class="mn-note-item is-selected" type="button" data-note="review" style="--note-color: var(--mn-blue);">
+            <span class="mn-note-accent"></span>
+            <span class="mn-note-copy">
+              <span class="mn-note-topline">
+                <span class="mn-note-type">每日复盘</span>
+                <span class="mn-note-time">21:18</span>
+              </span>
+              <span class="mn-note-title">今天的学习复盘</span>
+              <span class="mn-note-preview">二叉树删除逻辑比预想中更容易混淆，明天先从最小例子重新推导。</span>
+              <span class="mn-note-footline">
+                <span class="mn-note-tag">数据结构 · 英语</span>
+              </span>
+            </span>
+          </button>
+
+          <button class="mn-note-item" type="button" data-note="summary" style="--note-color: var(--mn-indigo);">
+            <span class="mn-note-accent"></span>
+            <span class="mn-note-copy">
+              <span class="mn-note-topline">
+                <span class="mn-note-type">学习摘要</span>
+                <span class="mn-note-time">18:42</span>
+              </span>
+              <span class="mn-note-title">数据结构：二叉搜索树</span>
+              <span class="mn-note-preview">删除节点分为叶子、单子树和双子树三种情况，双子树要找中序后继。</span>
+              <span class="mn-note-footline">
+                <span class="mn-note-tag">数据结构</span>
+              </span>
+            </span>
+          </button>
+
+          <button class="mn-note-item" type="button" data-note="tip" style="--note-color: var(--mn-teal);">
+            <span class="mn-note-accent"></span>
+            <span class="mn-note-copy">
+              <span class="mn-note-topline">
+                <span class="mn-note-type">学习 Tip</span>
+                <span class="mn-note-time">17:26</span>
+              </span>
+              <span class="mn-note-title">删除节点先找中序后继</span>
+              <span class="mn-note-preview">把“替换值”和“删除后继节点”拆成两步，代码结构会清楚很多。</span>
+              <span class="mn-note-footline">
+                <span class="mn-note-tag">数据结构 · 二叉搜索树</span>
+              </span>
+            </span>
+          </button>
+
+          <button class="mn-note-item" type="button" data-note="mistake" style="--note-color: var(--mn-red);">
+            <span class="mn-note-accent"></span>
+            <span class="mn-note-copy">
+              <span class="mn-note-topline">
+                <span class="mn-note-type">易错点</span>
+                <span class="mn-note-time">16:03</span>
+              </span>
+              <span class="mn-note-title">混淆中序与后序遍历</span>
+              <span class="mn-note-preview">写递归顺序时不要凭记忆，先写出左右根的访问次序再落代码。</span>
+              <span class="mn-note-footline">
+                <span class="mn-note-tag">算法</span>
+                <span class="mn-note-state">待复习</span>
+              </span>
+            </span>
+          </button>
+
+          <button class="mn-note-item" type="button" data-note="question" style="--note-color: var(--mn-orange);">
+            <span class="mn-note-accent"></span>
+            <span class="mn-note-copy">
+              <span class="mn-note-topline">
+                <span class="mn-note-type">疑问</span>
+                <span class="mn-note-time">14:47</span>
+              </span>
+              <span class="mn-note-title">平衡树为什么能保证高度？</span>
+              <span class="mn-note-preview">想从每次旋转后高度变化的角度补一个直观解释。</span>
+              <span class="mn-note-footline">
+                <span class="mn-note-tag">数据结构</span>
+                <span class="mn-note-state">待解决</span>
+              </span>
+            </span>
+          </button>
+
+          <button class="mn-note-item" type="button" data-note="quick" style="--note-color: var(--mn-amber);">
+            <span class="mn-note-accent"></span>
+            <span class="mn-note-copy">
+              <span class="mn-note-topline">
+                <span class="mn-note-type">小记</span>
+                <span class="mn-note-time">10:12</span>
+              </span>
+              <span class="mn-note-title">把公式卡片放进错题本</span>
+              <span class="mn-note-preview">下一轮复习时先遮住推导过程，只留结论做主动回忆。</span>
+              <span class="mn-note-footline">
+                <span class="mn-note-tag">学习方法</span>
+              </span>
+            </span>
+          </button>
+        </div>
+
+        <footer class="mn-list-footer">
+          <span>今天已记录 2 小时 40 分</span>
+          <span>本地 · 已保存</span>
+        </footer>
+      </section>
+
+      <main class="mn-editor" aria-label="笔记编辑器">
+        <header class="mn-editor-head">
+          <div class="mn-breadcrumbs" aria-label="当前位置">
+            <span>2026</span>
+            <i data-lucide="chevron-right" aria-hidden="true"></i>
+            <span>11月</span>
+            <i data-lucide="chevron-right" aria-hidden="true"></i>
+            <span>30日</span>
+          </div>
+          <div class="mn-editor-actions">
+            <button class="mn-text-button" type="button">
+              <i data-lucide="download" aria-hidden="true"></i>
+              <span>导出</span>
+            </button>
+            <button class="mn-icon-button" type="button" aria-label="更多操作" data-tooltip="更多操作">
+              <i data-lucide="ellipsis" aria-hidden="true"></i>
+            </button>
+          </div>
+        </header>
+
+        <div class="mn-editor-scroll">
+          <div class="mn-editor-inner">
+            <div class="mn-meta-row">
+              <span class="mn-type-pill" id="mn-type-pill">每日复盘</span>
+              <span class="mn-meta-date">2026年11月30日</span>
+              <span class="mn-save-state" id="mn-save-state">已保存</span>
+            </div>
+
+            <h1 class="mn-editor-title" id="mn-title" contenteditable="true" spellcheck="false">今天的学习复盘</h1>
+
+            <div class="mn-tag-row">
+              <span class="mn-tag"><i data-lucide="hash" aria-hidden="true"></i>数据结构</span>
+              <span class="mn-tag"><i data-lucide="hash" aria-hidden="true"></i>英语</span>
+              <button class="mn-add-tag" type="button">+ 添加标签</button>
+            </div>
+
+            <div class="mn-toolbar" role="toolbar" aria-label="文字格式">
+              <div class="mn-toolbar-group">
+                <select class="mn-font-select" aria-label="字体">
+                  <option>微软雅黑</option>
+                  <option>等线</option>
+                  <option>宋体</option>
+                  <option>Segoe UI</option>
+                </select>
+                <select class="mn-size-select" aria-label="字号">
+                  <option>12</option>
+                  <option>14</option>
+                  <option selected>16</option>
+                  <option>18</option>
+                  <option>24</option>
+                </select>
+              </div>
+              <div class="mn-toolbar-group">
+                <button class="mn-tool-button" type="button" aria-label="粗体" aria-pressed="false" data-format="bold">
+                  <i data-lucide="bold" aria-hidden="true"></i>
+                </button>
+                <button class="mn-tool-button" type="button" aria-label="斜体" aria-pressed="false" data-format="italic">
+                  <i data-lucide="italic" aria-hidden="true"></i>
+                </button>
+                <button class="mn-tool-button" type="button" aria-label="下划线" aria-pressed="false" data-format="underline">
+                  <i data-lucide="underline" aria-hidden="true"></i>
+                </button>
+                <button class="mn-tool-button" type="button" aria-label="删除线" aria-pressed="false" data-format="strikeThrough">
+                  <i data-lucide="strikethrough" aria-hidden="true"></i>
+                </button>
+              </div>
+              <div class="mn-toolbar-group">
+                <button class="mn-tool-button mn-color-button" type="button" aria-label="文字颜色" data-tooltip="文字颜色">
+                  <i data-lucide="baseline" aria-hidden="true"></i>
+                </button>
+                <button class="mn-tool-button" type="button" aria-label="高亮" data-tooltip="高亮">
+                  <i data-lucide="highlighter" aria-hidden="true"></i>
+                </button>
+              </div>
+              <div class="mn-toolbar-group">
+                <button class="mn-tool-button" type="button" aria-label="标题" data-tooltip="标题">
+                  <i data-lucide="heading-2" aria-hidden="true"></i>
+                </button>
+                <button class="mn-tool-button" type="button" aria-label="项目符号列表" data-tooltip="项目符号列表">
+                  <i data-lucide="list" aria-hidden="true"></i>
+                </button>
+                <button class="mn-tool-button" type="button" aria-label="待办列表" data-tooltip="待办列表">
+                  <i data-lucide="list-todo" aria-hidden="true"></i>
+                </button>
+              </div>
+              <div class="mn-toolbar-group">
+                <button class="mn-tool-button" type="button" aria-label="插入表格" data-tooltip="插入表格">
+                  <i data-lucide="table-2" aria-hidden="true"></i>
+                </button>
+                <button class="mn-tool-button" type="button" aria-label="插入图片" data-tooltip="插入图片">
+                  <i data-lucide="image" aria-hidden="true"></i>
+                </button>
+                <button class="mn-tool-button" type="button" aria-label="插入链接" data-tooltip="插入链接">
+                  <i data-lucide="link" aria-hidden="true"></i>
+                </button>
+                <button class="mn-tool-button" type="button" aria-label="代码块" data-tooltip="代码块">
+                  <i data-lucide="code-2" aria-hidden="true"></i>
+                </button>
+              </div>
+              <div class="mn-toolbar-group">
+                <button class="mn-tool-button" type="button" aria-label="撤销" data-tooltip="撤销">
+                  <i data-lucide="undo-2" aria-hidden="true"></i>
+                </button>
+                <button class="mn-tool-button" type="button" aria-label="重做" data-tooltip="重做">
+                  <i data-lucide="redo-2" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+
+            <article class="mn-doc" id="mn-doc" contenteditable="true" aria-label="笔记正文">
+              <h3>今日学习</h3>
+              <p>今天完成了<span class="mn-highlight-blue">二叉搜索树的插入与删除</span>复习，也听了一节英语听力。删除节点的三种情况已经能独立写出，但递归边界还需要再练。</p>
+              <ul>
+                <li>梳理了叶子节点、单子树节点的删除过程</li>
+                <li>用最小例子推导了双子树节点寻找中序后继的过程</li>
+                <li>完成 20 分钟英语精听，并整理 6 个生词</li>
+              </ul>
+              <blockquote>关键收获：先判断节点属于哪种删除情况，再决定是移动子树还是替换值。</blockquote>
+              <h3>还没解决的问题</h3>
+              <p>平衡树维持高度的直觉还不够稳定，明天想画一轮旋转图，并尝试用代码验证节点高度。</p>
+              <h3>明天的第一步</h3>
+              <div class="mn-check-list">
+                <div class="mn-check-row"><span class="mn-check-box"></span><span>重新推导二叉搜索树删除的四个边界例子</span></div>
+                <div class="mn-check-row"><span class="mn-check-box"></span><span>用 <code>trim()</code> 和索引检查复习字符串处理</span></div>
+              </div>
+              <p style="margin-top:14px;"><span class="mn-highlight-amber">提醒自己：不要只抄结论，先写出判断条件，再落代码。</span></p>
+            </article>
+          </div>
+        </div>
+
+        <footer class="mn-status">
+          <div class="mn-status-left">
+            <span><i data-lucide="cloud-off" aria-hidden="true"></i> 仅存储在本地</span>
+            <span id="mn-word-count">248 字</span>
+          </div>
+          <div class="mn-status-right">
+            <span>自动保存开启</span>
+            <span>100%</span>
+          </div>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const root = document.getElementById("my-notes-preview");
+      if (!root) return;
+
+      const notes = {
+        review: {
+          title: "今天的学习复盘",
+          type: "每日复盘",
+          color: "var(--mn-blue)",
+          content: `
+            <h3>今日学习</h3>
+            <p>今天完成了<span class="mn-highlight-blue">二叉搜索树的插入与删除</span>复习，也听了一节英语听力。删除节点的三种情况已经能独立写出，但递归边界还需要再练。</p>
+            <ul>
+              <li>梳理了叶子节点、单子树节点的删除过程</li>
+              <li>用最小例子推导了双子树节点寻找中序后继的过程</li>
+              <li>完成 20 分钟英语精听，并整理 6 个生词</li>
+            </ul>
+            <blockquote>关键收获：先判断节点属于哪种删除情况，再决定是移动子树还是替换值。</blockquote>
+            <h3>还没解决的问题</h3>
+            <p>平衡树维持高度的直觉还不够稳定，明天想画一轮旋转图，并尝试用代码验证节点高度。</p>
+            <h3>明天的第一步</h3>
+            <div class="mn-check-list">
+              <div class="mn-check-row"><span class="mn-check-box"></span><span>重新推导二叉搜索树删除的四个边界例子</span></div>
+              <div class="mn-check-row"><span class="mn-check-box"></span><span>用 <code>trim()</code> 和索引检查复习字符串处理</span></div>
+            </div>
+            <p style="margin-top:14px;"><span class="mn-highlight-amber">提醒自己：不要只抄结论，先写出判断条件，再落代码。</span></p>
+          `
+        },
+        summary: {
+          title: "数据结构：二叉搜索树",
+          type: "学习摘要",
+          color: "var(--mn-indigo)",
+          content: `
+            <h3>核心定义</h3>
+            <p>二叉搜索树满足：左子树所有节点小于根节点，右子树所有节点大于根节点。</p>
+            <blockquote>删除双子树节点时，先用中序后继替换当前值，再把问题转成删除后继节点。</blockquote>
+            <h3>需要记住的三种情况</h3>
+            <ul><li>叶子节点：直接移除</li><li>单子树节点：用子节点接替</li><li>双子树节点：替换值后递归删除</li></ul>
+          `
+        },
+        tip: {
+          title: "删除节点先找中序后继",
+          type: "学习 Tip",
+          color: "var(--mn-teal)",
+          content: `
+            <h3>可复用的小技巧</h3>
+            <p>把“替换值”和“删除后继节点”拆成两步，代码结构会清楚很多。</p>
+            <p>先保存中序后继的值，再从右子树删除那个节点。不要在同一个循环里同时处理两件事。</p>
+            <blockquote>遇到复杂删除操作时，先把问题拆成两个更小的动作。</blockquote>
+          `
+        },
+        mistake: {
+          title: "混淆中序与后序遍历",
+          type: "易错点",
+          color: "var(--mn-red)",
+          content: `
+            <h3>错误表现</h3>
+            <p>写递归顺序时凭记忆直接落代码，结果把“左根右”写成了“左右根”。</p>
+            <h3>正确理解</h3>
+            <p>中序是左、根、右；后序是左、右、根。先写出访问次序，再写代码。</p>
+            <div class="mn-check-list"><div class="mn-check-row"><span class="mn-check-box"></span><span>用三个节点画图口头复述一次</span></div></div>
+          `
+        },
+        question: {
+          title: "平衡树为什么能保证高度？",
+          type: "疑问",
+          color: "var(--mn-orange)",
+          content: `
+            <h3>我的问题</h3>
+            <p>知道旋转会降低高度，但还缺少一个稳定的直觉解释。</p>
+            <h3>接下来怎么查</h3>
+            <ul><li>观察一次单旋转前后的子树高度</li><li>尝试用节点数量反推高度上界</li></ul>
+            <blockquote>目标：能用自己的话解释，而不是只背结论。</blockquote>
+          `
+        },
+        quick: {
+          title: "把公式卡片放进错题本",
+          type: "小记",
+          color: "var(--mn-amber)",
+          content: `
+            <h3>一个想法</h3>
+            <p>下一轮复习时先遮住推导过程，只留结论做主动回忆。</p>
+            <p>如果卡住，再展开步骤，并记录卡住的位置。</p>
+          `
+        }
+      };
+
+      const title = document.getElementById("mn-title");
+      const doc = document.getElementById("mn-doc");
+      const typePill = document.getElementById("mn-type-pill");
+      const saveState = document.getElementById("mn-save-state");
+      const wordCount = document.getElementById("mn-word-count");
+      const noteButtons = [...root.querySelectorAll("[data-note]")];
+      const filters = [...root.querySelectorAll(".mn-filter")];
+      const toolbarButtons = [...root.querySelectorAll("[data-format]")];
+
+      const updateWordCount = () => {
+        const text = doc.innerText.trim().replace(/\s+/g, "");
+        wordCount.textContent = `${text.length} 字`;
+      };
+
+      const selectNote = (id, persist = true) => {
+        const note = notes[id] || notes.review;
+        noteButtons.forEach((button) => {
+          button.classList.toggle("is-selected", button.dataset.note === id);
+        });
+        title.textContent = note.title;
+        doc.innerHTML = note.content;
+        typePill.textContent = note.type;
+        typePill.style.setProperty("--note-color", note.color);
+        saveState.textContent = "已保存";
+        updateWordCount();
+        if (persist && window.openai?.setWidgetState) {
+          window.openai.setWidgetState({
+            modelContent: { selectedNote: id },
+            privateContent: { selectedNote: id }
+          }).catch(() => {});
+        }
+      };
+
+      noteButtons.forEach((button) => {
+        button.addEventListener("click", () => selectNote(button.dataset.note));
+      });
+
+      filters.forEach((button) => {
+        button.addEventListener("click", () => {
+          filters.forEach((item) => item.setAttribute("aria-pressed", "false"));
+          button.setAttribute("aria-pressed", "true");
+        });
+      });
+
+      toolbarButtons.forEach((button) => {
+        button.addEventListener("mousedown", (event) => event.preventDefault());
+        button.addEventListener("click", () => {
+          const format = button.dataset.format;
+          const active = button.getAttribute("aria-pressed") === "true";
+          button.setAttribute("aria-pressed", String(!active));
+          doc.focus();
+          try {
+            document.execCommand(format, false);
+          } catch (_) {}
+        });
+      });
+
+      [title, doc].forEach((element) => {
+        element.addEventListener("input", () => {
+          saveState.textContent = "保存中";
+          updateWordCount();
+          window.clearTimeout(element._mnSaveTimer);
+          element._mnSaveTimer = window.setTimeout(() => {
+            saveState.textContent = "已保存";
+          }, 650);
+        });
+      });
+
+      const savedState = window.openai?.widgetState?.privateContent;
+      const initialNote = savedState?.selectedNote;
+      if (initialNote && notes[initialNote]) {
+        selectNote(initialNote, false);
+      } else {
+        updateWordCount();
+      }
+
+      window.addEventListener("openai:set_globals", (event) => {
+        const nextState = event.detail?.globals?.widgetState?.privateContent;
+        if (nextState?.selectedNote && notes[nextState.selectedNote]) {
+          selectNote(nextState.selectedNote, false);
+        }
+      });
+    })();
+  </script>
+</div>

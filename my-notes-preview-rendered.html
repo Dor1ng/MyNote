@@ -1,0 +1,4780 @@
+<!doctype html>
+<html lang="en" data-visualize-standalone>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com https://persistent.oaistatic.com/plugins/visualize/; style-src 'unsafe-inline' blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com https://persistent.oaistatic.com/plugins/visualize/charts/; img-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; font-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; media-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; worker-src blob:; connect-src blob: data:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>My Notes Preview</title>
+<style>:root{color-scheme:light dark;background:light-dark(rgb(255 255 255), rgb(24 24 24))}html,body{margin:0}body{box-sizing:border-box;padding:1rem;background:inherit}iframe{display:block;width:100%;height:calc(100vh - 2rem);margin:0 auto;border:0}</style>
+
+</head>
+<body>
+<iframe id="codex-visualization" sandbox="allow-scripts" referrerpolicy="no-referrer" title="My Notes Preview" data-srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot; data-visualize-standalone&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;meta name=&quot;referrer&quot; content=&quot;no-referrer&quot;&gt;
+&lt;meta http-equiv=&quot;Content-Security-Policy&quot; content=&quot;default-src &#x27;none&#x27;; script-src &#x27;unsafe-inline&#x27; &#x27;unsafe-eval&#x27; &#x27;wasm-unsafe-eval&#x27; blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com https://persistent.oaistatic.com/plugins/visualize/; style-src &#x27;unsafe-inline&#x27; blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com https://persistent.oaistatic.com/plugins/visualize/charts/; img-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; font-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; media-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; worker-src blob:; connect-src blob: data:; frame-src &#x27;none&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;&quot;&gt;
+&lt;title&gt;My Notes Preview&lt;/title&gt;
+&lt;style&gt;:root {
+  color-scheme: light dark;
+  background-color: var(
+    --background,
+    var(--color-background-primary, light-dark(rgb(255 255 255), rgb(24 24 24)))
+  ) !important;
+
+  /* Agent-facing contract; keep in sync with SKILL.md. */
+  --background: var(
+    --color-background-primary,
+    light-dark(rgb(255 255 255), rgb(24 24 24))
+  );
+  --foreground: var(
+    --color-text-primary,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --card: color-mix(in oklab, var(--foreground) 5%, var(--background));
+  --card-foreground: var(
+    --color-text-primary,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --popover: var(
+    --color-background-secondary,
+    light-dark(rgb(255 255 255), rgb(45 45 45))
+  );
+  --popover-foreground: var(
+    --color-text-primary,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --primary: var(
+    --color-text-info,
+    light-dark(rgb(51 156 255), rgb(131 195 255))
+  );
+  --primary-foreground: var(
+    --color-text-inverse,
+    light-dark(rgb(255 255 255), rgb(13 13 13))
+  );
+  --secondary: var(
+    --color-background-secondary,
+    light-dark(rgb(255 255 255 / 96%), rgb(54 54 54 / 96%))
+  );
+  --secondary-foreground: var(
+    --color-text-primary,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --muted: color-mix(in srgb, var(--foreground) 10%, transparent);
+  --muted-foreground: var(
+    --color-text-secondary,
+    light-dark(rgb(26 28 31 / 49.4%), rgb(255 255 255 / 49.8%))
+  );
+  --accent: var(
+    --color-background-info,
+    light-dark(rgb(229 242 255), rgb(13 39 63))
+  );
+  --accent-foreground: var(
+    --color-text-info,
+    light-dark(rgb(51 156 255), rgb(131 195 255))
+  );
+  --destructive: var(
+    --color-text-warning,
+    light-dark(rgb(226 85 7), rgb(255 133 73))
+  );
+  --border: var(
+    --color-border-secondary,
+    light-dark(rgb(26 28 31 / 8%), rgb(255 255 255 / 8.2%))
+  );
+  --input: var(
+    --color-border-primary,
+    light-dark(
+      rgb(26 28 31 / 11.8%),
+      color-mix(in oklab, rgb(0 0 0) 10%, transparent)
+    )
+  );
+  --ring: var(
+    --color-ring-primary,
+    light-dark(rgb(51 156 255), rgb(131 195 255 / 76%))
+  );
+  --font-size-base: var(--font-text-md-size, 16px);
+  --blue: light-dark(rgb(51 156 255), rgb(51 156 255));
+  --orange: light-dark(rgb(226 85 7), rgb(251 106 34));
+  --green: light-dark(rgb(0 162 64), rgb(64 201 119));
+  --red: light-dark(rgb(224 46 42), rgb(255 103 100));
+  --purple: light-dark(rgb(146 79 247), rgb(173 123 249));
+  --yellow: light-dark(rgb(255 195 0), rgb(255 210 64));
+  --viz-series-1: light-dark(rgb(51 156 255), rgb(131 195 255));
+  --viz-series-2: light-dark(rgb(243 136 59), rgb(245 154 86));
+  --viz-series-3: light-dark(rgb(93 201 119), rgb(116 213 139));
+  --viz-series-4: light-dark(rgb(235 119 177), rgb(240 143 192));
+  --viz-series-5: light-dark(rgb(155 121 236), rgb(170 145 239));
+  --viz-series-6: light-dark(rgb(58 185 177), rgb(90 203 194));
+
+  /* Internal implementation variables; not part of the agent contract. */
+  --font-sans:
+    -apple-system-body, ui-sans-serif, -apple-system, system-ui, &quot;Segoe UI&quot;,
+    Helvetica, &quot;Apple Color Emoji&quot;, Arial, sans-serif, &quot;Segoe UI Emoji&quot;,
+    &quot;Segoe UI Symbol&quot;;
+  --font-mono:
+    ui-monospace, SFMono-Regular, &quot;SF Mono&quot;, Menlo, Consolas, &quot;Liberation Mono&quot;,
+    monospace;
+  --font-size-normal: max(11px, var(--font-size-base));
+  --font-size-tooltip: calc(var(--font-size-base) - 1px);
+  --font-size-small: max(11px, calc(var(--font-size-base) - 2px));
+  --font-size-h1: calc(var(--font-size-normal) * 1.7142857143);
+  --font-size-h2: calc(var(--font-size-normal) * 1.4285714286);
+  --font-size-h3: calc(var(--font-size-normal) * 1.2857142857);
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --icon-size: 16px;
+  --line-height-normal: calc(var(--font-size-normal) * 1.5);
+  --line-height-tooltip: calc(var(--font-size-tooltip) * 1.4285714286);
+  --line-height-small: calc(var(--font-size-small) + 4px);
+  --corner-shape: round;
+  --radius: var(--border-radius-lg, 8px);
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: calc(var(--radius) * 0.75);
+  --radius-lg: var(--radius);
+  --radius-2xl: calc(var(--radius) * 2);
+  --radius-full: 9999px;
+  --shadow-sm: 0 1px 2px -1px rgb(0 0 0 / 8%);
+  --checkmark-image: url(&quot;data:image/svg+xml,%3Csvg xmlns=&#x27;http://www.w3.org/2000/svg&#x27; viewBox=&#x27;0 0 17 17&#x27;%3E%3Cpath d=&#x27;M12.8961 3.64101C13.1297 3.41418 13.4984 3.37523 13.7779 3.56581C14.0571 3.75635 14.1554 4.11331 14.0299 4.41347L13.9615 4.53847L7.71151 13.7045C7.59411 13.8767 7.4063 13.9877 7.19881 14.0072C6.99136 14.0267 6.78564 13.9533 6.63826 13.806L2.88826 10.056L2.79842 9.9457C2.6192 9.67407 2.64927 9.30496 2.88826 9.06581C3.12738 8.82669 3.49647 8.79676 3.76815 8.97597L3.8785 9.06581L7.03084 12.2182L12.8053 3.74941L12.8961 3.64101Z&#x27;/%3E%3C/svg%3E&quot;);
+
+  /* Legacy aliases; not part of the current agent contract. */
+  --viz-bg: transparent;
+  --viz-panel: var(--card);
+  --viz-border: var(--border);
+  --viz-text: var(--foreground);
+  --viz-muted: var(--muted-foreground);
+  --viz-accent: var(--primary);
+  --viz-accent-text: var(--primary-foreground);
+  --viz-accent-bg: var(--accent);
+  --viz-font-size: var(--font-size-base);
+  --viz-warning: var(--destructive);
+}
+
+:root[data-theme=&quot;light&quot;] {
+  color-scheme: light;
+}
+
+:root[data-theme=&quot;dark&quot;] {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Keep the floating Page header&#x27;s clearance inside the scrolling document. */
+html[data-visualize-page-header] {
+  padding-block-start: var(--page-header-clearance);
+  scroll-padding-block-start: var(--page-header-clearance);
+}
+
+html[data-visualize-page-inline-inset] &gt; body {
+  padding-inline: var(--page-content-inline-inset);
+}
+
+html &gt; body {
+  /* Preserve MCP aliases for older inline renderers without creating :root cycles. */
+  --color-background-primary: var(
+    --background,
+    light-dark(rgb(255 255 255), rgb(24 24 24))
+  );
+  --color-text-primary: var(
+    --foreground,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --color-border-secondary: var(
+    --border,
+    light-dark(rgb(26 28 31 / 8%), rgb(255 255 255 / 8.2%))
+  );
+
+  margin: 0;
+  padding: var(--visualize-paint-gutter, 0px);
+  color: var(--foreground);
+  background: transparent !important;
+  font-family: var(--font-sans) !important;
+  -webkit-font-smoothing: antialiased;
+  font-size: var(--font-size-base);
+  line-height: calc(var(--font-size-base) * 1.625);
+  font-weight: var(--font-weight-normal);
+}
+
+.cursor-interaction {
+  cursor: var(--cursor-interaction, pointer);
+}
+
+a {
+  color: color-mix(in srgb, var(--viz-accent) 80%, var(--viz-text) 20%);
+  cursor: var(--cursor-interaction, pointer);
+  text-decoration: none;
+  text-underline-offset: 2px;
+  font-weight: inherit;
+}
+
+a:is(:hover, :focus-visible) {
+  text-decoration-line: underline;
+  text-decoration-style: dashed;
+  text-decoration-thickness: 0.5px;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p {
+  margin-block: 0;
+}
+p,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+li,
+.table {
+  font-family: var(--font-sans);
+}
+
+h1 {
+  font-size: calc(var(--font-size-base) * 1.5);
+  line-height: 1.3333333333;
+}
+
+h2 {
+  font-size: calc(var(--font-size-base) * 1.25);
+  line-height: 1.4;
+}
+h3 {
+  font-size: calc(var(--font-size-base) * 1.125);
+  line-height: 1.5555555556;
+}
+h4 {
+  font-size: var(--font-size-base);
+  line-height: 1.5;
+}
+h5,
+h6 {
+  font-size: var(--font-size-base);
+  line-height: calc(var(--font-size-base) * 1.625);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+b,
+strong,
+th {
+  font-weight: 600;
+}
+
+code:not(pre code) {
+  display: inline;
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+  corner-shape: var(--corner-shape);
+  background: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  overflow-wrap: anywhere;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  word-break: break-word;
+}
+pre,
+pre code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.table {
+  width: 100%;
+  color: var(--foreground);
+  font: inherit;
+  text-align: start;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: calc(var(--font-size-base) * 0.875);
+  line-height: calc(var(--font-size-base) * 1.625);
+  font-family: var(--font-sans);
+}
+
+.table :is(th, td) {
+  padding-block: 10px;
+  padding-inline: 0 24px;
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid var(--border);
+  text-align: start;
+  vertical-align: top;
+  border-bottom-color: color-mix(in srgb, var(--foreground) 5%, transparent);
+}
+.table :is(th, td):not(:last-child) {
+  padding-inline-end: calc(var(--font-size-base) * 1.5);
+}
+
+.table-responsive &gt; .table :is(th, td) {
+  overflow-wrap: break-word;
+}
+
+.table :is(th, td):last-child {
+  padding-inline-end: 0;
+}
+
+.table :is(caption, thead th) {
+  font-weight: 600;
+}
+
+.table thead :is(th, td) {
+  border-bottom-color: var(--border-strong, var(--input));
+  padding-block: calc(var(--font-size-base) / 2);
+  line-height: var(--font-size-base);
+}
+
+.table tbody tr:last-child :is(th, td) {
+  border-bottom: 0;
+}
+.table tbody :is(th, td) {
+  padding-block: calc(var(--font-size-base) * 0.625);
+}
+
+.table.table-sm :is(th, td) {
+  padding-block: 8px;
+}
+
+.table.table-sm :is(th, td):not(:last-child) {
+  padding-inline-end: 16px;
+}
+
+.table :is(.text-end, [align=&quot;right&quot;]) {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.table :is(.text-center, [align=&quot;center&quot;]) {
+  text-align: center;
+}
+
+.table .text-nowrap {
+  white-space: nowrap;
+}
+
+#widget {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  padding: 0;
+  background: transparent !important;
+}
+
+.card {
+  min-width: 0;
+  padding: 12px;
+  overflow: hidden;
+  overflow-wrap: break-word;
+  border-radius: var(--radius-2xl);
+  corner-shape: var(--corner-shape);
+  color: var(--card-foreground);
+  background: var(--card);
+}
+
+.widget {
+  min-width: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-lg);
+  corner-shape: var(--corner-shape);
+  box-shadow: 0 0 0 0.5px var(--border-strong, var(--border));
+  color: var(--foreground);
+  background: var(--background);
+}
+
+#widget &gt; :not(.card, .widget, .progress) {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+[data-codex-dashboard-annotation-hover],
+[data-codex-dashboard-annotation-hover] * {
+  cursor: var(--codex-dashboard-review-cursor, crosshair) !important;
+}
+
+@supports not (top: anchor(top)) {
+  [data-codex-dashboard-annotation-hover] {
+    outline: 2px dashed var(--blue) !important;
+    outline-offset: -2px;
+  }
+}
+
+[data-codex-dashboard-review-overlay]:popover-open,
+[data-codex-dashboard-note-marker] {
+  all: initial;
+}
+
+[data-dashboard-inspection=&quot;available&quot;]:not(:focus-visible) {
+  outline: none;
+}
+
+[data-dashboard-inspection=&quot;current&quot;],
+[data-codex-dashboard-review-overlay]:popover-open {
+  outline: 2px solid var(--blue);
+  outline-offset: min(
+    3px,
+    calc(var(--dashboard-gap, 16px) / 4),
+    calc(var(--visualize-paint-gutter, 5px) - 2px)
+  );
+}
+
+[data-codex-dashboard-review-overlay]:popover-open {
+  position: fixed;
+  position-anchor: auto;
+  left: anchor(left);
+  top: anchor(top);
+  width: anchor-size(width);
+  height: anchor-size(height);
+  position-visibility: anchors-visible;
+  pointer-events: none;
+  /* Annotation targets range from individual table cells to whole blocks. */
+  border-radius: min(var(--radius-2xl), 20%);
+  outline-style: dashed;
+}
+
+[data-codex-dashboard-note-marker] {
+  position: absolute;
+  left: 100%;
+  top: 0;
+  transform: translate(-50%, -50%);
+  width: 26px;
+  height: 26px;
+  border-radius: 50% 50% 50% 3px;
+  background: var(--color-background-info-solid, var(--blue));
+  box-shadow:
+    0 0 0 1px white,
+    0 4px 8px -2px rgb(0 0 0 / 16%);
+}
+
+[data-codex-dashboard-note-marker]:enabled {
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+[data-codex-dashboard-note-marker]:enabled:is(:hover, :focus-visible) {
+  scale: 1.08;
+  transform-origin: bottom left;
+}
+
+[data-dashboard-direct-editing]
+  &gt; :is(experimental-dash-block, dash-block)::part(header) {
+  touch-action: auto;
+  user-select: auto;
+}
+
+.tooltip {
+  position: fixed;
+  z-index: 50;
+  top: 0;
+  left: 0;
+  width: max-content;
+  max-width: min(
+    20rem,
+    var(--tooltip-available-width, calc(100vw - 10px)),
+    calc(100vw - 10px)
+  );
+  max-height: min(
+    var(--tooltip-available-height, calc(100vh - 10px)),
+    calc(100vh - 10px)
+  );
+  border: 1px solid var(--border);
+  corner-shape: var(--corner-shape);
+  overflow-wrap: break-word;
+  white-space: normal;
+  pointer-events: none;
+  user-select: none;
+  font-family: var(--font-sans);
+  padding: 5px 12px;
+  border-color: color-mix(
+    in oklab,
+    light-dark(var(--primary-foreground), var(--foreground)) 5%,
+    transparent
+  );
+  border-radius: var(--radius-2xl);
+  color: light-dark(var(--primary-foreground), var(--foreground));
+  background: light-dark(var(--foreground), var(--popover));
+  box-shadow: 0 8px 18px rgb(15 23 42 / 20%);
+  letter-spacing: -0.15px;
+  font-size: calc(var(--font-size-base) * 14 / 16);
+  font-size: round(nearest, calc(var(--font-size-base) * 14 / 16), 1px);
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+}
+
+.viz-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(max(180px, 24%), 1fr));
+  gap: 10px;
+}
+
+.viz-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.viz-stat-value {
+  font-size: var(--font-size-h2);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.25;
+}
+
+.viz-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+hr {
+  width: 100%;
+  height: 1px;
+  margin-block: 6px;
+  border: 0;
+  background: var(--border);
+}
+
+.nav {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+}
+
+.progress {
+  display: flex;
+  height: 8px;
+  margin-block: calc((var(--line-height-normal, 1.5em) - 8px) / 2);
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--muted);
+}
+
+.progress-bar:only-child {
+  border-radius: var(--radius-full);
+}
+
+.progress-bar {
+  height: 100%;
+  flex-shrink: 0;
+  border: 0;
+  background: var(--viz-series-1);
+}
+
+.viz-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  color: color-mix(in srgb, var(--foreground) 40%, var(--muted-foreground));
+  background: color-mix(in srgb, var(--foreground) 5%, transparent);
+  font-family: var(--font-sans);
+  font-size: calc(var(--font-size-base) * 14 / 16);
+  font-size: round(nearest, calc(var(--font-size-base) * 14 / 16), 1px);
+  font-weight: var(--font-weight-normal);
+  line-height: 1;
+}
+
+small,
+.text-small {
+  font-size: var(--font-size-small);
+  line-height: var(--line-height-small);
+}
+
+.text-muted {
+  color: var(--muted-foreground);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.viz-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.viz-controls &gt; .form-label {
+  display: grid;
+  min-width: min(100%, 260px);
+  flex: 1 1 280px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 2px 12px;
+  margin-bottom: 0;
+}
+
+.viz-controls &gt; .form-label &gt; :is(.form-control, .form-range, .form-select) {
+  grid-column: 1 / -1;
+}
+
+.btn,
+.nav-link,
+.form-check-input,
+.form-control,
+.form-range,
+.form-select {
+  font: inherit;
+}
+
+/* Match inline alignment without overriding a containing flex or grid layout. */
+.btn,
+.nav-link,
+.form-control,
+.form-select,
+.form-range,
+.form-check {
+  vertical-align: middle;
+}
+
+.btn,
+.nav-link {
+  --btn-size: calc(12px + 2 * var(--control-spacing, 12px));
+  appearance: button;
+  display: inline-flex;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin: 0;
+  padding: 0 8px;
+  -webkit-app-region: no-drag;
+  border: 1px solid var(--input);
+  corner-shape: var(--corner-shape);
+  cursor: var(--cursor-interaction, pointer);
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-font-smoothing: inherit;
+  font-family: var(--font-sans);
+  height: fit-content;
+  min-height: var(--btn-size);
+  padding-inline: var(--control-spacing, 12px);
+  border-color: transparent;
+  border-radius: var(--radius-full);
+  color: var(--foreground);
+  background: color-mix(in srgb, var(--foreground) 5%, transparent);
+  font-size: calc(var(--font-size-base) * 14 / 16);
+  font-size: round(nearest, calc(var(--font-size-base) * 14 / 16), 1px);
+  font-weight: var(--font-weight-normal);
+  line-height: 18px;
+}
+
+.btn {
+  border-color: var(--border);
+  color: var(--secondary-foreground);
+  background: var(--secondary);
+}
+
+/* Codex Button size=&quot;compact&quot;; appearance stays with the button variant. */
+.btn-sm {
+  --btn-size: 24px;
+  padding-inline: 8px;
+  font-size: calc(var(--font-size-base) * 12 / 16);
+  font-size: round(nearest, calc(var(--font-size-base) * 12 / 16), 1px);
+  line-height: 16px;
+}
+
+.btn:is(.btn-block, .viz-tile) {
+  inline-size: 100%;
+}
+
+.btn.viz-tile {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+a.btn {
+  cursor: var(--cursor-interaction, pointer);
+  text-decoration: none;
+}
+
+.btn:not(:disabled):hover {
+  background: light-dark(
+    color-mix(in srgb, var(--foreground) 5.5%, transparent),
+    color-mix(in srgb, var(--foreground) 8%, transparent)
+  );
+}
+
+.nav-link:not(:disabled):not([aria-disabled=&quot;true&quot;]):hover {
+  background: color-mix(in srgb, var(--foreground) 10%, transparent);
+}
+
+.btn-primary {
+  border-color: var(--border);
+  color: var(--primary-foreground);
+  background: var(--foreground);
+  background-clip: border-box;
+}
+
+.btn-primary .text-muted {
+  color: color-mix(in srgb, var(--primary-foreground) 50%, transparent);
+}
+
+.btn-primary:not(:disabled):hover {
+  background: color-mix(in srgb, var(--foreground) 80%, transparent);
+  background-clip: border-box;
+}
+
+.btn-ghost {
+  border-color: transparent;
+  color: var(--muted-foreground);
+  background: transparent;
+}
+
+.btn-ghost:not(:disabled):hover {
+  color: var(--muted-foreground);
+  background: light-dark(
+    color-mix(in srgb, var(--foreground) 5.5%, transparent),
+    color-mix(in srgb, var(--foreground) 8%, transparent)
+  );
+}
+
+.nav-pills .nav-link {
+  min-width: 0;
+  border-color: transparent;
+  color: var(--muted-foreground);
+  background: transparent;
+}
+
+.nav-justified .nav-link {
+  flex: 1 1 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.nav-pills .nav-link.active {
+  color: var(--foreground);
+  background: var(--muted);
+}
+
+/* Shared preview chrome; product styles stay inside each variant. */
+.viz-dotted-background {
+  background-image: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--foreground) 14%, transparent) 0.8px,
+    transparent 0.8px
+  );
+  background-position: center;
+  background-size: 16px 16px;
+}
+
+.viz-carousel {
+  position: relative;
+  min-width: 0;
+}
+
+.viz-carousel:has(&gt; .viz-carousel-controls) {
+  min-height: calc(60px + var(--viz-carousel-picker-height, 0px));
+  padding-bottom: 60px;
+}
+
+.viz-carousel &gt; [data-variant][hidden] {
+  display: none !important;
+}
+
+.viz-carousel &gt; [data-variant] {
+  isolation: isolate;
+}
+
+.viz-carousel-controls {
+  --viz-carousel-hover: light-dark(
+    color-mix(in srgb, var(--foreground) 5.4%, transparent),
+    color-mix(in srgb, var(--foreground) 7.8%, transparent)
+  );
+  position: absolute;
+  z-index: 2;
+  bottom: 8px;
+  left: 50%;
+  display: flex;
+  width: max-content;
+  /* Leave room for the host&#x27;s design-controls launcher at the trailing edge. */
+  max-width: calc(100% - 96px);
+  align-items: center;
+  gap: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  color: var(--foreground);
+  background: var(--background);
+  font-family: var(--font-sans);
+  /* Match the settings dropdown chrome independently of the content font size. */
+  font-size: 13px;
+  font-weight: var(--font-weight-normal);
+  line-height: 18px;
+  transform: translateX(-50%);
+  user-select: none;
+}
+
+/* Keep authored mockup button styles out of the shared carousel chrome. */
+.viz-carousel-controls button,
+.viz-carousel-picker &gt; summary {
+  display: flex !important;
+  height: auto !important;
+  min-height: 30px;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px;
+  padding: 0 6px !important;
+  -webkit-app-region: no-drag;
+  border: 0 !important;
+  border-radius: 14px !important;
+  color: inherit !important;
+  background: transparent !important;
+  font: inherit !important;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.viz-carousel-controls &gt; button,
+.viz-carousel-picker &gt; summary {
+  position: relative;
+  isolation: isolate;
+}
+
+.viz-carousel-controls &gt; button {
+  --icon-size: 16px;
+  width: 30px !important;
+  padding: 0 !important;
+}
+
+.viz-carousel-picker &gt; summary {
+  padding-inline: 12px !important;
+}
+
+.viz-carousel-controls .viz-carousel-caret {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  margin: 0;
+  color: inherit;
+  transform: rotate(180deg);
+}
+
+.viz-carousel-controls &gt; button &gt; svg,
+.viz-carousel-controls .viz-carousel-caret,
+.viz-carousel-count {
+  opacity: 0.5;
+}
+
+.viz-carousel-controls &gt; button::before,
+.viz-carousel-picker &gt; summary::before {
+  position: absolute;
+  z-index: -1;
+  inset: 3px;
+  border-radius: 12px;
+  content: &quot;&quot;;
+  pointer-events: none;
+}
+
+.viz-carousel-controls &gt; button:hover::before,
+.viz-carousel-picker &gt; summary:hover::before {
+  background: var(--viz-carousel-hover);
+}
+
+.viz-carousel-controls &gt; button,
+.viz-carousel-controls [data-lucide],
+.viz-carousel-controls .lucide {
+  flex-shrink: 0;
+}
+
+.viz-carousel-picker {
+  min-width: 0;
+}
+
+.viz-carousel-picker &gt; summary {
+  min-width: 0;
+  list-style: none;
+}
+
+.viz-carousel-picker &gt; summary::-webkit-details-marker {
+  display: none;
+}
+
+.viz-carousel-count {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.viz-carousel-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.viz-carousel-options {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 4px);
+  left: 0;
+  display: flex;
+  max-height: 240px;
+  flex-direction: column;
+  gap: 2px;
+  overflow: auto;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--background);
+  box-shadow: 0 4px 12px light-dark(rgb(0 0 0 / 6%), rgb(0 0 0 / 25%));
+}
+
+.viz-carousel-options &gt; button {
+  border-radius: max(0px, calc(var(--radius-lg) - 5px)) !important;
+  width: 100% !important;
+  min-height: 28px;
+  justify-content: flex-start !important;
+  padding: 4px 8px !important;
+  font-size: var(--font-size-small) !important;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.viz-carousel-options &gt; [aria-current=&quot;true&quot;],
+.viz-carousel-options &gt; button:hover {
+  background: var(--viz-carousel-hover) !important;
+}
+
+.btn:disabled,
+.nav-link:disabled,
+.nav-link[aria-disabled=&quot;true&quot;] {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+[data-lucide] {
+  stroke-width: 1.6;
+}
+
+.form-label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--foreground);
+}
+
+.form-control {
+  display: block;
+  width: 100%;
+  padding: 0 8px;
+  outline: none;
+  border: 1px solid var(--input);
+  corner-shape: var(--corner-shape);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  height: calc(12px + 2 * var(--control-spacing, 12px));
+  min-height: calc(12px + 2 * var(--control-spacing, 12px));
+  padding-inline: calc(4px + var(--control-spacing, 12px) / 2);
+  border-color: var(--input);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--popover) 96%, transparent);
+  font-size: calc(var(--font-size-base) * 14 / 16);
+  font-size: round(nearest, calc(var(--font-size-base) * 14 / 16), 1px);
+  font-weight: var(--font-weight-normal);
+  line-height: 1.4285714286;
+}
+.form-control:is(
+  [type=&quot;file&quot;],
+  [type=&quot;date&quot;],
+  [type=&quot;datetime-local&quot;],
+  [type=&quot;month&quot;],
+  [type=&quot;week&quot;],
+  [type=&quot;color&quot;]
+) {
+  height: calc(12px + 2 * var(--control-spacing, 12px));
+  min-height: calc(12px + 2 * var(--control-spacing, 12px));
+  line-height: 18px;
+}
+.form-control:is(
+  [type=&quot;date&quot;],
+  [type=&quot;datetime-local&quot;],
+  [type=&quot;month&quot;],
+  [type=&quot;week&quot;]
+) {
+  padding-inline: var(--control-spacing, 12px);
+}
+
+.form-control::placeholder {
+  color: var(--muted-foreground);
+}
+
+.form-control[type=&quot;file&quot;] {
+  overflow: hidden;
+  cursor: var(--cursor-interaction, pointer);
+  padding: 0;
+}
+
+.form-control[type=&quot;file&quot;]::file-selector-button {
+  padding: 0 8px;
+  border: 0;
+  border-right: 1px solid var(--input);
+  color: var(--secondary-foreground);
+  background: var(--secondary);
+  cursor: inherit;
+  font: inherit;
+  min-height: calc(10px + 2 * var(--control-spacing, 12px));
+  padding-inline: var(--control-spacing, 12px);
+  margin-inline-end: var(--control-spacing, 12px);
+}
+
+.form-control[type=&quot;file&quot;]:not(:disabled):hover::file-selector-button {
+  background: color-mix(in srgb, var(--foreground) 6%, var(--secondary));
+}
+
+.form-control-color[type=&quot;color&quot;] {
+  width: 40px;
+  height: calc(12px + 2 * var(--control-spacing, 12px));
+  padding: 3px;
+  cursor: var(--cursor-interaction, pointer);
+}
+
+.form-control-color[type=&quot;color&quot;]::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.form-control-color[type=&quot;color&quot;]::-webkit-color-swatch {
+  border: 0;
+  border-radius: calc(var(--radius-lg) - 4px);
+  corner-shape: var(--corner-shape);
+}
+
+textarea.form-control {
+  height: auto;
+  resize: vertical;
+  min-height: 96px;
+  padding: 8px 10px;
+}
+
+.form-control:focus-visible {
+  border-color: var(--ring);
+  box-shadow: none;
+}
+.form-control:disabled {
+  color: var(--muted-foreground);
+  background: color-mix(in srgb, var(--foreground) 5%, transparent);
+  opacity: 1;
+}
+.form-control[aria-invalid=&quot;true&quot;] {
+  border-color: var(--red);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--red) 20%, transparent);
+}
+
+.form-control:disabled,
+.form-select:disabled {
+  cursor: not-allowed;
+}
+
+.form-select {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: fit-content;
+  min-height: calc(12px + 2 * var(--control-spacing, 12px));
+  margin: 0;
+  /* The secondary icon role is 14px at compact density and 16px at web density. */
+  --icon-size: calc(10px + var(--control-spacing, 12px) / 2);
+  /* Settings dropdowns retain a 12px inset and a 4px text-to-chevron gap. */
+  padding: 0 calc(16px + var(--icon-size)) 0 12px;
+  outline: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  corner-shape: var(--corner-shape);
+  color: var(--foreground);
+  background-color: var(--secondary);
+  background-image:
+    linear-gradient(
+      45deg,
+      transparent calc(50% - 0.6px),
+      var(--muted-foreground) calc(50% - 0.6px) calc(50% + 0.6px),
+      transparent calc(50% + 0.6px)
+    ),
+    linear-gradient(
+      135deg,
+      transparent calc(50% - 0.6px),
+      var(--muted-foreground) calc(50% - 0.6px) calc(50% + 0.6px),
+      transparent calc(50% + 0.6px)
+    );
+  background-position:
+    calc(100% - 12px - var(--icon-size) / 2) 50%,
+    calc(100% - 12px - var(--icon-size) * 0.18) 50%;
+  background-repeat: no-repeat;
+  background-size: calc(var(--icon-size) * 0.32) calc(var(--icon-size) * 0.32);
+  cursor: var(--cursor-interaction, default);
+  font-size: calc(var(--font-size-base) * 14 / 16);
+  font-size: round(nearest, calc(var(--font-size-base) * 14 / 16), 1px);
+  font-weight: var(--font-weight-normal);
+  line-height: 18px;
+}
+
+.form-select :is(option, optgroup) {
+  color: var(--popover-foreground);
+  background-color: var(--popover);
+}
+
+.form-select :is(option, optgroup):disabled {
+  color: var(--muted-foreground);
+}
+
+.form-select:not(:disabled):hover {
+  background-color: light-dark(
+    color-mix(in srgb, var(--foreground) 5.5%, transparent),
+    color-mix(in srgb, var(--foreground) 8%, transparent)
+  );
+}
+
+.form-select:focus-visible {
+  box-shadow: 0 0 0 2px var(--ring);
+}
+.form-select:disabled {
+  opacity: 0.4;
+}
+
+.form-check {
+  display: flex;
+  min-height: calc(12px + 2 * var(--control-spacing, 12px));
+  align-items: center;
+  gap: 6px;
+}
+
+.form-check-input {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  margin: 0;
+  border: 1px solid var(--input);
+  color: var(--primary-foreground);
+  background-color: transparent;
+  cursor: var(--cursor-interaction, default);
+  transition:
+    background-color 150ms,
+    border-color 150ms,
+    box-shadow 150ms;
+}
+
+.form-check:not(.form-switch) .form-check-input[type=&quot;checkbox&quot;] {
+  corner-shape: round;
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  width: calc(10px + var(--control-spacing, 12px) / 2);
+  height: calc(10px + var(--control-spacing, 12px) / 2);
+  border-color: var(--border-strong, var(--input));
+  border-radius: calc(var(--radius-sm) / 2);
+  background-color: transparent;
+  color: var(--foreground);
+}
+
+.form-check:not(.form-switch)
+  .form-check-input:not(:disabled):not(:checked):hover {
+  background-color: var(--card);
+}
+
+.form-check:not(.form-switch)
+  .form-check-input[type=&quot;checkbox&quot;]:is(:checked, :indeterminate) {
+  border-color: var(--border-strong, var(--input));
+  background-color: color-mix(in srgb, var(--popover) 96%, transparent);
+}
+
+.form-check:not(.form-switch)
+  .form-check-input[type=&quot;checkbox&quot;]:checked::before {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--primary-foreground);
+  content: &quot;&quot;;
+  mask: var(--checkmark-image) center / 12px 12px no-repeat;
+  background-color: var(--foreground);
+}
+.form-check:not(.form-switch)
+  .form-check-input[type=&quot;checkbox&quot;]:indeterminate::before {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 65%;
+  height: 6.65%;
+  margin: auto;
+  border-radius: var(--radius-full);
+  background: var(--foreground);
+  mask: none;
+  content: &quot;&quot;;
+}
+
+.form-check-input[type=&quot;radio&quot;] {
+  border-radius: var(--radius-full);
+  width: 16px;
+  height: 16px;
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--input);
+}
+
+.form-check-input[type=&quot;radio&quot;]:checked {
+  border: 0;
+  background: radial-gradient(
+    circle,
+    var(--primary-foreground) 0 3px,
+    var(--foreground) 3px
+  );
+  box-shadow: none;
+}
+
+.form-check:not(.form-switch) .form-check-input:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.form-check:not(.form-switch) .form-check-input[type=&quot;checkbox&quot;]:focus-visible {
+  border-color: var(--ring);
+  outline: none;
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.form-check:not(.form-switch) .form-check-input:disabled {
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.form-check:not(.form-switch) .form-check-input:disabled + .form-check-label {
+  cursor: not-allowed;
+}
+.form-check:not(.form-switch) .form-check-input[type=&quot;radio&quot;]:disabled,
+.form-check:not(.form-switch)
+  .form-check-input[type=&quot;radio&quot;]:disabled
+  + .form-check-label {
+  opacity: 0.5;
+}
+
+.form-switch .form-check-input:disabled,
+.form-switch .form-check-input:disabled + .form-check-label {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.form-check-label {
+  color: var(--foreground);
+  cursor: var(--cursor-interaction, default);
+}
+
+.form-switch .form-check-input {
+  position: relative;
+  width: 32px;
+  height: 20px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--muted);
+  box-shadow: none;
+  transition: background-color 200ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.form-switch .form-check-input::before {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  border: 1px solid light-dark(var(--primary-foreground), var(--foreground));
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-sm);
+  content: &quot;&quot;;
+  transform: translate(2px, -50%);
+  transition: transform 200ms cubic-bezier(0, 0, 0.2, 1);
+  border-color: #fff;
+  background: #fff;
+}
+
+.form-switch .form-check-input:checked {
+  background: var(--blue);
+}
+
+.form-switch .form-check-input:checked::before {
+  transform: translate(14px, -50%);
+}
+
+.form-switch .form-check-input:focus-visible {
+  box-shadow: 0 0 0 2px var(--ring);
+  outline: none;
+}
+
+.form-range {
+  appearance: none;
+  display: block;
+  width: 100%;
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  accent-color: var(--primary);
+  height: calc(12px + 2 * var(--control-spacing, 12px));
+  min-height: calc(12px + 2 * var(--control-spacing, 12px));
+  outline: none;
+  border-radius: var(--radius-full);
+  color: var(--foreground);
+  background: transparent;
+}
+
+.form-range::-webkit-slider-runnable-track {
+  background: var(--form-range-track, var(--border));
+  height: 2px;
+  border-radius: var(--radius-full);
+}
+
+.form-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  margin-top: -9px;
+  border-color: transparent;
+  background: currentColor;
+  box-shadow: var(--shadow-sm);
+}
+
+/* Outline the native track and thumb, preserving the larger input hit area. */
+.form-range:focus-visible::-webkit-slider-runnable-track {
+  outline: 2px auto Highlight;
+  outline-color: -webkit-focus-ring-color;
+}
+
+.form-range::-moz-range-track {
+  background: var(--form-range-track, var(--border));
+  height: 2px;
+  border-radius: var(--radius-full);
+}
+
+.form-range::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  border-color: transparent;
+  background: currentColor;
+  box-shadow: var(--shadow-sm);
+}
+
+.form-range:focus-visible::-moz-range-thumb {
+  outline: 2px solid Highlight;
+  outline-offset: 2px;
+}
+
+.form-range:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.btn:not(.btn-primary, .viz-tile):is(
+  [aria-pressed=&quot;true&quot;],
+  [aria-selected=&quot;true&quot;],
+  .is-selected
+) {
+  border-color: transparent;
+  color: var(--primary-foreground);
+  background: var(--blue);
+}
+
+.btn.viz-tile:is([aria-pressed=&quot;true&quot;], [aria-selected=&quot;true&quot;], .is-selected) {
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+.btn:focus-visible,
+.nav-link:focus-visible {
+  outline-offset: 2px;
+  outline: none;
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.viz-carousel-controls :is(button, summary):focus-visible {
+  outline: 2px solid var(--ring) !important;
+  outline-offset: 2px !important;
+}
+
+/* Web recipes are the default, including on renderers without inline style queries. */
+@supports (border-radius: if(style(--corner-shape: round): 1px; else: 2px)) {
+  /* Match the host&#x27;s proportional text-sm scale at every text preference. */
+  .tooltip,
+  .viz-badge,
+  .btn,
+  .nav-link,
+  .form-control,
+  .form-select {
+    font-size: if(
+      style(--corner-shape: round): round(
+          nearest,
+          calc(var(--font-size-base) * 14 / 16),
+          1px
+        );
+        else: round(nearest, calc(var(--font-size-base) * 13 / 14), 1px)
+    );
+  }
+
+  .btn-sm {
+    font-size: if(
+      style(--corner-shape: round): round(
+          nearest,
+          calc(var(--font-size-base) * 12 / 16),
+          1px
+        );
+        else: round(nearest, calc(var(--font-size-base) * 12 / 14), 1px)
+    );
+  }
+
+  .btn,
+  .nav-link,
+  .form-select {
+    border-radius: if(
+      style(--corner-shape: round): var(--radius-full); else: var(--radius-lg)
+    );
+  }
+
+  .form-check:not(.form-switch) .form-check-input[type=&quot;checkbox&quot;] {
+    border-radius: if(
+      style(--corner-shape: round): calc(var(--radius-sm) / 2);
+        else: calc(var(--radius-lg) * 0.4)
+    );
+  }
+
+  .tooltip {
+    font-weight: if(
+      style(--corner-shape: round): 600; else: var(--font-weight-normal)
+    );
+  }
+}
+
+@media (pointer: coarse) {
+  .viz-carousel:has(&gt; .viz-carousel-controls) {
+    min-height: calc(76px + var(--viz-carousel-picker-height, 0px));
+    padding-bottom: 76px;
+  }
+
+  .btn,
+  .nav-link,
+  .viz-carousel-controls button,
+  .viz-carousel-picker &gt; summary,
+  .form-control,
+  .form-select {
+    --btn-size: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  /* Keep small-screen WebKit from zooming when a text field receives focus. */
+  .form-control,
+  .form-select {
+    font-size: max(16px, calc(var(--font-size-base) * 14 / 16));
+    font-size: max(
+      16px,
+      round(nearest, calc(var(--font-size-base) * 14 / 16), 1px)
+    );
+  }
+  .form-control:is(
+    [type=&quot;file&quot;],
+    [type=&quot;date&quot;],
+    [type=&quot;datetime-local&quot;],
+    [type=&quot;month&quot;],
+    [type=&quot;week&quot;],
+    [type=&quot;time&quot;],
+    [type=&quot;color&quot;]
+  ) {
+    height: 44px;
+    min-height: 44px;
+    font-size: max(16px, calc(var(--font-size-base) * 14 / 16));
+    font-size: max(
+      16px,
+      round(nearest, calc(var(--font-size-base) * 14 / 16), 1px)
+    );
+  }
+
+  .form-control[type=&quot;file&quot;]::file-selector-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .form-control-color[type=&quot;color&quot;] {
+    width: 44px;
+    height: 44px;
+  }
+
+  .form-control:is(
+    [type=&quot;date&quot;],
+    [type=&quot;datetime-local&quot;],
+    [type=&quot;month&quot;],
+    [type=&quot;time&quot;],
+    [type=&quot;week&quot;]
+  ) {
+    min-width: 0;
+    max-width: 100%;
+    padding-block: 8px;
+  }
+
+  .form-check {
+    min-height: 44px;
+    padding-inline: 15px;
+  }
+
+  .form-check-input {
+    position: relative;
+  }
+
+  .form-check-input::after {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 44px;
+    height: 44px;
+    content: &quot;&quot;;
+    transform: translate(-50%, -50%);
+  }
+
+  .form-check-label {
+    display: inline-flex;
+    min-width: 44px;
+    min-height: 44px;
+    align-items: center;
+  }
+
+  .form-range {
+    height: 44px;
+    touch-action: pan-y;
+  }
+}
+
+svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+#widget &gt; svg {
+  width: 100%;
+}
+
+/* Model-authored chart rules can otherwise stretch icons after these styles load. */
+svg.lucide {
+  display: block;
+  width: var(--icon-size) !important;
+  height: var(--icon-size) !important;
+  flex: none;
+  margin: 0 !important;
+  stroke-width: 1.6;
+}
+
+.text-warning,
+.text-destructive {
+  color: var(--destructive);
+}
+
+html:where([data-visualize-live]) &gt; body {
+  line-height: var(--font-line-height-base);
+}
+
+:where(html[data-visualize-live]) table,
+:where(html[data-visualize-live]) .table {
+  font: inherit;
+}
+
+:where(html[data-visualize-live]) small,
+:where(html[data-visualize-live]) .text-small {
+  font-size: inherit;
+  line-height: inherit;
+}
+
+:where(html[data-visualize-live]) .table thead :is(th, td) {
+  line-height: inherit;
+}
+
+html&gt;body{padding:0}&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;script type=&quot;application/json&quot; id=&quot;codex-visualization-widget-state&quot;&gt;__CODEX_VISUALIZATION_WIDGET_STATE__&lt;/script&gt;
+&lt;script&gt;(() =&gt; {
+  const root = document.documentElement;
+  const mediaQuery = globalThis.matchMedia(&quot;(prefers-color-scheme: dark)&quot;);
+  const apply = Reflect.apply;
+  const isArray = Array.isArray;
+  const hasOwn = Object.hasOwn;
+  const parentWindow = globalThis.parent;
+  const stringify = JSON.stringify;
+  const parse = JSON.parse;
+  const encode = TextEncoder.prototype.encode.bind(new TextEncoder());
+  const initialStateElement = document.getElementById(
+    &quot;codex-visualization-widget-state&quot;,
+  );
+  const initialGlobals = parse(initialStateElement?.textContent ?? &quot;{}&quot;);
+  initialStateElement?.remove();
+  /** @type {Record&lt;string, unknown&gt; | null} */
+  let state = initialGlobals.widgetState ?? null;
+  const statePersistence = initialGlobals.statePersistence ?? &quot;none&quot;;
+  let nextStateRequestId = 0;
+  /** @type {Map&lt;number, { resolve: () =&gt; void; reject: (error: Error) =&gt; void; timeout: ReturnType&lt;typeof globalThis.setTimeout&gt;; serializedState: string }&gt;} */
+  const pendingStateWrites = new Map();
+  const persistenceError = () =&gt;
+    Object.assign(
+      new Error(&quot;The host could not persist the widget state update&quot;),
+      {
+        code: -32000,
+        data: { code: &quot;widget_state_persistence_failed&quot;, retryable: false },
+      },
+    );
+  /**
+   * @param {object} prototype
+   * @param {string} property
+   */
+  const getPrototypeGetter = (prototype, property) =&gt; {
+    // oxlint-disable-next-line typescript/unbound-method -- invoked through captured Reflect.apply
+    const getter = Object.getOwnPropertyDescriptor(prototype, property)?.get;
+    if (getter == null) {
+      throw new Error(`Missing ${property} getter`);
+    }
+    return getter;
+  };
+  const getMessageData = getPrototypeGetter(MessageEvent.prototype, &quot;data&quot;);
+  const getMessagePorts = getPrototypeGetter(MessageEvent.prototype, &quot;ports&quot;);
+  const getMessageSource = getPrototypeGetter(MessageEvent.prototype, &quot;source&quot;);
+  // oxlint-disable-next-line typescript/unbound-method -- captured before the untrusted fragment runs
+  const addHostMessageListener = MessagePort.prototype.addEventListener;
+  // oxlint-disable-next-line typescript/unbound-method -- captured before the untrusted fragment runs
+  const postHostMessage = MessagePort.prototype.postMessage;
+  // oxlint-disable-next-line typescript/unbound-method -- captured before the untrusted fragment runs
+  const startHostPort = MessagePort.prototype.start;
+  // oxlint-disable-next-line typescript/unbound-method -- captured before the untrusted fragment runs
+  const stopMessagePropagation = Event.prototype.stopImmediatePropagation;
+  /** @type {MessagePort | null} */
+  let hostPort = null;
+  const postToHost = (type, payload) =&gt; {
+    if (hostPort != null) {
+      apply(postHostMessage, hostPort, [{ type, ...payload }]);
+    }
+  };
+  const openExternal = ({ href }) =&gt; {
+    if (globalThis.navigator.userActivation?.isActive === true) {
+      postToHost(&quot;open-external&quot;, { href });
+    }
+  };
+  const sendFollowUpMessage = ({ context, prompt, title }) =&gt; {
+    if (globalThis.navigator.userActivation?.isActive === true) {
+      postToHost(&quot;follow-up&quot;, { context, prompt, title });
+    }
+    return Promise.resolve();
+  };
+  /**
+   * @param {Record&lt;string, unknown&gt; | ((previous: Record&lt;string, unknown&gt; | null) =&gt; Record&lt;string, unknown&gt;)} next
+   * @returns {Promise&lt;void&gt;}
+   */
+  const setWidgetState = async (next) =&gt; {
+    const nextState = typeof next === &quot;function&quot; ? next(state) : next;
+    if (
+      nextState == null ||
+      typeof nextState !== &quot;object&quot; ||
+      isArray(nextState)
+    ) {
+      throw new TypeError(&quot;Widget state must be a JSON object&quot;);
+    }
+    const inputState = stringify(
+      nextState,
+      (_key, /** @type {unknown} */ value) =&gt; {
+        if (
+          typeof value === &quot;undefined&quot; ||
+          typeof value === &quot;function&quot; ||
+          typeof value === &quot;symbol&quot; ||
+          (typeof value === &quot;number&quot; &amp;&amp; !Number.isFinite(value))
+        ) {
+          throw new TypeError(&quot;Widget state must be a JSON object&quot;);
+        }
+        return value;
+      },
+    );
+    const parsedState = parse(inputState);
+    if (
+      parsedState == null ||
+      typeof parsedState !== &quot;object&quot; ||
+      isArray(parsedState)
+    ) {
+      throw new TypeError(&quot;Widget state must be a JSON object&quot;);
+    }
+    const storedState = {
+      modelContent: null,
+      privateContent: null,
+      ...parsedState,
+    };
+    const serializedState = stringify(storedState);
+    if (encode(serializedState).length &gt; 16 * 1024) {
+      throw new TypeError(
+        &quot;Widget state must be a JSON object of at most 16 KiB&quot;,
+      );
+    }
+    if (
+      hasOwn(storedState, &quot;imageIds&quot;) &amp;&amp;
+      (!isArray(storedState.imageIds) ||
+        storedState.imageIds.some(
+          (/** @type {unknown} */ id) =&gt; typeof id !== &quot;string&quot;,
+        ))
+    ) {
+      throw new TypeError(&quot;Widget state imageIds must be an array of strings&quot;);
+    }
+    if (storedState.imageIds?.length &gt; 0) {
+      throw Object.assign(
+        new TypeError(&quot;Visualization state does not support image attachments&quot;),
+        { code: -32602, data: { code: &quot;images_unsupported&quot; } },
+      );
+    }
+    state = storedState;
+    globalThis.openai.widgetState = state;
+    globalThis.dispatchEvent(
+      new CustomEvent(&quot;openai:set_globals&quot;, {
+        detail: { globals: { widgetState: state } },
+      }),
+    );
+    if (statePersistence === &quot;none&quot;) {
+      throw persistenceError();
+    }
+    const id = ++nextStateRequestId;
+    return new Promise((resolve, reject) =&gt; {
+      const timeout = globalThis.setTimeout(() =&gt; {
+        pendingStateWrites.delete(id);
+        reject(persistenceError());
+      }, 30_000);
+      pendingStateWrites.set(id, { resolve, reject, timeout, serializedState });
+      postToHost(&quot;widget-state-write&quot;, { id, state: serializedState });
+    });
+  };
+  const bindingElement = document.getElementById(&quot;codex-visualization-bindings&quot;);
+  const mockElement = document.getElementById(&quot;codex-connector-mocks&quot;);
+  const fileElement = document.getElementById(&quot;codex-preview-files&quot;);
+  const connectorGlobals = {};
+  if (bindingElement != null || mockElement != null || fileElement != null) {
+    const bindings = parse(bindingElement?.textContent ?? &quot;{}&quot;);
+    bindingElement?.remove();
+    const values = new Map();
+    for (const [name, binding] of Object.entries(bindings)) {
+      if (binding.type === &quot;json&quot;) values.set(name, structuredClone(binding.value));
+    }
+    const pending = [bindings];
+    while (pending.length) {
+      const object = pending.pop();
+      Object.freeze(object);
+      for (const child of Object.values(object)) {
+        if (child !== null &amp;&amp; typeof child === &quot;object&quot;) pending.push(child);
+      }
+    }
+    const updates = [];
+    if (mockElement != null) {
+      const mocks = Object.entries(parse(mockElement.textContent));
+      mockElement.remove();
+      for (const [name, value] of mocks) {
+        values.set(name, value);
+        updates.push({ name, revision: 1, state: &quot;ready&quot;, value: { type: &quot;json&quot;, value } });
+      }
+    }
+    if (fileElement != null) {
+      const files = parse(fileElement.textContent);
+      fileElement.remove();
+      const blobs = new Map();
+      const urls = [];
+      for (const [name, binding] of Object.entries(bindings)) {
+        if (binding.type !== &quot;file&quot; || !hasOwn(files, binding.path)) continue;
+        const file = files[binding.path];
+        let blob = blobs.get(binding.path);
+        if (blob == null) {
+          const bytes = Uint8Array.fromBase64?.(file.base64) ??
+            Uint8Array.from(atob(file.base64), (char) =&gt; char.charCodeAt(0));
+          blob = new Blob([bytes], { type: file.mimeType });
+          blobs.set(binding.path, blob);
+        }
+        const url = URL.createObjectURL(blob);
+        urls.push(url);
+        values.set(name, { name: file.name, blob, url });
+        updates.push({ name, revision: 1, state: &quot;ready&quot;, value: { type: &quot;file&quot;, ...file } });
+      }
+      globalThis.addEventListener(&quot;pagehide&quot;, (event) =&gt; {
+        // A persisted pagehide can restore this same document and its subscriptions.
+        if (event.persisted) return;
+        for (const url of urls) URL.revokeObjectURL(url);
+        urls.length = 0;
+      });
+    }
+    if (mockElement != null || fileElement != null) connectorGlobals.visualizationData = { updates };
+    connectorGlobals.visualization = {
+      get bindings() {
+        return bindings;
+      },
+      /** @param {string} name @param {(value: unknown) =&gt; void} callback */
+      onData(name, callback) {
+        if (typeof callback !== &quot;function&quot;) {
+          throw new TypeError(&quot;onData requires a callback&quot;);
+        }
+        try {
+          callback(values.get(name));
+        } catch (error) {
+          // oxlint-disable-next-line no-console -- Keep authored callback failures local.
+          console.error(&quot;Live visualization data callback failed&quot;, error);
+        }
+        // A static preview delivers the current value once per subscription.
+        return () =&gt; {};
+      },
+    };
+  }
+  const syncTheme = () =&gt; {
+    const theme = mediaQuery.matches ? &quot;dark&quot; : &quot;light&quot;;
+    root.dataset.theme = theme;
+    globalThis.openai = {
+      ...globalThis.openai,
+      ...connectorGlobals,
+      openExternal,
+      sendFollowUpMessage,
+      setWidgetState,
+      theme,
+      visualizationStyleVariables: {},
+      visualizationTheme: theme,
+      widgetState: state,
+      statePersistence,
+      stateModelContext: &quot;none&quot;,
+    };
+    globalThis.dispatchEvent(
+      new CustomEvent(&quot;openai:set_globals&quot;, {
+        detail: { globals: globalThis.openai },
+      }),
+    );
+  };
+  const sendHeight = () =&gt; {
+    postToHost(&quot;height&quot;, {
+      height: Math.ceil(
+        Math.max(
+          document.body.scrollHeight,
+          document.body.getBoundingClientRect().height,
+        ),
+      ),
+    });
+  };
+
+  globalThis.addEventListener(
+    &quot;message&quot;,
+    (event) =&gt; {
+      const data = apply(getMessageData, event, []);
+      const ports = apply(getMessagePorts, event, []);
+      const source = apply(getMessageSource, event, []);
+      if (
+        hostPort != null ||
+        source !== parentWindow ||
+        typeof data !== &quot;object&quot; ||
+        data?.type !== &quot;codex-visualization-initialize&quot; ||
+        !isArray(ports) ||
+        ports.length !== 1
+      ) {
+        return;
+      }
+      apply(stopMessagePropagation, event, []);
+      const nextHostPort = ports[0];
+      try {
+        apply(addHostMessageListener, nextHostPort, [
+          &quot;message&quot;,
+          (event) =&gt; {
+            const data = apply(getMessageData, event, []);
+            if (typeof data === &quot;object&quot; &amp;&amp; data?.type === &quot;measure&quot;) {
+              sendHeight();
+            } else if (
+              typeof data === &quot;object&quot; &amp;&amp;
+              data?.type === &quot;widget-state-result&quot;
+            ) {
+              /** @type {unknown} */
+              const id = data.id;
+              if (typeof id !== &quot;number&quot;) {
+                return;
+              }
+              const pending = pendingStateWrites.get(id);
+              if (pending != null) {
+                pendingStateWrites.delete(id);
+                globalThis.clearTimeout(pending.timeout);
+                if (data.ok === true) {
+                  pending.resolve();
+                } else {
+                  pending.reject(persistenceError());
+                }
+              }
+            }
+          },
+        ]);
+        apply(startHostPort, nextHostPort, []);
+      } catch {
+        return;
+      }
+      hostPort = nextHostPort;
+      for (const [id, { serializedState }] of pendingStateWrites) {
+        postToHost(&quot;widget-state-write&quot;, { id, state: serializedState });
+      }
+      sendHeight();
+    },
+    { capture: true },
+  );
+  document.currentScript?.remove();
+  mediaQuery.addEventListener(&quot;change&quot;, syncTheme);
+  globalThis.addEventListener(&quot;click&quot;, (event) =&gt; {
+    if (event.defaultPrevented) {
+      return;
+    }
+    let element = null;
+    if (event.target instanceof globalThis.Element) {
+      element = event.target;
+    } else if (event.target instanceof globalThis.Node) {
+      element = event.target.parentElement;
+    }
+    const link = element?.closest(&quot;a[href]&quot;);
+    const href = link?.getAttribute(&quot;href&quot;);
+    if (href == null) {
+      return;
+    }
+    if (href.startsWith(&quot;#&quot;)) {
+      let id;
+      try {
+        id = decodeURIComponent(href.slice(1));
+      } catch {
+        return;
+      }
+      const target = id.length === 0 ? root : document.getElementById(id);
+      if (
+        target == null ||
+        globalThis.navigator.userActivation?.isActive !== true
+      ) {
+        return;
+      }
+      event.preventDefault();
+      postToHost(&quot;scroll-to&quot;, {
+        top: target.getBoundingClientRect().top + globalThis.scrollY,
+      });
+      return;
+    }
+    event.preventDefault();
+    openExternal({ href });
+  });
+  new ResizeObserver(sendHeight).observe(document.body);
+  syncTheme();
+})();
+&lt;/script&gt;
+&lt;div id=&quot;my-notes-preview&quot;&gt;
+  &lt;style&gt;
+    #my-notes-preview {
+      color-scheme: light dark;
+      --mn-bg: light-dark(#e8e8e8, #181818);
+      --mn-window: light-dark(#f7f7f7, #202020);
+      --mn-panel: light-dark(#f3f3f3, #242424);
+      --mn-panel-strong: light-dark(#ffffff, #2a2a2a);
+      --mn-panel-soft: light-dark(#ededed, #1f1f1f);
+      --mn-text: light-dark(#1b1b1b, #f3f3f3);
+      --mn-text-soft: light-dark(#5f6368, #b8b8b8);
+      --mn-text-faint: light-dark(#7a7f87, #909090);
+      --mn-border: light-dark(#dfdfdf, #3a3a3a);
+      --mn-border-strong: light-dark(#c8c8c8, #484848);
+      --mn-hover: light-dark(#e9e9e9, #303030);
+      --mn-selected: light-dark(#e6f2fb, #223544);
+      --mn-accent: light-dark(#0f6cbd, #65aef0);
+      --mn-accent-strong: light-dark(#0b5a9e, #8ac7ff);
+      --mn-accent-soft: light-dark(#d9ecfa, #173b57);
+      --mn-shadow: 0 18px 44px light-dark(rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0.46));
+      --mn-blue: light-dark(#0f6cbd, #65aef0);
+      --mn-teal: light-dark(#0f7b6c, #5fd0bd);
+      --mn-orange: light-dark(#b45f06, #ffb75d);
+      --mn-red: light-dark(#b42318, #ff8c82);
+      --mn-indigo: light-dark(#5558b5, #aeb2ff);
+      --mn-amber: light-dark(#8a6100, #e8bd58);
+      --mn-radius: 7px;
+      --mn-font: &quot;Segoe UI Variable&quot;, &quot;Segoe UI&quot;, &quot;Microsoft YaHei UI&quot;, sans-serif;
+      font-family: var(--mn-font);
+      color: var(--mn-text);
+      width: 100%;
+      max-width: 100%;
+      overflow: hidden;
+      background: transparent;
+    }
+
+    #my-notes-preview *,
+    #my-notes-preview *::before,
+    #my-notes-preview *::after {
+      box-sizing: border-box;
+    }
+
+    #my-notes-preview button,
+    #my-notes-preview input {
+      font: inherit;
+    }
+
+    #my-notes-preview .mn-app {
+      width: 100%;
+      height: 720px;
+      min-width: 0;
+      display: grid;
+      grid-template-rows: 42px minmax(0, 1fr);
+      overflow: hidden;
+      border: 1px solid var(--mn-border-strong);
+      border-radius: 10px;
+      background: var(--mn-window);
+      box-shadow: var(--mn-shadow);
+    }
+
+    #my-notes-preview .mn-titlebar {
+      min-width: 0;
+      display: grid;
+      grid-template-columns: minmax(170px, 1fr) minmax(260px, 440px) minmax(170px, 1fr);
+      align-items: center;
+      gap: 18px;
+      padding: 0 10px 0 14px;
+      border-bottom: 1px solid var(--mn-border);
+      background: var(--mn-panel);
+      user-select: none;
+    }
+
+    #my-notes-preview .mn-brand,
+    #my-notes-preview .mn-title-actions,
+    #my-notes-preview .mn-search,
+    #my-notes-preview .mn-calendar-head,
+    #my-notes-preview .mn-day-head,
+    #my-notes-preview .mn-editor-head,
+    #my-notes-preview .mn-meta-row,
+    #my-notes-preview .mn-toolbar,
+    #my-notes-preview .mn-toolbar-group,
+    #my-notes-preview .mn-status,
+    #my-notes-preview .mn-side-link,
+    #my-notes-preview .mn-quick-capture,
+    #my-notes-preview .mn-filter-row,
+    #my-notes-preview .mn-editor-actions,
+    #my-notes-preview .mn-tag-row,
+    #my-notes-preview .mn-window-controls {
+      display: flex;
+      align-items: center;
+    }
+
+    #my-notes-preview .mn-brand {
+      gap: 9px;
+      min-width: 0;
+    }
+
+    #my-notes-preview .mn-logo {
+      width: 24px;
+      height: 24px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      border-radius: 6px;
+      color: #ffffff;
+      background: var(--mn-accent);
+    }
+
+    #my-notes-preview .mn-logo svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    #my-notes-preview .mn-brand-name {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0;
+    }
+
+    #my-notes-preview .mn-brand-context {
+      flex: 0 0 auto;
+      padding-left: 8px;
+      border-left: 1px solid var(--mn-border);
+      color: var(--mn-text-soft);
+      font-size: 11px;
+    }
+
+    #my-notes-preview .mn-search {
+      height: 28px;
+      min-width: 0;
+      gap: 8px;
+      padding: 0 10px;
+      border: 1px solid var(--mn-border);
+      border-radius: 6px;
+      background: var(--mn-panel-strong);
+      color: var(--mn-text-faint);
+      font-size: 12px;
+    }
+
+    #my-notes-preview .mn-search svg {
+      width: 14px;
+      height: 14px;
+      flex: 0 0 auto;
+    }
+
+    #my-notes-preview .mn-search-text {
+      min-width: 0;
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    #my-notes-preview .mn-keycap {
+      flex: 0 0 auto;
+      padding: 1px 5px;
+      border: 1px solid var(--mn-border);
+      border-radius: 4px;
+      color: var(--mn-text-faint);
+      font-size: 10px;
+      line-height: 16px;
+      background: var(--mn-panel-soft);
+    }
+
+    #my-notes-preview .mn-title-actions {
+      justify-content: flex-end;
+      min-width: 0;
+      gap: 4px;
+    }
+
+    #my-notes-preview .mn-icon-button,
+    #my-notes-preview .mn-tool-button,
+    #my-notes-preview .mn-window-button {
+      appearance: none;
+      display: inline-grid;
+      place-items: center;
+      flex: 0 0 auto;
+      border: 0;
+      border-radius: 5px;
+      color: var(--mn-text-soft);
+      background: transparent;
+      cursor: pointer;
+    }
+
+    #my-notes-preview .mn-icon-button {
+      width: 30px;
+      height: 30px;
+    }
+
+    #my-notes-preview .mn-icon-button:hover,
+    #my-notes-preview .mn-tool-button:hover,
+    #my-notes-preview .mn-window-button:hover {
+      color: var(--mn-text);
+      background: var(--mn-hover);
+    }
+
+    #my-notes-preview .mn-icon-button svg,
+    #my-notes-preview .mn-tool-button svg {
+      width: 15px;
+      height: 15px;
+      stroke-width: 1.8;
+    }
+
+    #my-notes-preview .mn-window-controls {
+      flex: 0 0 auto;
+      align-self: stretch;
+      margin: 0 -10px 0 5px;
+    }
+
+    #my-notes-preview .mn-window-button {
+      width: 42px;
+      height: 100%;
+      border-radius: 0;
+    }
+
+    #my-notes-preview .mn-window-button.mn-close:hover {
+      color: #ffffff;
+      background: #c42b1c;
+    }
+
+    #my-notes-preview .mn-window-button svg {
+      width: 12px;
+      height: 12px;
+    }
+
+    #my-notes-preview .mn-workspace {
+      min-height: 0;
+      min-width: 0;
+      display: grid;
+      grid-template-columns: 216px 304px minmax(0, 1fr);
+      background: var(--mn-window);
+    }
+
+    #my-notes-preview .mn-sidebar {
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding: 14px 12px 12px;
+      border-right: 1px solid var(--mn-border);
+      background: var(--mn-panel);
+      overflow: hidden;
+    }
+
+    #my-notes-preview .mn-today-button {
+      appearance: none;
+      width: 100%;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 10px;
+      border: 1px solid color-mix(in srgb, var(--mn-accent) 36%, var(--mn-border));
+      border-radius: var(--mn-radius);
+      color: var(--mn-accent-strong);
+      background: var(--mn-accent-soft);
+      cursor: pointer;
+      text-align: left;
+    }
+
+    #my-notes-preview .mn-today-button svg {
+      width: 15px;
+      height: 15px;
+      flex: 0 0 auto;
+    }
+
+    #my-notes-preview .mn-today-copy {
+      min-width: 0;
+      display: grid;
+      gap: 1px;
+    }
+
+    #my-notes-preview .mn-today-copy strong {
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    #my-notes-preview .mn-today-copy span {
+      color: color-mix(in srgb, var(--mn-accent-strong) 78%, var(--mn-text-soft));
+      font-size: 10.5px;
+    }
+
+    #my-notes-preview .mn-section {
+      min-width: 0;
+    }
+
+    #my-notes-preview .mn-section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      color: var(--mn-text-soft);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    #my-notes-preview .mn-calendar-head {
+      justify-content: space-between;
+      margin-bottom: 7px;
+    }
+
+    #my-notes-preview .mn-month {
+      color: var(--mn-text);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    #my-notes-preview .mn-month-actions {
+      display: flex;
+      gap: 1px;
+    }
+
+    #my-notes-preview .mn-month-button {
+      appearance: none;
+      width: 23px;
+      height: 23px;
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 5px;
+      color: var(--mn-text-faint);
+      background: transparent;
+      cursor: pointer;
+    }
+
+    #my-notes-preview .mn-month-button:hover {
+      background: var(--mn-hover);
+      color: var(--mn-text);
+    }
+
+    #my-notes-preview .mn-month-button svg {
+      width: 12px;
+      height: 12px;
+    }
+
+    #my-notes-preview .mn-weekdays,
+    #my-notes-preview .mn-calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 2px;
+    }
+
+    #my-notes-preview .mn-weekdays {
+      margin-bottom: 3px;
+      color: var(--mn-text-faint);
+      font-size: 9.5px;
+      text-align: center;
+    }
+
+    #my-notes-preview .mn-calendar-day {
+      appearance: none;
+      aspect-ratio: 1;
+      min-width: 0;
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 5px;
+      color: var(--mn-text-soft);
+      background: transparent;
+      font-size: 10.5px;
+      cursor: pointer;
+    }
+
+    #my-notes-preview .mn-calendar-day:hover {
+      background: var(--mn-hover);
+      color: var(--mn-text);
+    }
+
+    #my-notes-preview .mn-calendar-day.mn-outside {
+      color: color-mix(in srgb, var(--mn-text-faint) 54%, transparent);
+    }
+
+    #my-notes-preview .mn-calendar-day.mn-has-notes::after {
+      content: &quot;&quot;;
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      margin-top: 20px;
+      border-radius: 50%;
+      background: var(--mn-accent);
+    }
+
+    #my-notes-preview .mn-calendar-day {
+      position: relative;
+    }
+
+    #my-notes-preview .mn-calendar-day.mn-today {
+      color: #ffffff;
+      background: var(--mn-accent);
+      font-weight: 600;
+    }
+
+    #my-notes-preview .mn-calendar-day.mn-today::after {
+      background: #ffffff;
+    }
+
+    #my-notes-preview .mn-recent-list {
+      display: grid;
+      gap: 2px;
+    }
+
+    #my-notes-preview .mn-recent-row {
+      appearance: none;
+      min-width: 0;
+      display: grid;
+      grid-template-columns: 8px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 7px;
+      border: 0;
+      border-radius: 5px;
+      color: var(--mn-text-soft);
+      background: transparent;
+      cursor: pointer;
+      text-align: left;
+      font-size: 11px;
+    }
+
+    #my-notes-preview .mn-recent-row:hover {
+      background: var(--mn-hover);
+      color: var(--mn-text);
+    }
+
+    #my-notes-preview .mn-recent-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: color-mix(in srgb, var(--mn-accent) 62%, var(--mn-text-faint));
+    }
+
+    #my-notes-preview .mn-recent-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    #my-notes-preview .mn-recent-count {
+      color: var(--mn-text-faint);
+      font-size: 10px;
+    }
+
+    #my-notes-preview .mn-sidebar-bottom {
+      min-height: 0;
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    #my-notes-preview .mn-nav-list {
+      display: grid;
+      gap: 2px;
+    }
+
+    #my-notes-preview .mn-side-link {
+      appearance: none;
+      min-width: 0;
+      gap: 9px;
+      padding: 7px 8px;
+      border: 0;
+      border-radius: 5px;
+      color: var(--mn-text-soft);
+      background: transparent;
+      cursor: pointer;
+      text-align: left;
+      font-size: 11px;
+    }
+
+    #my-notes-preview .mn-side-link:hover {
+      color: var(--mn-text);
+      background: var(--mn-hover);
+    }
+
+    #my-notes-preview .mn-side-link svg {
+      width: 14px;
+      height: 14px;
+      flex: 0 0 auto;
+    }
+
+    #my-notes-preview .mn-side-link span:first-of-type {
+      min-width: 0;
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    #my-notes-preview .mn-nav-count,
+    #my-notes-preview .mn-nav-state {
+      flex: 0 0 auto;
+      color: var(--mn-text-faint);
+      font-size: 9.5px;
+    }
+
+    #my-notes-preview .mn-nav-state {
+      padding: 1px 5px;
+      border: 1px solid var(--mn-border);
+      border-radius: 10px;
+    }
+
+    #my-notes-preview .mn-local-status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 8px 0;
+      border-top: 1px solid var(--mn-border);
+      color: var(--mn-text-faint);
+      font-size: 9.5px;
+      white-space: nowrap;
+    }
+
+    #my-notes-preview .mn-local-dot {
+      width: 6px;
+      height: 6px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      background: var(--mn-teal);
+    }
+
+    #my-notes-preview .mn-list-pane {
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--mn-border);
+      background: var(--mn-panel-soft);
+    }
+
+    #my-notes-preview .mn-day-head {
+      justify-content: space-between;
+      gap: 10px;
+      padding: 15px 14px 11px;
+    }
+
+    #my-notes-preview .mn-day-head-copy {
+      min-width: 0;
+      display: grid;
+      gap: 2px;
+    }
+
+    #my-notes-preview .mn-day-head-copy strong {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0;
+    }
+
+    #my-notes-preview .mn-day-head-copy span {
+      color: var(--mn-text-soft);
+      font-size: 10.5px;
+    }
+
+    #my-notes-preview .mn-primary-button {
+      appearance: none;
+      min-width: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 7px 10px;
+      border: 1px solid color-mix(in srgb, var(--mn-accent) 82%, transparent);
+      border-radius: 5px;
+      color: #ffffff;
+      background: var(--mn-accent);
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    #my-notes-preview .mn-primary-button:hover {
+      background: var(--mn-accent-strong);
+    }
+
+    #my-notes-preview .mn-primary-button svg {
+      width: 13px;
+      height: 13px;
+    }
+
+    #my-notes-preview .mn-filter-row {
+      gap: 4px;
+      padding: 0 14px 10px;
+      overflow: hidden;
+      flex-wrap: wrap;
+    }
+
+    #my-notes-preview .mn-filter {
+      appearance: none;
+      flex: 0 0 auto;
+      padding: 3px 7px;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      color: var(--mn-text-soft);
+      background: transparent;
+      cursor: pointer;
+      font-size: 10px;
+    }
+
+    #my-notes-preview .mn-filter:hover {
+      background: var(--mn-hover);
+      color: var(--mn-text);
+    }
+
+    #my-notes-preview .mn-filter[aria-pressed=&quot;true&quot;] {
+      border-color: var(--mn-border);
+      color: var(--mn-text);
+      background: var(--mn-panel-strong);
+    }
+
+    #my-notes-preview .mn-quick-capture {
+      gap: 7px;
+      margin: 0 14px 10px;
+      padding: 7px 8px;
+      border: 1px solid var(--mn-border);
+      border-radius: 6px;
+      background: var(--mn-panel-strong);
+    }
+
+    #my-notes-preview .mn-quick-capture svg {
+      width: 14px;
+      height: 14px;
+      flex: 0 0 auto;
+      color: var(--mn-amber);
+    }
+
+    #my-notes-preview .mn-quick-input {
+      min-width: 0;
+      flex: 1;
+      padding: 0;
+      border: 0;
+      outline: 0;
+      color: var(--mn-text);
+      background: transparent;
+      font-size: 11px;
+    }
+
+    #my-notes-preview .mn-quick-input::placeholder {
+      color: var(--mn-text-faint);
+    }
+
+    #my-notes-preview .mn-quick-submit {
+      appearance: none;
+      width: 23px;
+      height: 23px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      border: 0;
+      border-radius: 5px;
+      color: var(--mn-accent);
+      background: var(--mn-accent-soft);
+      cursor: pointer;
+    }
+
+    #my-notes-preview .mn-quick-submit svg {
+      width: 12px;
+      height: 12px;
+      color: currentColor;
+    }
+
+    #my-notes-preview .mn-note-scroll {
+      min-height: 0;
+      flex: 1;
+      overflow: auto;
+      padding: 0 8px 14px;
+      scrollbar-width: thin;
+    }
+
+    #my-notes-preview .mn-note-group-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 6px 7px;
+      color: var(--mn-text-faint);
+      font-size: 9.5px;
+    }
+
+    #my-notes-preview .mn-note-item {
+      appearance: none;
+      width: 100%;
+      min-width: 0;
+      display: grid;
+      grid-template-columns: 3px minmax(0, 1fr);
+      gap: 9px;
+      margin-bottom: 4px;
+      padding: 9px 10px 9px 0;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      color: var(--mn-text);
+      background: transparent;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    #my-notes-preview .mn-note-item:hover {
+      background: var(--mn-hover);
+    }
+
+    #my-notes-preview .mn-note-item.is-selected {
+      border-color: color-mix(in srgb, var(--mn-accent) 22%, var(--mn-border));
+      background: var(--mn-selected);
+    }
+
+    #my-notes-preview .mn-note-accent {
+      width: 3px;
+      min-height: 42px;
+      border-radius: 3px;
+      background: var(--note-color, var(--mn-blue));
+    }
+
+    #my-notes-preview .mn-note-copy {
+      min-width: 0;
+      display: grid;
+      gap: 4px;
+    }
+
+    #my-notes-preview .mn-note-topline,
+    #my-notes-preview .mn-note-footline {
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 7px;
+    }
+
+    #my-notes-preview .mn-note-type {
+      color: var(--note-color, var(--mn-blue));
+      font-size: 9.5px;
+      font-weight: 600;
+    }
+
+    #my-notes-preview .mn-note-time {
+      flex: 0 0 auto;
+      color: var(--mn-text-faint);
+      font-size: 9.5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #my-notes-preview .mn-note-title {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    #my-notes-preview .mn-note-preview {
+      display: -webkit-box;
+      overflow: hidden;
+      color: var(--mn-text-soft);
+      font-size: 10px;
+      line-height: 1.45;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+    }
+
+    #my-notes-preview .mn-note-tag {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--mn-text-faint);
+      font-size: 9px;
+    }
+
+    #my-notes-preview .mn-note-state {
+      flex: 0 0 auto;
+      padding: 1px 5px;
+      border-radius: 9px;
+      color: var(--mn-orange);
+      background: color-mix(in srgb, var(--mn-orange) 10%, transparent);
+      font-size: 8.5px;
+    }
+
+    #my-notes-preview .mn-list-footer {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 14px;
+      border-top: 1px solid var(--mn-border);
+      color: var(--mn-text-faint);
+      font-size: 9.5px;
+    }
+
+    #my-notes-preview .mn-editor {
+      min-width: 0;
+      min-height: 0;
+      display: grid;
+      grid-template-rows: 45px minmax(0, 1fr) 31px;
+      background: var(--mn-panel-strong);
+    }
+
+    #my-notes-preview .mn-editor-head {
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--mn-border);
+    }
+
+    #my-notes-preview .mn-breadcrumbs {
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--mn-text-faint);
+      font-size: 10px;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    #my-notes-preview .mn-breadcrumbs span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #my-notes-preview .mn-breadcrumbs svg {
+      width: 11px;
+      height: 11px;
+      flex: 0 0 auto;
+    }
+
+    #my-notes-preview .mn-editor-actions {
+      flex: 0 0 auto;
+      gap: 3px;
+    }
+
+    #my-notes-preview .mn-text-button {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 7px;
+      border: 1px solid transparent;
+      border-radius: 5px;
+      color: var(--mn-text-soft);
+      background: transparent;
+      cursor: pointer;
+      font-size: 10.5px;
+    }
+
+    #my-notes-preview .mn-text-button:hover {
+      color: var(--mn-text);
+      border-color: var(--mn-border);
+      background: var(--mn-hover);
+    }
+
+    #my-notes-preview .mn-text-button svg {
+      width: 13px;
+      height: 13px;
+    }
+
+    #my-notes-preview .mn-editor-scroll {
+      min-height: 0;
+      overflow: auto;
+      padding: 24px clamp(24px, 4vw, 52px) 40px;
+      scrollbar-width: thin;
+    }
+
+    #my-notes-preview .mn-editor-inner {
+      width: min(100%, 720px);
+      margin: 0 auto;
+    }
+
+    #my-notes-preview .mn-meta-row {
+      min-width: 0;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    #my-notes-preview .mn-type-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 7px;
+      border-radius: 10px;
+      color: var(--note-color, var(--mn-blue));
+      background: color-mix(in srgb, var(--note-color, var(--mn-blue)) 10%, transparent);
+      font-size: 9.5px;
+      font-weight: 600;
+    }
+
+    #my-notes-preview .mn-type-pill::before {
+      content: &quot;&quot;;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    #my-notes-preview .mn-meta-date,
+    #my-notes-preview .mn-save-state {
+      color: var(--mn-text-faint);
+      font-size: 9.5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #my-notes-preview .mn-save-state {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    #my-notes-preview .mn-save-state::before {
+      content: &quot;&quot;;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--mn-teal);
+    }
+
+    #my-notes-preview .mn-editor-title {
+      margin: 0;
+      outline: 0;
+      color: var(--mn-text);
+      font-size: 26px;
+      font-weight: 600;
+      line-height: 1.25;
+      letter-spacing: 0;
+    }
+
+    #my-notes-preview .mn-tag-row {
+      gap: 5px;
+      margin: 10px 0 13px;
+      flex-wrap: wrap;
+    }
+
+    #my-notes-preview .mn-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 6px;
+      border: 1px solid var(--mn-border);
+      border-radius: 10px;
+      color: var(--mn-text-soft);
+      background: var(--mn-panel-soft);
+      font-size: 9px;
+    }
+
+    #my-notes-preview .mn-tag svg {
+      width: 9px;
+      height: 9px;
+    }
+
+    #my-notes-preview .mn-add-tag {
+      appearance: none;
+      padding: 2px 6px;
+      border: 1px dashed var(--mn-border);
+      border-radius: 10px;
+      color: var(--mn-text-faint);
+      background: transparent;
+      cursor: pointer;
+      font-size: 9px;
+    }
+
+    #my-notes-preview .mn-toolbar {
+      position: sticky;
+      top: -24px;
+      z-index: 2;
+      gap: 4px;
+      margin: 0 -8px 18px;
+      padding: 7px 8px;
+      border-top: 1px solid var(--mn-border);
+      border-bottom: 1px solid var(--mn-border);
+      background: var(--mn-panel-strong);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    #my-notes-preview .mn-toolbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    #my-notes-preview .mn-toolbar-group {
+      gap: 1px;
+      flex: 0 0 auto;
+      padding-right: 4px;
+      margin-right: 3px;
+      border-right: 1px solid var(--mn-border);
+    }
+
+    #my-notes-preview .mn-toolbar-group:last-child {
+      border-right: 0;
+      margin-right: 0;
+      padding-right: 0;
+    }
+
+    #my-notes-preview .mn-tool-button {
+      width: 27px;
+      height: 27px;
+      color: var(--mn-text-soft);
+    }
+
+    #my-notes-preview .mn-tool-button[aria-pressed=&quot;true&quot;] {
+      color: var(--mn-accent-strong);
+      background: var(--mn-accent-soft);
+    }
+
+    #my-notes-preview .mn-font-select,
+    #my-notes-preview .mn-size-select {
+      appearance: none;
+      height: 27px;
+      padding: 0 7px;
+      border: 1px solid transparent;
+      border-radius: 5px;
+      color: var(--mn-text-soft);
+      background: transparent;
+      font-size: 10.5px;
+      cursor: pointer;
+    }
+
+    #my-notes-preview .mn-font-select:hover,
+    #my-notes-preview .mn-size-select:hover {
+      border-color: var(--mn-border);
+      background: var(--mn-hover);
+    }
+
+    #my-notes-preview .mn-font-select {
+      width: 82px;
+    }
+
+    #my-notes-preview .mn-size-select {
+      width: 48px;
+    }
+
+    #my-notes-preview .mn-color-button {
+      position: relative;
+      padding-bottom: 3px;
+    }
+
+    #my-notes-preview .mn-color-button::after {
+      content: &quot;&quot;;
+      position: absolute;
+      left: 6px;
+      right: 6px;
+      bottom: 3px;
+      height: 2px;
+      border-radius: 1px;
+      background: var(--mn-accent);
+    }
+
+    #my-notes-preview .mn-doc {
+      min-height: 310px;
+      outline: 0;
+      color: var(--mn-text);
+      font-family: &quot;Microsoft YaHei UI&quot;, &quot;Segoe UI&quot;, sans-serif;
+      font-size: 14px;
+      line-height: 1.8;
+      overflow-wrap: anywhere;
+    }
+
+    #my-notes-preview .mn-doc h3 {
+      margin: 18px 0 7px;
+      color: var(--mn-text);
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    #my-notes-preview .mn-doc h3:first-child {
+      margin-top: 0;
+    }
+
+    #my-notes-preview .mn-doc p {
+      margin: 0 0 10px;
+    }
+
+    #my-notes-preview .mn-doc ul {
+      margin: 5px 0 12px;
+      padding-left: 20px;
+    }
+
+    #my-notes-preview .mn-doc li {
+      margin: 2px 0;
+    }
+
+    #my-notes-preview .mn-doc blockquote {
+      margin: 12px 0;
+      padding: 8px 12px;
+      border-left: 3px solid var(--mn-accent);
+      border-radius: 0 5px 5px 0;
+      color: var(--mn-text);
+      background: var(--mn-accent-soft);
+    }
+
+    #my-notes-preview .mn-doc code {
+      padding: 1px 4px;
+      border: 1px solid var(--mn-border);
+      border-radius: 4px;
+      background: var(--mn-panel-soft);
+      font-family: &quot;Cascadia Code&quot;, Consolas, monospace;
+      font-size: 12px;
+    }
+
+    #my-notes-preview .mn-check-list {
+      display: grid;
+      gap: 4px;
+      margin-top: 5px;
+    }
+
+    #my-notes-preview .mn-check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      color: var(--mn-text);
+      font-size: 13px;
+    }
+
+    #my-notes-preview .mn-check-box {
+      width: 14px;
+      height: 14px;
+      margin-top: 4px;
+      flex: 0 0 auto;
+      border: 1px solid var(--mn-border-strong);
+      border-radius: 3px;
+      background: var(--mn-panel-strong);
+    }
+
+    #my-notes-preview .mn-highlight-blue {
+      padding: 0 2px;
+      color: var(--mn-blue);
+      background: color-mix(in srgb, var(--mn-blue) 10%, transparent);
+    }
+
+    #my-notes-preview .mn-highlight-amber {
+      padding: 0 2px;
+      color: var(--mn-amber);
+      background: color-mix(in srgb, var(--mn-amber) 12%, transparent);
+    }
+
+    #my-notes-preview .mn-status {
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 16px;
+      border-top: 1px solid var(--mn-border);
+      color: var(--mn-text-faint);
+      background: var(--mn-panel);
+      font-size: 9.5px;
+    }
+
+    #my-notes-preview .mn-status-left,
+    #my-notes-preview .mn-status-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    #my-notes-preview .mn-status svg {
+      width: 11px;
+      height: 11px;
+    }
+
+    #my-notes-preview .mn-status span {
+      white-space: nowrap;
+    }
+
+    #my-notes-preview .mn-hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 960px) {
+      #my-notes-preview .mn-titlebar {
+        grid-template-columns: minmax(150px, 1fr) minmax(220px, 360px) auto;
+      }
+
+      #my-notes-preview .mn-workspace {
+        grid-template-columns: 188px 280px minmax(0, 1fr);
+      }
+
+      #my-notes-preview .mn-sidebar {
+        padding-left: 9px;
+        padding-right: 9px;
+      }
+
+      #my-notes-preview .mn-editor-scroll {
+        padding-left: 24px;
+        padding-right: 24px;
+      }
+    }
+
+    @media (max-width: 800px) {
+      #my-notes-preview .mn-app {
+        height: auto;
+        min-height: 720px;
+      }
+
+      #my-notes-preview .mn-titlebar {
+        grid-template-columns: minmax(150px, 1fr) auto;
+      }
+
+      #my-notes-preview .mn-search {
+        display: none;
+      }
+
+      #my-notes-preview .mn-workspace {
+        grid-template-columns: 270px minmax(0, 1fr);
+      }
+
+      #my-notes-preview .mn-sidebar {
+        display: none;
+      }
+
+      #my-notes-preview .mn-list-pane {
+        min-height: 678px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      #my-notes-preview .mn-app {
+        border-radius: 7px;
+      }
+
+      #my-notes-preview .mn-titlebar {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 6px;
+        padding-left: 10px;
+      }
+
+      #my-notes-preview .mn-brand-context,
+      #my-notes-preview .mn-keycap,
+      #my-notes-preview .mn-window-controls {
+        display: none;
+      }
+
+      #my-notes-preview .mn-workspace {
+        grid-template-columns: 1fr;
+      }
+
+      #my-notes-preview .mn-list-pane {
+        min-height: 340px;
+        max-height: 390px;
+        border-right: 0;
+        border-bottom: 1px solid var(--mn-border);
+      }
+
+      #my-notes-preview .mn-note-scroll {
+        padding-bottom: 8px;
+      }
+
+      #my-notes-preview .mn-editor {
+        min-height: 620px;
+      }
+
+      #my-notes-preview .mn-editor-head {
+        padding: 0 10px;
+      }
+
+      #my-notes-preview .mn-editor-scroll {
+        padding: 18px 14px 32px;
+      }
+
+      #my-notes-preview .mn-editor-title {
+        font-size: 22px;
+      }
+
+      #my-notes-preview .mn-toolbar {
+        top: -18px;
+      }
+
+      #my-notes-preview .mn-status {
+        padding: 0 10px;
+      }
+
+      #my-notes-preview .mn-status-right {
+        display: none;
+      }
+    }
+  &lt;/style&gt;
+
+  &lt;div class=&quot;mn-app&quot; aria-label=&quot;我的笔记桌面应用预览&quot;&gt;
+    &lt;header class=&quot;mn-titlebar&quot;&gt;
+      &lt;div class=&quot;mn-brand&quot;&gt;
+        &lt;span class=&quot;mn-logo&quot;&gt;&lt;i data-lucide=&quot;notebook-pen&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;&lt;/span&gt;
+        &lt;span class=&quot;mn-brand-name&quot;&gt;我的笔记&lt;/span&gt;
+        &lt;span class=&quot;mn-brand-context&quot;&gt;今天&lt;/span&gt;
+      &lt;/div&gt;
+
+      &lt;div class=&quot;mn-search&quot; role=&quot;search&quot; aria-label=&quot;搜索所有笔记&quot;&gt;
+        &lt;i data-lucide=&quot;search&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;
+        &lt;span class=&quot;mn-search-text&quot;&gt;搜索笔记、标签或日期&lt;/span&gt;
+        &lt;span class=&quot;mn-keycap&quot;&gt;Ctrl K&lt;/span&gt;
+      &lt;/div&gt;
+
+      &lt;div class=&quot;mn-title-actions&quot;&gt;
+        &lt;button class=&quot;mn-icon-button&quot; type=&quot;button&quot; aria-label=&quot;设置&quot; data-tooltip=&quot;设置&quot;&gt;
+          &lt;i data-lucide=&quot;settings&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;
+        &lt;/button&gt;
+        &lt;div class=&quot;mn-window-controls&quot; aria-hidden=&quot;true&quot;&gt;
+          &lt;button class=&quot;mn-window-button&quot; type=&quot;button&quot; tabindex=&quot;-1&quot;&gt;
+            &lt;i data-lucide=&quot;minus&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;
+          &lt;/button&gt;
+          &lt;button class=&quot;mn-window-button&quot; type=&quot;button&quot; tabindex=&quot;-1&quot;&gt;
+            &lt;i data-lucide=&quot;square&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;
+          &lt;/button&gt;
+          &lt;button class=&quot;mn-window-button mn-close&quot; type=&quot;button&quot; tabindex=&quot;-1&quot;&gt;
+            &lt;i data-lucide=&quot;x&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;
+          &lt;/button&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/header&gt;
+
+    &lt;div class=&quot;mn-workspace&quot;&gt;
+      &lt;aside class=&quot;mn-sidebar&quot; aria-label=&quot;日期与导航&quot;&gt;
+        &lt;button class=&quot;mn-today-button&quot; type=&quot;button&quot;&gt;
+          &lt;i data-lucide=&quot;calendar-days&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;
+          &lt;span class=&quot;mn-today-copy&quot;&gt;
+            &lt;strong&gt;今天&lt;/strong&gt;
+            &lt;span&gt;11月30日，周一&lt;/span&gt;
+          &lt;/span&gt;
+        &lt;/button&gt;
+
+        &lt;section class=&quot;mn-section&quot; aria-label=&quot;月历&quot;&gt;
+          &lt;div class=&quot;mn-calendar-head&quot;&gt;
+            &lt;span class=&quot;mn-month&quot;&gt;2026年11月&lt;/span&gt;
+            &lt;div class=&quot;mn-month-actions&quot;&gt;
+              &lt;button class=&quot;mn-month-button&quot; type=&quot;button&quot; aria-label=&quot;上一个月&quot;&gt;
+                &lt;i data-lucide=&quot;chevron-left&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;
+              &lt;/button&gt;
+              &lt;button class=&quot;mn-month-button&quot; type=&quot;button&quot; aria-label=&quot;下一个月&quot;&gt;
+                &lt;i data-lucide=&quot;chevron-right&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;
+              &lt;/button&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+          &lt;div class=&quot;mn-weekdays&quot; aria-hidden=&quot;true&quot;&gt;
+            &lt;span&gt;一&lt;/span&gt;&lt;span&gt;二&lt;/span&gt;&lt;span&gt;三&lt;/span&gt;&lt;span&gt;四&lt;/span&gt;&lt;span&gt;五&lt;/span&gt;&lt;span&gt;六&lt;/span&gt;&lt;span&gt;日&lt;/span&gt;
+          &lt;/div&gt;
+          &lt;div class=&quot;mn-calendar-grid&quot; aria-label=&quot;2026年11月日历&quot;&gt;
+            &lt;button class=&quot;mn-calendar-day mn-outside&quot; type=&quot;button&quot;&gt;26&lt;/button&gt;
+            &lt;button class=&quot;mn-calendar-day mn-has-notes&quot; type=&quot;button&quot;&gt;27&lt;/button&gt;
+            &lt;button class=&quot;mn-calendar-day mn-has-notes&quot; type=&quot;button&quot;&gt;28&lt;/button&gt;
+            &lt;button class=&quot;mn-calendar-day&quot; type=&quot;button&quot;&gt;29&lt;/button&gt;
+            &lt;button class=&quot;mn-calendar-day mn-today mn-has-notes&quot; type=&quot;button&quot; aria-current=&quot;date&quot;&gt;30&lt;/button&gt;
+            &lt;button class=&quot;mn-calendar-day mn-outside&quot; type=&quot;button&quot;&gt;1&lt;/button&gt;
+            &lt;button class=&quot;mn-calendar-day mn-outside&quot; type=&quot;button&quot;&gt;2&lt;/button&gt;
+            &lt;button class=&quot;mn-calendar-day mn-has-notes&quot; type=&quot;button&quot;&gt;23&lt;/button&gt;
+            &lt;button class=&quot;mn-calendar-day mn-has-notes&quot; type=&quot;button&quot;&gt;24&lt;/button&gt;
+            &lt;button class=&quot;mn-calendar-day&quot; type=&quot;button&quot;&gt;25&lt;/button&gt;
+            &lt;button class=&quot;mn-calendar-day mn-has-notes&quot; type=&quot;button&quot;&gt;26&lt;/button&gt;
+            &lt;button class=&quot;mn-calendar-day&quot; type=&quot;button&quot;&gt;27&lt;/button&gt;
+            &lt;button class=&quot;mn-calendar-day&quot; type=&quot;button&quot;&gt;28&lt;/button&gt;
+            &lt;button class=&quot;mn-calendar-day&quot; type=&quot;button&quot;&gt;29&lt;/button&gt;
+            &lt;button class=&quot;mn-calendar-day&quot; type=&quot;button&quot;&gt;16&lt;/button&gt;
+            &lt;button class=&quot;mn-calendar-day&quot; type=&quot;button&quot;&gt;17&lt;/button&gt;
+            &lt;button class=&quot;mn-calendar-day mn-has-notes&quot; type=&quot;button&quot;&gt;18&lt;/button&gt;
+            &lt;button class=&quot;mn-calendar-day&quot; type=&quot;button&quot;&gt;19&lt;/button&gt;
+            &lt;button class=&quot;mn-calendar-day&quot; type=&quot;button&quot;&gt;20&lt;/button&gt;
+            &lt;button class=&quot;mn-calendar-day&quot; type=&quot;button&quot;&gt;21&lt;/button&gt;
+            &lt;button class=&quot;mn-calendar-day&quot; type=&quot;button&quot;&gt;22&lt;/button&gt;
+            &lt;button class=&quot;mn-calendar-day&quot; type=&quot;button&quot;&gt;9&lt;/button&gt;
+            &lt;button class=&quot;mn-calendar-day mn-has-notes&quot; type=&quot;button&quot;&gt;10&lt;/button&gt;
+            &lt;button class=&quot;mn-calendar-day&quot; type=&quot;button&quot;&gt;11&lt;/button&gt;
+            &lt;button class=&quot;mn-calendar-day&quot; type=&quot;button&quot;&gt;12&lt;/button&gt;
+            &lt;button class=&quot;mn-calendar-day&quot; type=&quot;button&quot;&gt;13&lt;/button&gt;
+            &lt;button class=&quot;mn-calendar-day&quot; type=&quot;button&quot;&gt;14&lt;/button&gt;
+            &lt;button class=&quot;mn-calendar-day&quot; type=&quot;button&quot;&gt;15&lt;/button&gt;
+            &lt;button class=&quot;mn-calendar-day&quot; type=&quot;button&quot;&gt;2&lt;/button&gt;
+            &lt;button class=&quot;mn-calendar-day mn-has-notes&quot; type=&quot;button&quot;&gt;3&lt;/button&gt;
+            &lt;button class=&quot;mn-calendar-day&quot; type=&quot;button&quot;&gt;4&lt;/button&gt;
+            &lt;button class=&quot;mn-calendar-day&quot; type=&quot;button&quot;&gt;5&lt;/button&gt;
+            &lt;button class=&quot;mn-calendar-day&quot; type=&quot;button&quot;&gt;6&lt;/button&gt;
+            &lt;button class=&quot;mn-calendar-day&quot; type=&quot;button&quot;&gt;7&lt;/button&gt;
+            &lt;button class=&quot;mn-calendar-day&quot; type=&quot;button&quot;&gt;8&lt;/button&gt;
+          &lt;/div&gt;
+        &lt;/section&gt;
+
+        &lt;section class=&quot;mn-section&quot; aria-label=&quot;最近日期&quot;&gt;
+          &lt;div class=&quot;mn-section-title&quot;&gt;
+            &lt;span&gt;最近记录&lt;/span&gt;
+            &lt;span&gt;本周 5 天&lt;/span&gt;
+          &lt;/div&gt;
+          &lt;div class=&quot;mn-recent-list&quot;&gt;
+            &lt;button class=&quot;mn-recent-row&quot; type=&quot;button&quot;&gt;
+              &lt;span class=&quot;mn-recent-dot&quot;&gt;&lt;/span&gt;
+              &lt;span class=&quot;mn-recent-label&quot;&gt;11月29日，周日&lt;/span&gt;
+              &lt;span class=&quot;mn-recent-count&quot;&gt;4&lt;/span&gt;
+            &lt;/button&gt;
+            &lt;button class=&quot;mn-recent-row&quot; type=&quot;button&quot;&gt;
+              &lt;span class=&quot;mn-recent-dot&quot;&gt;&lt;/span&gt;
+              &lt;span class=&quot;mn-recent-label&quot;&gt;11月28日，周六&lt;/span&gt;
+              &lt;span class=&quot;mn-recent-count&quot;&gt;7&lt;/span&gt;
+            &lt;/button&gt;
+            &lt;button class=&quot;mn-recent-row&quot; type=&quot;button&quot;&gt;
+              &lt;span class=&quot;mn-recent-dot&quot;&gt;&lt;/span&gt;
+              &lt;span class=&quot;mn-recent-label&quot;&gt;11月27日，周五&lt;/span&gt;
+              &lt;span class=&quot;mn-recent-count&quot;&gt;5&lt;/span&gt;
+            &lt;/button&gt;
+          &lt;/div&gt;
+        &lt;/section&gt;
+
+        &lt;div class=&quot;mn-sidebar-bottom&quot;&gt;
+          &lt;nav class=&quot;mn-nav-list&quot; aria-label=&quot;笔记导航&quot;&gt;
+            &lt;button class=&quot;mn-side-link&quot; type=&quot;button&quot;&gt;
+              &lt;i data-lucide=&quot;library&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;
+              &lt;span&gt;全部笔记&lt;/span&gt;
+              &lt;span class=&quot;mn-nav-count&quot;&gt;86&lt;/span&gt;
+            &lt;/button&gt;
+            &lt;button class=&quot;mn-side-link&quot; type=&quot;button&quot;&gt;
+              &lt;i data-lucide=&quot;tags&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;
+              &lt;span&gt;标签&lt;/span&gt;
+              &lt;span class=&quot;mn-nav-count&quot;&gt;12&lt;/span&gt;
+            &lt;/button&gt;
+            &lt;button class=&quot;mn-side-link&quot; type=&quot;button&quot;&gt;
+              &lt;i data-lucide=&quot;calendar-range&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;
+              &lt;span&gt;周复盘&lt;/span&gt;
+              &lt;span class=&quot;mn-nav-state&quot;&gt;可选&lt;/span&gt;
+            &lt;/button&gt;
+            &lt;button class=&quot;mn-side-link&quot; type=&quot;button&quot;&gt;
+              &lt;i data-lucide=&quot;trash-2&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;
+              &lt;span&gt;回收站&lt;/span&gt;
+              &lt;span class=&quot;mn-nav-count&quot;&gt;3&lt;/span&gt;
+            &lt;/button&gt;
+          &lt;/nav&gt;
+          &lt;div class=&quot;mn-local-status&quot;&gt;
+            &lt;span class=&quot;mn-local-dot&quot;&gt;&lt;/span&gt;
+            &lt;span&gt;本地保存&lt;/span&gt;
+            &lt;span style=&quot;margin-left:auto;&quot;&gt;14:36&lt;/span&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/aside&gt;
+
+      &lt;section class=&quot;mn-list-pane&quot; aria-label=&quot;当天笔记&quot;&gt;
+        &lt;header class=&quot;mn-day-head&quot;&gt;
+          &lt;div class=&quot;mn-day-head-copy&quot;&gt;
+            &lt;strong&gt;11月30日&lt;/strong&gt;
+            &lt;span&gt;周一 · 今天 · 6 篇笔记&lt;/span&gt;
+          &lt;/div&gt;
+          &lt;button class=&quot;mn-primary-button&quot; type=&quot;button&quot;&gt;
+            &lt;i data-lucide=&quot;plus&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;
+            &lt;span&gt;新建&lt;/span&gt;
+          &lt;/button&gt;
+        &lt;/header&gt;
+
+        &lt;div class=&quot;mn-filter-row&quot; role=&quot;group&quot; aria-label=&quot;按笔记类型筛选&quot;&gt;
+          &lt;button class=&quot;mn-filter&quot; type=&quot;button&quot; aria-pressed=&quot;true&quot;&gt;全部&lt;/button&gt;
+          &lt;button class=&quot;mn-filter&quot; type=&quot;button&quot; aria-pressed=&quot;false&quot;&gt;小记&lt;/button&gt;
+          &lt;button class=&quot;mn-filter&quot; type=&quot;button&quot; aria-pressed=&quot;false&quot;&gt;复盘&lt;/button&gt;
+          &lt;button class=&quot;mn-filter&quot; type=&quot;button&quot; aria-pressed=&quot;false&quot;&gt;Tip&lt;/button&gt;
+          &lt;button class=&quot;mn-filter&quot; type=&quot;button&quot; aria-pressed=&quot;false&quot;&gt;疑问&lt;/button&gt;
+          &lt;button class=&quot;mn-filter&quot; type=&quot;button&quot; aria-pressed=&quot;false&quot;&gt;易错&lt;/button&gt;
+          &lt;button class=&quot;mn-filter&quot; type=&quot;button&quot; aria-pressed=&quot;false&quot;&gt;摘要&lt;/button&gt;
+        &lt;/div&gt;
+
+        &lt;div class=&quot;mn-quick-capture&quot;&gt;
+          &lt;i data-lucide=&quot;sparkles&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;
+          &lt;input class=&quot;mn-quick-input&quot; type=&quot;text&quot; aria-label=&quot;快速记录小记&quot; placeholder=&quot;记下一条小记，回车保存&quot; /&gt;
+          &lt;button class=&quot;mn-quick-submit&quot; type=&quot;button&quot; aria-label=&quot;保存小记&quot; data-tooltip=&quot;保存小记&quot;&gt;
+            &lt;i data-lucide=&quot;arrow-up&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;
+          &lt;/button&gt;
+        &lt;/div&gt;
+
+        &lt;div class=&quot;mn-note-scroll&quot;&gt;
+          &lt;div class=&quot;mn-note-group-label&quot;&gt;
+            &lt;span&gt;今日记录&lt;/span&gt;
+            &lt;span&gt;按类型与时间排序&lt;/span&gt;
+          &lt;/div&gt;
+
+          &lt;button class=&quot;mn-note-item is-selected&quot; type=&quot;button&quot; data-note=&quot;review&quot; style=&quot;--note-color: var(--mn-blue);&quot;&gt;
+            &lt;span class=&quot;mn-note-accent&quot;&gt;&lt;/span&gt;
+            &lt;span class=&quot;mn-note-copy&quot;&gt;
+              &lt;span class=&quot;mn-note-topline&quot;&gt;
+                &lt;span class=&quot;mn-note-type&quot;&gt;每日复盘&lt;/span&gt;
+                &lt;span class=&quot;mn-note-time&quot;&gt;21:18&lt;/span&gt;
+              &lt;/span&gt;
+              &lt;span class=&quot;mn-note-title&quot;&gt;今天的学习复盘&lt;/span&gt;
+              &lt;span class=&quot;mn-note-preview&quot;&gt;二叉树删除逻辑比预想中更容易混淆，明天先从最小例子重新推导。&lt;/span&gt;
+              &lt;span class=&quot;mn-note-footline&quot;&gt;
+                &lt;span class=&quot;mn-note-tag&quot;&gt;数据结构 · 英语&lt;/span&gt;
+              &lt;/span&gt;
+            &lt;/span&gt;
+          &lt;/button&gt;
+
+          &lt;button class=&quot;mn-note-item&quot; type=&quot;button&quot; data-note=&quot;summary&quot; style=&quot;--note-color: var(--mn-indigo);&quot;&gt;
+            &lt;span class=&quot;mn-note-accent&quot;&gt;&lt;/span&gt;
+            &lt;span class=&quot;mn-note-copy&quot;&gt;
+              &lt;span class=&quot;mn-note-topline&quot;&gt;
+                &lt;span class=&quot;mn-note-type&quot;&gt;学习摘要&lt;/span&gt;
+                &lt;span class=&quot;mn-note-time&quot;&gt;18:42&lt;/span&gt;
+              &lt;/span&gt;
+              &lt;span class=&quot;mn-note-title&quot;&gt;数据结构：二叉搜索树&lt;/span&gt;
+              &lt;span class=&quot;mn-note-preview&quot;&gt;删除节点分为叶子、单子树和双子树三种情况，双子树要找中序后继。&lt;/span&gt;
+              &lt;span class=&quot;mn-note-footline&quot;&gt;
+                &lt;span class=&quot;mn-note-tag&quot;&gt;数据结构&lt;/span&gt;
+              &lt;/span&gt;
+            &lt;/span&gt;
+          &lt;/button&gt;
+
+          &lt;button class=&quot;mn-note-item&quot; type=&quot;button&quot; data-note=&quot;tip&quot; style=&quot;--note-color: var(--mn-teal);&quot;&gt;
+            &lt;span class=&quot;mn-note-accent&quot;&gt;&lt;/span&gt;
+            &lt;span class=&quot;mn-note-copy&quot;&gt;
+              &lt;span class=&quot;mn-note-topline&quot;&gt;
+                &lt;span class=&quot;mn-note-type&quot;&gt;学习 Tip&lt;/span&gt;
+                &lt;span class=&quot;mn-note-time&quot;&gt;17:26&lt;/span&gt;
+              &lt;/span&gt;
+              &lt;span class=&quot;mn-note-title&quot;&gt;删除节点先找中序后继&lt;/span&gt;
+              &lt;span class=&quot;mn-note-preview&quot;&gt;把“替换值”和“删除后继节点”拆成两步，代码结构会清楚很多。&lt;/span&gt;
+              &lt;span class=&quot;mn-note-footline&quot;&gt;
+                &lt;span class=&quot;mn-note-tag&quot;&gt;数据结构 · 二叉搜索树&lt;/span&gt;
+              &lt;/span&gt;
+            &lt;/span&gt;
+          &lt;/button&gt;
+
+          &lt;button class=&quot;mn-note-item&quot; type=&quot;button&quot; data-note=&quot;mistake&quot; style=&quot;--note-color: var(--mn-red);&quot;&gt;
+            &lt;span class=&quot;mn-note-accent&quot;&gt;&lt;/span&gt;
+            &lt;span class=&quot;mn-note-copy&quot;&gt;
+              &lt;span class=&quot;mn-note-topline&quot;&gt;
+                &lt;span class=&quot;mn-note-type&quot;&gt;易错点&lt;/span&gt;
+                &lt;span class=&quot;mn-note-time&quot;&gt;16:03&lt;/span&gt;
+              &lt;/span&gt;
+              &lt;span class=&quot;mn-note-title&quot;&gt;混淆中序与后序遍历&lt;/span&gt;
+              &lt;span class=&quot;mn-note-preview&quot;&gt;写递归顺序时不要凭记忆，先写出左右根的访问次序再落代码。&lt;/span&gt;
+              &lt;span class=&quot;mn-note-footline&quot;&gt;
+                &lt;span class=&quot;mn-note-tag&quot;&gt;算法&lt;/span&gt;
+                &lt;span class=&quot;mn-note-state&quot;&gt;待复习&lt;/span&gt;
+              &lt;/span&gt;
+            &lt;/span&gt;
+          &lt;/button&gt;
+
+          &lt;button class=&quot;mn-note-item&quot; type=&quot;button&quot; data-note=&quot;question&quot; style=&quot;--note-color: var(--mn-orange);&quot;&gt;
+            &lt;span class=&quot;mn-note-accent&quot;&gt;&lt;/span&gt;
+            &lt;span class=&quot;mn-note-copy&quot;&gt;
+              &lt;span class=&quot;mn-note-topline&quot;&gt;
+                &lt;span class=&quot;mn-note-type&quot;&gt;疑问&lt;/span&gt;
+                &lt;span class=&quot;mn-note-time&quot;&gt;14:47&lt;/span&gt;
+              &lt;/span&gt;
+              &lt;span class=&quot;mn-note-title&quot;&gt;平衡树为什么能保证高度？&lt;/span&gt;
+              &lt;span class=&quot;mn-note-preview&quot;&gt;想从每次旋转后高度变化的角度补一个直观解释。&lt;/span&gt;
+              &lt;span class=&quot;mn-note-footline&quot;&gt;
+                &lt;span class=&quot;mn-note-tag&quot;&gt;数据结构&lt;/span&gt;
+                &lt;span class=&quot;mn-note-state&quot;&gt;待解决&lt;/span&gt;
+              &lt;/span&gt;
+            &lt;/span&gt;
+          &lt;/button&gt;
+
+          &lt;button class=&quot;mn-note-item&quot; type=&quot;button&quot; data-note=&quot;quick&quot; style=&quot;--note-color: var(--mn-amber);&quot;&gt;
+            &lt;span class=&quot;mn-note-accent&quot;&gt;&lt;/span&gt;
+            &lt;span class=&quot;mn-note-copy&quot;&gt;
+              &lt;span class=&quot;mn-note-topline&quot;&gt;
+                &lt;span class=&quot;mn-note-type&quot;&gt;小记&lt;/span&gt;
+                &lt;span class=&quot;mn-note-time&quot;&gt;10:12&lt;/span&gt;
+              &lt;/span&gt;
+              &lt;span class=&quot;mn-note-title&quot;&gt;把公式卡片放进错题本&lt;/span&gt;
+              &lt;span class=&quot;mn-note-preview&quot;&gt;下一轮复习时先遮住推导过程，只留结论做主动回忆。&lt;/span&gt;
+              &lt;span class=&quot;mn-note-footline&quot;&gt;
+                &lt;span class=&quot;mn-note-tag&quot;&gt;学习方法&lt;/span&gt;
+              &lt;/span&gt;
+            &lt;/span&gt;
+          &lt;/button&gt;
+        &lt;/div&gt;
+
+        &lt;footer class=&quot;mn-list-footer&quot;&gt;
+          &lt;span&gt;今天已记录 2 小时 40 分&lt;/span&gt;
+          &lt;span&gt;本地 · 已保存&lt;/span&gt;
+        &lt;/footer&gt;
+      &lt;/section&gt;
+
+      &lt;main class=&quot;mn-editor&quot; aria-label=&quot;笔记编辑器&quot;&gt;
+        &lt;header class=&quot;mn-editor-head&quot;&gt;
+          &lt;div class=&quot;mn-breadcrumbs&quot; aria-label=&quot;当前位置&quot;&gt;
+            &lt;span&gt;2026&lt;/span&gt;
+            &lt;i data-lucide=&quot;chevron-right&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;
+            &lt;span&gt;11月&lt;/span&gt;
+            &lt;i data-lucide=&quot;chevron-right&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;
+            &lt;span&gt;30日&lt;/span&gt;
+          &lt;/div&gt;
+          &lt;div class=&quot;mn-editor-actions&quot;&gt;
+            &lt;button class=&quot;mn-text-button&quot; type=&quot;button&quot;&gt;
+              &lt;i data-lucide=&quot;download&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;
+              &lt;span&gt;导出&lt;/span&gt;
+            &lt;/button&gt;
+            &lt;button class=&quot;mn-icon-button&quot; type=&quot;button&quot; aria-label=&quot;更多操作&quot; data-tooltip=&quot;更多操作&quot;&gt;
+              &lt;i data-lucide=&quot;ellipsis&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;
+            &lt;/button&gt;
+          &lt;/div&gt;
+        &lt;/header&gt;
+
+        &lt;div class=&quot;mn-editor-scroll&quot;&gt;
+          &lt;div class=&quot;mn-editor-inner&quot;&gt;
+            &lt;div class=&quot;mn-meta-row&quot;&gt;
+              &lt;span class=&quot;mn-type-pill&quot; id=&quot;mn-type-pill&quot;&gt;每日复盘&lt;/span&gt;
+              &lt;span class=&quot;mn-meta-date&quot;&gt;2026年11月30日&lt;/span&gt;
+              &lt;span class=&quot;mn-save-state&quot; id=&quot;mn-save-state&quot;&gt;已保存&lt;/span&gt;
+            &lt;/div&gt;
+
+            &lt;h1 class=&quot;mn-editor-title&quot; id=&quot;mn-title&quot; contenteditable=&quot;true&quot; spellcheck=&quot;false&quot;&gt;今天的学习复盘&lt;/h1&gt;
+
+            &lt;div class=&quot;mn-tag-row&quot;&gt;
+              &lt;span class=&quot;mn-tag&quot;&gt;&lt;i data-lucide=&quot;hash&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;数据结构&lt;/span&gt;
+              &lt;span class=&quot;mn-tag&quot;&gt;&lt;i data-lucide=&quot;hash&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;英语&lt;/span&gt;
+              &lt;button class=&quot;mn-add-tag&quot; type=&quot;button&quot;&gt;+ 添加标签&lt;/button&gt;
+            &lt;/div&gt;
+
+            &lt;div class=&quot;mn-toolbar&quot; role=&quot;toolbar&quot; aria-label=&quot;文字格式&quot;&gt;
+              &lt;div class=&quot;mn-toolbar-group&quot;&gt;
+                &lt;select class=&quot;mn-font-select&quot; aria-label=&quot;字体&quot;&gt;
+                  &lt;option&gt;微软雅黑&lt;/option&gt;
+                  &lt;option&gt;等线&lt;/option&gt;
+                  &lt;option&gt;宋体&lt;/option&gt;
+                  &lt;option&gt;Segoe UI&lt;/option&gt;
+                &lt;/select&gt;
+                &lt;select class=&quot;mn-size-select&quot; aria-label=&quot;字号&quot;&gt;
+                  &lt;option&gt;12&lt;/option&gt;
+                  &lt;option&gt;14&lt;/option&gt;
+                  &lt;option selected&gt;16&lt;/option&gt;
+                  &lt;option&gt;18&lt;/option&gt;
+                  &lt;option&gt;24&lt;/option&gt;
+                &lt;/select&gt;
+              &lt;/div&gt;
+              &lt;div class=&quot;mn-toolbar-group&quot;&gt;
+                &lt;button class=&quot;mn-tool-button&quot; type=&quot;button&quot; aria-label=&quot;粗体&quot; aria-pressed=&quot;false&quot; data-format=&quot;bold&quot;&gt;
+                  &lt;i data-lucide=&quot;bold&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;
+                &lt;/button&gt;
+                &lt;button class=&quot;mn-tool-button&quot; type=&quot;button&quot; aria-label=&quot;斜体&quot; aria-pressed=&quot;false&quot; data-format=&quot;italic&quot;&gt;
+                  &lt;i data-lucide=&quot;italic&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;
+                &lt;/button&gt;
+                &lt;button class=&quot;mn-tool-button&quot; type=&quot;button&quot; aria-label=&quot;下划线&quot; aria-pressed=&quot;false&quot; data-format=&quot;underline&quot;&gt;
+                  &lt;i data-lucide=&quot;underline&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;
+                &lt;/button&gt;
+                &lt;button class=&quot;mn-tool-button&quot; type=&quot;button&quot; aria-label=&quot;删除线&quot; aria-pressed=&quot;false&quot; data-format=&quot;strikeThrough&quot;&gt;
+                  &lt;i data-lucide=&quot;strikethrough&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;
+                &lt;/button&gt;
+              &lt;/div&gt;
+              &lt;div class=&quot;mn-toolbar-group&quot;&gt;
+                &lt;button class=&quot;mn-tool-button mn-color-button&quot; type=&quot;button&quot; aria-label=&quot;文字颜色&quot; data-tooltip=&quot;文字颜色&quot;&gt;
+                  &lt;i data-lucide=&quot;baseline&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;
+                &lt;/button&gt;
+                &lt;button class=&quot;mn-tool-button&quot; type=&quot;button&quot; aria-label=&quot;高亮&quot; data-tooltip=&quot;高亮&quot;&gt;
+                  &lt;i data-lucide=&quot;highlighter&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;
+                &lt;/button&gt;
+              &lt;/div&gt;
+              &lt;div class=&quot;mn-toolbar-group&quot;&gt;
+                &lt;button class=&quot;mn-tool-button&quot; type=&quot;button&quot; aria-label=&quot;标题&quot; data-tooltip=&quot;标题&quot;&gt;
+                  &lt;i data-lucide=&quot;heading-2&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;
+                &lt;/button&gt;
+                &lt;button class=&quot;mn-tool-button&quot; type=&quot;button&quot; aria-label=&quot;项目符号列表&quot; data-tooltip=&quot;项目符号列表&quot;&gt;
+                  &lt;i data-lucide=&quot;list&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;
+                &lt;/button&gt;
+                &lt;button class=&quot;mn-tool-button&quot; type=&quot;button&quot; aria-label=&quot;待办列表&quot; data-tooltip=&quot;待办列表&quot;&gt;
+                  &lt;i data-lucide=&quot;list-todo&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;
+                &lt;/button&gt;
+              &lt;/div&gt;
+              &lt;div class=&quot;mn-toolbar-group&quot;&gt;
+                &lt;button class=&quot;mn-tool-button&quot; type=&quot;button&quot; aria-label=&quot;插入表格&quot; data-tooltip=&quot;插入表格&quot;&gt;
+                  &lt;i data-lucide=&quot;table-2&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;
+                &lt;/button&gt;
+                &lt;button class=&quot;mn-tool-button&quot; type=&quot;button&quot; aria-label=&quot;插入图片&quot; data-tooltip=&quot;插入图片&quot;&gt;
+                  &lt;i data-lucide=&quot;image&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;
+                &lt;/button&gt;
+                &lt;button class=&quot;mn-tool-button&quot; type=&quot;button&quot; aria-label=&quot;插入链接&quot; data-tooltip=&quot;插入链接&quot;&gt;
+                  &lt;i data-lucide=&quot;link&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;
+                &lt;/button&gt;
+                &lt;button class=&quot;mn-tool-button&quot; type=&quot;button&quot; aria-label=&quot;代码块&quot; data-tooltip=&quot;代码块&quot;&gt;
+                  &lt;i data-lucide=&quot;code-2&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;
+                &lt;/button&gt;
+              &lt;/div&gt;
+              &lt;div class=&quot;mn-toolbar-group&quot;&gt;
+                &lt;button class=&quot;mn-tool-button&quot; type=&quot;button&quot; aria-label=&quot;撤销&quot; data-tooltip=&quot;撤销&quot;&gt;
+                  &lt;i data-lucide=&quot;undo-2&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;
+                &lt;/button&gt;
+                &lt;button class=&quot;mn-tool-button&quot; type=&quot;button&quot; aria-label=&quot;重做&quot; data-tooltip=&quot;重做&quot;&gt;
+                  &lt;i data-lucide=&quot;redo-2&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;
+                &lt;/button&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+
+            &lt;article class=&quot;mn-doc&quot; id=&quot;mn-doc&quot; contenteditable=&quot;true&quot; aria-label=&quot;笔记正文&quot;&gt;
+              &lt;h3&gt;今日学习&lt;/h3&gt;
+              &lt;p&gt;今天完成了&lt;span class=&quot;mn-highlight-blue&quot;&gt;二叉搜索树的插入与删除&lt;/span&gt;复习，也听了一节英语听力。删除节点的三种情况已经能独立写出，但递归边界还需要再练。&lt;/p&gt;
+              &lt;ul&gt;
+                &lt;li&gt;梳理了叶子节点、单子树节点的删除过程&lt;/li&gt;
+                &lt;li&gt;用最小例子推导了双子树节点寻找中序后继的过程&lt;/li&gt;
+                &lt;li&gt;完成 20 分钟英语精听，并整理 6 个生词&lt;/li&gt;
+              &lt;/ul&gt;
+              &lt;blockquote&gt;关键收获：先判断节点属于哪种删除情况，再决定是移动子树还是替换值。&lt;/blockquote&gt;
+              &lt;h3&gt;还没解决的问题&lt;/h3&gt;
+              &lt;p&gt;平衡树维持高度的直觉还不够稳定，明天想画一轮旋转图，并尝试用代码验证节点高度。&lt;/p&gt;
+              &lt;h3&gt;明天的第一步&lt;/h3&gt;
+              &lt;div class=&quot;mn-check-list&quot;&gt;
+                &lt;div class=&quot;mn-check-row&quot;&gt;&lt;span class=&quot;mn-check-box&quot;&gt;&lt;/span&gt;&lt;span&gt;重新推导二叉搜索树删除的四个边界例子&lt;/span&gt;&lt;/div&gt;
+                &lt;div class=&quot;mn-check-row&quot;&gt;&lt;span class=&quot;mn-check-box&quot;&gt;&lt;/span&gt;&lt;span&gt;用 &lt;code&gt;trim()&lt;/code&gt; 和索引检查复习字符串处理&lt;/span&gt;&lt;/div&gt;
+              &lt;/div&gt;
+              &lt;p style=&quot;margin-top:14px;&quot;&gt;&lt;span class=&quot;mn-highlight-amber&quot;&gt;提醒自己：不要只抄结论，先写出判断条件，再落代码。&lt;/span&gt;&lt;/p&gt;
+            &lt;/article&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;footer class=&quot;mn-status&quot;&gt;
+          &lt;div class=&quot;mn-status-left&quot;&gt;
+            &lt;span&gt;&lt;i data-lucide=&quot;cloud-off&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt; 仅存储在本地&lt;/span&gt;
+            &lt;span id=&quot;mn-word-count&quot;&gt;248 字&lt;/span&gt;
+          &lt;/div&gt;
+          &lt;div class=&quot;mn-status-right&quot;&gt;
+            &lt;span&gt;自动保存开启&lt;/span&gt;
+            &lt;span&gt;100%&lt;/span&gt;
+          &lt;/div&gt;
+        &lt;/footer&gt;
+      &lt;/main&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;script&gt;
+    (() =&gt; {
+      const root = document.getElementById(&quot;my-notes-preview&quot;);
+      if (!root) return;
+
+      const notes = {
+        review: {
+          title: &quot;今天的学习复盘&quot;,
+          type: &quot;每日复盘&quot;,
+          color: &quot;var(--mn-blue)&quot;,
+          content: `
+            &lt;h3&gt;今日学习&lt;/h3&gt;
+            &lt;p&gt;今天完成了&lt;span class=&quot;mn-highlight-blue&quot;&gt;二叉搜索树的插入与删除&lt;/span&gt;复习，也听了一节英语听力。删除节点的三种情况已经能独立写出，但递归边界还需要再练。&lt;/p&gt;
+            &lt;ul&gt;
+              &lt;li&gt;梳理了叶子节点、单子树节点的删除过程&lt;/li&gt;
+              &lt;li&gt;用最小例子推导了双子树节点寻找中序后继的过程&lt;/li&gt;
+              &lt;li&gt;完成 20 分钟英语精听，并整理 6 个生词&lt;/li&gt;
+            &lt;/ul&gt;
+            &lt;blockquote&gt;关键收获：先判断节点属于哪种删除情况，再决定是移动子树还是替换值。&lt;/blockquote&gt;
+            &lt;h3&gt;还没解决的问题&lt;/h3&gt;
+            &lt;p&gt;平衡树维持高度的直觉还不够稳定，明天想画一轮旋转图，并尝试用代码验证节点高度。&lt;/p&gt;
+            &lt;h3&gt;明天的第一步&lt;/h3&gt;
+            &lt;div class=&quot;mn-check-list&quot;&gt;
+              &lt;div class=&quot;mn-check-row&quot;&gt;&lt;span class=&quot;mn-check-box&quot;&gt;&lt;/span&gt;&lt;span&gt;重新推导二叉搜索树删除的四个边界例子&lt;/span&gt;&lt;/div&gt;
+              &lt;div class=&quot;mn-check-row&quot;&gt;&lt;span class=&quot;mn-check-box&quot;&gt;&lt;/span&gt;&lt;span&gt;用 &lt;code&gt;trim()&lt;/code&gt; 和索引检查复习字符串处理&lt;/span&gt;&lt;/div&gt;
+            &lt;/div&gt;
+            &lt;p style=&quot;margin-top:14px;&quot;&gt;&lt;span class=&quot;mn-highlight-amber&quot;&gt;提醒自己：不要只抄结论，先写出判断条件，再落代码。&lt;/span&gt;&lt;/p&gt;
+          `
+        },
+        summary: {
+          title: &quot;数据结构：二叉搜索树&quot;,
+          type: &quot;学习摘要&quot;,
+          color: &quot;var(--mn-indigo)&quot;,
+          content: `
+            &lt;h3&gt;核心定义&lt;/h3&gt;
+            &lt;p&gt;二叉搜索树满足：左子树所有节点小于根节点，右子树所有节点大于根节点。&lt;/p&gt;
+            &lt;blockquote&gt;删除双子树节点时，先用中序后继替换当前值，再把问题转成删除后继节点。&lt;/blockquote&gt;
+            &lt;h3&gt;需要记住的三种情况&lt;/h3&gt;
+            &lt;ul&gt;&lt;li&gt;叶子节点：直接移除&lt;/li&gt;&lt;li&gt;单子树节点：用子节点接替&lt;/li&gt;&lt;li&gt;双子树节点：替换值后递归删除&lt;/li&gt;&lt;/ul&gt;
+          `
+        },
+        tip: {
+          title: &quot;删除节点先找中序后继&quot;,
+          type: &quot;学习 Tip&quot;,
+          color: &quot;var(--mn-teal)&quot;,
+          content: `
+            &lt;h3&gt;可复用的小技巧&lt;/h3&gt;
+            &lt;p&gt;把“替换值”和“删除后继节点”拆成两步，代码结构会清楚很多。&lt;/p&gt;
+            &lt;p&gt;先保存中序后继的值，再从右子树删除那个节点。不要在同一个循环里同时处理两件事。&lt;/p&gt;
+            &lt;blockquote&gt;遇到复杂删除操作时，先把问题拆成两个更小的动作。&lt;/blockquote&gt;
+          `
+        },
+        mistake: {
+          title: &quot;混淆中序与后序遍历&quot;,
+          type: &quot;易错点&quot;,
+          color: &quot;var(--mn-red)&quot;,
+          content: `
+            &lt;h3&gt;错误表现&lt;/h3&gt;
+            &lt;p&gt;写递归顺序时凭记忆直接落代码，结果把“左根右”写成了“左右根”。&lt;/p&gt;
+            &lt;h3&gt;正确理解&lt;/h3&gt;
+            &lt;p&gt;中序是左、根、右；后序是左、右、根。先写出访问次序，再写代码。&lt;/p&gt;
+            &lt;div class=&quot;mn-check-list&quot;&gt;&lt;div class=&quot;mn-check-row&quot;&gt;&lt;span class=&quot;mn-check-box&quot;&gt;&lt;/span&gt;&lt;span&gt;用三个节点画图口头复述一次&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
+          `
+        },
+        question: {
+          title: &quot;平衡树为什么能保证高度？&quot;,
+          type: &quot;疑问&quot;,
+          color: &quot;var(--mn-orange)&quot;,
+          content: `
+            &lt;h3&gt;我的问题&lt;/h3&gt;
+            &lt;p&gt;知道旋转会降低高度，但还缺少一个稳定的直觉解释。&lt;/p&gt;
+            &lt;h3&gt;接下来怎么查&lt;/h3&gt;
+            &lt;ul&gt;&lt;li&gt;观察一次单旋转前后的子树高度&lt;/li&gt;&lt;li&gt;尝试用节点数量反推高度上界&lt;/li&gt;&lt;/ul&gt;
+            &lt;blockquote&gt;目标：能用自己的话解释，而不是只背结论。&lt;/blockquote&gt;
+          `
+        },
+        quick: {
+          title: &quot;把公式卡片放进错题本&quot;,
+          type: &quot;小记&quot;,
+          color: &quot;var(--mn-amber)&quot;,
+          content: `
+            &lt;h3&gt;一个想法&lt;/h3&gt;
+            &lt;p&gt;下一轮复习时先遮住推导过程，只留结论做主动回忆。&lt;/p&gt;
+            &lt;p&gt;如果卡住，再展开步骤，并记录卡住的位置。&lt;/p&gt;
+          `
+        }
+      };
+
+      const title = document.getElementById(&quot;mn-title&quot;);
+      const doc = document.getElementById(&quot;mn-doc&quot;);
+      const typePill = document.getElementById(&quot;mn-type-pill&quot;);
+      const saveState = document.getElementById(&quot;mn-save-state&quot;);
+      const wordCount = document.getElementById(&quot;mn-word-count&quot;);
+      const noteButtons = [...root.querySelectorAll(&quot;[data-note]&quot;)];
+      const filters = [...root.querySelectorAll(&quot;.mn-filter&quot;)];
+      const toolbarButtons = [...root.querySelectorAll(&quot;[data-format]&quot;)];
+
+      const updateWordCount = () =&gt; {
+        const text = doc.innerText.trim().replace(/\s+/g, &quot;&quot;);
+        wordCount.textContent = `${text.length} 字`;
+      };
+
+      const selectNote = (id, persist = true) =&gt; {
+        const note = notes[id] || notes.review;
+        noteButtons.forEach((button) =&gt; {
+          button.classList.toggle(&quot;is-selected&quot;, button.dataset.note === id);
+        });
+        title.textContent = note.title;
+        doc.innerHTML = note.content;
+        typePill.textContent = note.type;
+        typePill.style.setProperty(&quot;--note-color&quot;, note.color);
+        saveState.textContent = &quot;已保存&quot;;
+        updateWordCount();
+        if (persist &amp;&amp; window.openai?.setWidgetState) {
+          window.openai.setWidgetState({
+            modelContent: { selectedNote: id },
+            privateContent: { selectedNote: id }
+          }).catch(() =&gt; {});
+        }
+      };
+
+      noteButtons.forEach((button) =&gt; {
+        button.addEventListener(&quot;click&quot;, () =&gt; selectNote(button.dataset.note));
+      });
+
+      filters.forEach((button) =&gt; {
+        button.addEventListener(&quot;click&quot;, () =&gt; {
+          filters.forEach((item) =&gt; item.setAttribute(&quot;aria-pressed&quot;, &quot;false&quot;));
+          button.setAttribute(&quot;aria-pressed&quot;, &quot;true&quot;);
+        });
+      });
+
+      toolbarButtons.forEach((button) =&gt; {
+        button.addEventListener(&quot;mousedown&quot;, (event) =&gt; event.preventDefault());
+        button.addEventListener(&quot;click&quot;, () =&gt; {
+          const format = button.dataset.format;
+          const active = button.getAttribute(&quot;aria-pressed&quot;) === &quot;true&quot;;
+          button.setAttribute(&quot;aria-pressed&quot;, String(!active));
+          doc.focus();
+          try {
+            document.execCommand(format, false);
+          } catch (_) {}
+        });
+      });
+
+      [title, doc].forEach((element) =&gt; {
+        element.addEventListener(&quot;input&quot;, () =&gt; {
+          saveState.textContent = &quot;保存中&quot;;
+          updateWordCount();
+          window.clearTimeout(element._mnSaveTimer);
+          element._mnSaveTimer = window.setTimeout(() =&gt; {
+            saveState.textContent = &quot;已保存&quot;;
+          }, 650);
+        });
+      });
+
+      const savedState = window.openai?.widgetState?.privateContent;
+      const initialNote = savedState?.selectedNote;
+      if (initialNote &amp;&amp; notes[initialNote]) {
+        selectNote(initialNote, false);
+      } else {
+        updateWordCount();
+      }
+
+      window.addEventListener(&quot;openai:set_globals&quot;, (event) =&gt; {
+        const nextState = event.detail?.globals?.widgetState?.privateContent;
+        if (nextState?.selectedNote &amp;&amp; notes[nextState.selectedNote]) {
+          selectNote(nextState.selectedNote, false);
+        }
+      });
+    })();
+  &lt;/script&gt;
+&lt;/div&gt;
+
+&lt;script&gt;
+(() =&gt; {
+  let positioningReady = window.FloatingUIDOM
+    ? Promise.resolve(window.FloatingUIDOM)
+    : null;
+  const loadScript = (src) =&gt; new Promise((resolve, reject) =&gt; {
+    const script = document.createElement(&quot;script&quot;);
+    script.src = src;
+    script.onload = resolve;
+    script.onerror = () =&gt; {
+      script.remove();
+      reject(new Error(&quot;Could not load tooltip positioning&quot;));
+    };
+    document.head.appendChild(script);
+  });
+  const loadPositioning = async () =&gt; {
+    const domUrl = &quot;https://unpkg.com/@floating-ui/dom@1.7.4/dist/floating-ui.dom.umd.min.js&quot;;
+    const preload = document.createElement(&quot;link&quot;);
+    preload.rel = &quot;preload&quot;;
+    preload.as = &quot;script&quot;;
+    preload.href = domUrl;
+    document.head.appendChild(preload);
+    try {
+      if (window.FloatingUICore == null) {
+        await loadScript(&quot;https://unpkg.com/@floating-ui/core@1.7.3/dist/floating-ui.core.umd.min.js&quot;);
+      }
+      await loadScript(domUrl);
+      return window.FloatingUIDOM;
+    } finally {
+      preload.remove();
+    }
+  };
+  const getPositioning = () =&gt; positioningReady ??= loadPositioning().catch((error) =&gt; {
+    positioningReady = null;
+    throw error;
+  });
+  const tooltipPlacements = new Set([&quot;top&quot;, &quot;right&quot;, &quot;bottom&quot;, &quot;left&quot;]);
+  const tooltipId = `codex-visualization-tooltip-${
+    window.crypto?.randomUUID?.() ?? Date.now().toString(36)
+  }`;
+  const tooltipGap = 5;
+  const hoverDelay = 700;
+  const skipDelay = 300;
+  let activeTrigger = null;
+  let pendingTrigger = null;
+  let tooltip = null;
+  let openTimeout = null;
+  let autoUpdateCleanup = null;
+  let positionRequest = 0;
+  let skipDelayUntil = 0;
+  let lastPointerWasTouch = false;
+  let pinnedByTouch = false;
+
+  const getTrigger = (event) =&gt; {
+    for (const target of event.composedPath()) {
+      if (target?.nodeType === Node.ELEMENT_NODE) {
+        const trigger = target.closest(&quot;[data-tooltip]&quot;);
+        if (trigger) return trigger;
+      }
+    }
+    return null;
+  };
+  const containsTarget = (trigger, target) =&gt;
+    target?.nodeType != null &amp;&amp; trigger.contains(target);
+  const getContent = (trigger) =&gt;
+    trigger.getAttribute(&quot;data-tooltip&quot;)?.trim() ?? &quot;&quot;;
+  const getPlacement = (trigger) =&gt; {
+    const placement = trigger.getAttribute(&quot;data-tooltip-placement&quot;);
+    return tooltipPlacements.has(placement) ? placement : &quot;top&quot;;
+  };
+  const getTooltip = () =&gt; {
+    if (tooltip == null) {
+      tooltip = document.createElement(&quot;div&quot;);
+      tooltip.id = tooltipId;
+      tooltip.className = &quot;tooltip&quot;;
+      tooltip.setAttribute(&quot;role&quot;, &quot;tooltip&quot;);
+    }
+    return tooltip;
+  };
+  const setDescribedBy = (trigger, described) =&gt; {
+    const ids = new Set(
+      (trigger.getAttribute(&quot;aria-describedby&quot;) ?? &quot;&quot;)
+        .split(/\s+/)
+        .filter(Boolean),
+    );
+    if (described) {
+      ids.add(tooltipId);
+    } else {
+      ids.delete(tooltipId);
+    }
+    if (ids.size === 0) {
+      trigger.removeAttribute(&quot;aria-describedby&quot;);
+    } else {
+      trigger.setAttribute(&quot;aria-describedby&quot;, [...ids].join(&quot; &quot;));
+    }
+  };
+  const clearOpenTimeout = () =&gt; {
+    if (openTimeout != null) {
+      window.clearTimeout(openTimeout);
+      openTimeout = null;
+    }
+    pendingTrigger = null;
+  };
+  const closeTooltip = (activateSkipDelay = true) =&gt; {
+    clearOpenTimeout();
+    pinnedByTouch = false;
+    positionRequest += 1;
+    autoUpdateCleanup?.();
+    autoUpdateCleanup = null;
+    if (activeTrigger == null) {
+      return;
+    }
+    setDescribedBy(activeTrigger, false);
+    activeTrigger = null;
+    tooltip?.remove();
+    if (activateSkipDelay) {
+      skipDelayUntil = Date.now() + skipDelay;
+    }
+  };
+  const updatePosition = (trigger, floating, { computePosition, flip, offset, shift, size }) =&gt; {
+    const request = ++positionRequest;
+    void computePosition(trigger, floating, {
+      middleware: [
+        offset(tooltipGap),
+        flip({ padding: tooltipGap }),
+        shift({ padding: tooltipGap }),
+        size({
+          padding: tooltipGap,
+          apply({ availableHeight, availableWidth, elements }) {
+            elements.floating.style.setProperty(
+              &quot;--tooltip-available-width&quot;,
+              `${Math.max(0, availableWidth)}px`,
+            );
+            elements.floating.style.setProperty(
+              &quot;--tooltip-available-height&quot;,
+              `${Math.max(0, availableHeight)}px`,
+            );
+          },
+        }),
+      ],
+      placement: getPlacement(trigger),
+      strategy: &quot;fixed&quot;,
+    })
+      .then(({ x, y }) =&gt; {
+        if (activeTrigger !== trigger || request !== positionRequest) {
+          return;
+        }
+        const scale = window.devicePixelRatio || 1;
+        floating.style.transform = `translate(${Math.round(x * scale) / scale}px, ${Math.round(y * scale) / scale}px)`;
+        floating.style.visibility = &quot;visible&quot;;
+      })
+      .catch(() =&gt; {
+        if (activeTrigger === trigger &amp;&amp; request === positionRequest) {
+          closeTooltip(false);
+        }
+      });
+  };
+  const openTooltip = (trigger) =&gt; {
+    const content = getContent(trigger);
+    if (!trigger.isConnected || content.length === 0) {
+      return;
+    }
+    clearOpenTimeout();
+    if (activeTrigger === trigger) {
+      return;
+    }
+    closeTooltip();
+    const floating = getTooltip();
+    floating.textContent = content;
+    floating.style.visibility = &quot;hidden&quot;;
+    floating.style.transform = &quot;translate(0, 0)&quot;;
+    document.body.appendChild(floating);
+    activeTrigger = trigger;
+    setDescribedBy(trigger, true);
+    const request = positionRequest;
+    void getPositioning().then((positioning) =&gt; {
+      if (request !== positionRequest || !trigger.isConnected) return;
+      autoUpdateCleanup = positioning.autoUpdate(trigger, floating, () =&gt; {
+        updatePosition(trigger, floating, positioning);
+      });
+    }).catch(() =&gt; {
+      if (request === positionRequest) closeTooltip(false);
+    });
+  };
+  const requestOpen = (trigger, immediate = false) =&gt; {
+    if (
+      getContent(trigger).length === 0 ||
+      activeTrigger === trigger ||
+      pendingTrigger === trigger
+    ) {
+      return;
+    }
+    clearOpenTimeout();
+    pendingTrigger = trigger;
+    const delay =
+      immediate || activeTrigger != null || Date.now() &lt; skipDelayUntil
+        ? 0
+        : hoverDelay;
+    if (delay === 0) {
+      openTooltip(trigger);
+      return;
+    }
+    openTimeout = window.setTimeout(() =&gt; {
+      openTimeout = null;
+      pendingTrigger = null;
+      openTooltip(trigger);
+    }, delay);
+  };
+  const handlePointerOpen = (event) =&gt; {
+    if (event.pointerType === &quot;touch&quot;) {
+      return;
+    }
+    const trigger = getTrigger(event);
+    if (trigger == null || containsTarget(trigger, event.relatedTarget)) {
+      return;
+    }
+    requestOpen(trigger);
+  };
+  const handlePointer = (event) =&gt; {
+    lastPointerWasTouch =
+      event.type === &quot;pointerdown&quot; &amp;&amp; event.pointerType === &quot;touch&quot;;
+  };
+  const handleTouchClick = (event) =&gt; {
+    const isTouch = event.pointerType === &quot;touch&quot; || lastPointerWasTouch;
+    lastPointerWasTouch = false;
+    if (!isTouch || event.detail === 0) {
+      return;
+    }
+    const trigger = getTrigger(event);
+    if (
+      trigger == null ||
+      !trigger.isConnected ||
+      getContent(trigger).length === 0 ||
+      (pinnedByTouch &amp;&amp; activeTrigger === trigger)
+    ) {
+      if (pinnedByTouch) {
+        closeTooltip();
+      }
+      return;
+    }
+    openTooltip(trigger);
+    pinnedByTouch = activeTrigger === trigger;
+    window.setTimeout(() =&gt; {
+      if (activeTrigger === trigger &amp;&amp; !trigger.isConnected) {
+        closeTooltip(false);
+      }
+    }, 0);
+  };
+  const handleLeave = (event) =&gt; {
+    if (pinnedByTouch) {
+      return;
+    }
+    const trigger = getTrigger(event);
+    if (trigger == null || containsTarget(trigger, event.relatedTarget)) {
+      return;
+    }
+    if (activeTrigger === trigger || pendingTrigger === trigger) {
+      closeTooltip();
+    }
+  };
+  const handleFocusIn = (event) =&gt; {
+    const trigger = getTrigger(event);
+    if (trigger?.matches(&quot;:focus-visible&quot;)) {
+      requestOpen(trigger, true);
+    }
+  };
+  const handleKeyDown = (event) =&gt; {
+    if (event.key === &quot;Escape&quot;) {
+      closeTooltip();
+    }
+  };
+  const handleContextMenu = (event) =&gt; {
+    lastPointerWasTouch = false;
+    const trigger = getTrigger(event);
+    if (activeTrigger === trigger || pendingTrigger === trigger) {
+      closeTooltip();
+    }
+  };
+  const handlers = {
+    pointerover: handlePointerOpen,
+    pointerdown: handlePointer,
+    pointercancel: handlePointer,
+    click: handleTouchClick,
+    pointerout: handleLeave,
+    focusin: handleFocusIn,
+    focusout: handleLeave,
+    keydown: handleKeyDown,
+    contextmenu: handleContextMenu,
+  };
+  const roots = new Map();
+  const handledEvents = new WeakSet();
+  const handleEvent = (event) =&gt; {
+    if (handledEvents.has(event)) return;
+    handledEvents.add(event);
+    handlers[event.type](event);
+  };
+  const discoverRoots = (node) =&gt; {
+    if (node.shadowRoot) listen(node.shadowRoot);
+    for (const element of node.querySelectorAll(&quot;*&quot;)) {
+      if (element.shadowRoot) listen(element.shadowRoot);
+    }
+  };
+  const listen = (root) =&gt; {
+    if (roots.has(root)) return;
+    for (const type of Object.keys(handlers)) root.addEventListener(type, handleEvent);
+    const observer = new window.MutationObserver((records) =&gt; {
+      for (const { addedNodes } of records) {
+        for (const node of addedNodes) {
+          if (node.nodeType === Node.ELEMENT_NODE) discoverRoots(node);
+        }
+      }
+      for (const [root, cleanup] of roots) {
+        if (root.host &amp;&amp; !root.host.isConnected) {
+          cleanup();
+          roots.delete(root);
+        }
+      }
+      if (activeTrigger &amp;&amp; !activeTrigger.isConnected) closeTooltip(false);
+    });
+    observer.observe(root, { childList: true, subtree: true });
+    roots.set(root, () =&gt; {
+      observer.disconnect();
+      for (const type of Object.keys(handlers)) root.removeEventListener(type, handleEvent);
+    });
+    discoverRoots(root);
+  };
+  const destroy = () =&gt; {
+    closeTooltip(false);
+    lastPointerWasTouch = false;
+    for (const cleanup of roots.values()) cleanup();
+    roots.clear();
+    tooltip = null;
+  };
+
+  // Events between children of one shadow root never reach the document.
+  listen(document);
+  window.addEventListener(&quot;pagehide&quot;, destroy, { once: true });
+})();
+&lt;/script&gt;
+&lt;script id=&quot;codex-visualization-tabs&quot;&gt;
+(() =&gt; {
+  const selector = &#x27;.nav[role=&quot;tablist&quot;] [role=&quot;tab&quot;]&#x27;;
+  const disabled = &#x27;:disabled,[aria-disabled=&quot;true&quot;]&#x27;;
+  const selectTab = (selected) =&gt; {
+    const panelId = selected.getAttribute(&quot;aria-controls&quot;);
+    for (const tab of selected.closest(&#x27;[role=&quot;tablist&quot;]&#x27;).querySelectorAll(&#x27;[role=&quot;tab&quot;]&#x27;)) {
+      const active = tab === selected;
+      tab.classList.toggle(&quot;active&quot;, active);
+      tab.setAttribute(&quot;aria-selected&quot;, String(active));
+      const id = tab.getAttribute(&quot;aria-controls&quot;);
+      const panel = id &amp;&amp; document.getElementById(id);
+      if (panel != null) {
+        panel.hidden = id !== panelId;
+        if (!panel.hidden &amp;&amp; selected.id) {
+          panel.setAttribute(&quot;aria-labelledby&quot;, selected.id);
+        }
+      }
+    }
+  };
+  const interact = (event) =&gt; {
+    const tab = event.target?.closest?.(selector);
+    if (event.defaultPrevented || tab == null || tab.matches(disabled)) {
+      return;
+    }
+    if (event.type === &quot;click&quot;) {
+      selectTab(tab);
+      return;
+    }
+    const tabs = Array.from(
+      tab.closest(&#x27;[role=&quot;tablist&quot;]&#x27;).querySelectorAll(&#x27;[role=&quot;tab&quot;]&#x27;),
+    ).filter((candidate) =&gt; !candidate.matches(disabled));
+    const current = tabs.indexOf(tab);
+    let next;
+    if (event.key === &quot;ArrowRight&quot; || event.key === &quot;ArrowDown&quot;) {
+      next = (current + 1) % tabs.length;
+    } else if (event.key === &quot;ArrowLeft&quot; || event.key === &quot;ArrowUp&quot;) {
+      next = (current + tabs.length - 1) % tabs.length;
+    } else if (event.key === &quot;Home&quot;) {
+      next = 0;
+    } else if (event.key === &quot;End&quot;) {
+      next = tabs.length - 1;
+    } else {
+      return;
+    }
+    event.preventDefault();
+    tabs[next].focus();
+    selectTab(tabs[next]);
+  };
+
+  for (const list of document.querySelectorAll(&#x27;.nav[role=&quot;tablist&quot;]&#x27;)) {
+    const selected =
+      list.querySelector(&#x27;[role=&quot;tab&quot;][aria-selected=&quot;true&quot;]&#x27;) ??
+      list.querySelector(&#x27;[role=&quot;tab&quot;].active&#x27;) ??
+      list.querySelector(&#x27;[role=&quot;tab&quot;]&#x27;);
+    if (selected != null) {
+      selectTab(selected);
+    }
+  }
+  document.addEventListener(&quot;click&quot;, interact);
+  document.addEventListener(&quot;keydown&quot;, interact);
+  window.addEventListener(&quot;pagehide&quot;, () =&gt; {
+    document.removeEventListener(&quot;click&quot;, interact);
+    document.removeEventListener(&quot;keydown&quot;, interact);
+  }, { once: true });
+})();
+&lt;/script&gt;
+&lt;script id=&quot;codex-visualization-carousel&quot;&gt;
+  (() =&gt; {
+    for (const root of document.querySelectorAll(&quot;.viz-carousel&quot;)) {
+      const panels = Array.from(
+        root.querySelectorAll(&quot;:scope &gt; [data-variant]&quot;),
+      );
+      if (panels.length === 0) {
+        continue;
+      }
+      root.setAttribute(&quot;role&quot;, &quot;group&quot;);
+      panels.forEach((panel, index) =&gt; {
+        panel.hidden = index !== 0;
+        panel.setAttribute(&quot;role&quot;, &quot;group&quot;);
+        if (!panel.hasAttribute(&quot;aria-label&quot;)) {
+          panel.setAttribute(&quot;aria-label&quot;, panel.dataset.variant);
+        }
+      });
+      root.dataset.activeVariant = panels[0].dataset.variant;
+      if (panels.length === 1) {
+        continue;
+      }
+
+      const controls = document.createElement(&quot;div&quot;);
+      controls.className = &quot;viz-carousel-controls&quot;;
+      // Portable copy of the settings dropdown&#x27;s legacy glyph; no 14px icon-package preset matches it.
+      // https://github.com/openai/openai/blob/master/codex/codex-apps/webview/src/icons/chevron.svg
+      controls.innerHTML = `
+      &lt;button type=&quot;button&quot; class=&quot;viz-carousel-previous cursor-interaction&quot;&gt;&lt;i data-lucide=&quot;chevron-left&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;&lt;/button&gt;
+      &lt;details class=&quot;viz-carousel-picker&quot;&gt;
+        &lt;summary class=&quot;cursor-interaction&quot;&gt;
+          &lt;span class=&quot;viz-carousel-count tabular-nums&quot;&gt;&lt;/span&gt;
+          &lt;span class=&quot;viz-carousel-name&quot;&gt;&lt;/span&gt;
+          &lt;svg class=&quot;viz-carousel-caret&quot; width=&quot;14&quot; height=&quot;14&quot; viewBox=&quot;0 0 20 21&quot; fill=&quot;none&quot; aria-hidden=&quot;true&quot; focusable=&quot;false&quot;&gt;
+            &lt;path d=&quot;M15.2793 7.71101C15.539 7.45131 15.961 7.45131 16.2207 7.71101C16.4804 7.97071 16.4804 8.39272 16.2207 8.65242L10.4707 14.4024C10.211 14.6621 9.78902 14.6621 9.52932 14.4024L3.77932 8.65242L3.69436 8.54792C3.52385 8.28979 3.55205 7.93828 3.77932 7.71101C4.00659 7.48374 4.3581 7.45554 4.61623 7.62605L4.72073 7.71101L10 12.9903L15.2793 7.71101Z&quot; fill=&quot;currentColor&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;0.6&quot; /&gt;
+          &lt;/svg&gt;
+        &lt;/summary&gt;
+        &lt;div class=&quot;viz-carousel-options&quot;&gt;&lt;/div&gt;
+      &lt;/details&gt;
+      &lt;button type=&quot;button&quot; class=&quot;viz-carousel-next cursor-interaction&quot;&gt;&lt;i data-lucide=&quot;chevron-right&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;&lt;/button&gt;`;
+      const previous = controls.querySelector(&quot;.viz-carousel-previous&quot;);
+      const next = controls.querySelector(&quot;.viz-carousel-next&quot;);
+      const picker = controls.querySelector(&quot;.viz-carousel-picker&quot;);
+      const summary = picker.querySelector(&quot;summary&quot;);
+      const count = controls.querySelector(&quot;.viz-carousel-count&quot;);
+      const name = controls.querySelector(&quot;.viz-carousel-name&quot;);
+      const options = controls.querySelector(&quot;.viz-carousel-options&quot;);
+      const status = document.createElement(&quot;span&quot;);
+      status.className = &quot;sr-only&quot;;
+      status.setAttribute(&quot;role&quot;, &quot;status&quot;);
+      status.setAttribute(&quot;aria-live&quot;, &quot;polite&quot;);
+      status.setAttribute(&quot;aria-atomic&quot;, &quot;true&quot;);
+      previous.setAttribute(
+        &quot;aria-label&quot;,
+        root.dataset.previousLabel ?? &quot;Previous variant&quot;,
+      );
+      next.setAttribute(&quot;aria-label&quot;, root.dataset.nextLabel ?? &quot;Next variant&quot;);
+
+      let active = 0;
+      let mousePointerId = null;
+      let summaryPointerHandled = false;
+      summary.addEventListener(&quot;pointerdown&quot;, (event) =&gt; {
+        summaryPointerHandled =
+          event.pointerType === &quot;mouse&quot; &amp;&amp; event.button === 0 &amp;&amp; !event.ctrlKey;
+        if (!summaryPointerHandled) {
+          return;
+        }
+        event.preventDefault();
+        summary.focus({ preventScroll: true });
+        picker.open = !picker.open;
+        mousePointerId = picker.open ? event.pointerId : null;
+      });
+      summary.addEventListener(&quot;click&quot;, (event) =&gt; {
+        if (summaryPointerHandled &amp;&amp; event.detail &gt; 0) {
+          event.preventDefault();
+        }
+      });
+      const choices = panels.map((panel, index) =&gt; {
+        const choice = document.createElement(&quot;button&quot;);
+        choice.type = &quot;button&quot;;
+        choice.className = &quot;cursor-interaction&quot;;
+        choice.textContent = panel.dataset.variant;
+        choice.addEventListener(&quot;click&quot;, () =&gt; {
+          select(index);
+          summary.focus();
+        });
+        choice.addEventListener(&quot;pointerup&quot;, (event) =&gt; {
+          if (
+            picker.open &amp;&amp;
+            event.pointerType === &quot;mouse&quot; &amp;&amp;
+            event.button === 0 &amp;&amp;
+            event.pointerId === mousePointerId
+          ) {
+            choice.click();
+          }
+        });
+        options.appendChild(choice);
+        return choice;
+      });
+      const select = (index) =&gt; {
+        const changed = active !== index;
+        active = index;
+        panels.forEach((panel, position) =&gt; {
+          panel.hidden = position !== active;
+          choices[position].setAttribute(
+            &quot;aria-current&quot;,
+            String(position === active),
+          );
+        });
+        root.dataset.activeVariant = panels[active].dataset.variant;
+        count.textContent = `${active + 1} / ${panels.length}`;
+        name.textContent = panels[active].dataset.variant;
+        picker.open = false;
+        mousePointerId = null;
+        if (changed) {
+          status.textContent = `${count.textContent}: ${name.textContent}`;
+        }
+      };
+      previous.addEventListener(&quot;click&quot;, () =&gt;
+        select((active + panels.length - 1) % panels.length),
+      );
+      next.addEventListener(&quot;click&quot;, () =&gt;
+        select((active + 1) % panels.length),
+      );
+      picker.addEventListener(&quot;keydown&quot;, (event) =&gt; {
+        if (event.key === &quot;Escape&quot; &amp;&amp; picker.open) {
+          event.preventDefault();
+          picker.open = false;
+          mousePointerId = null;
+          summary.focus();
+          return;
+        }
+        if (event.altKey || event.ctrlKey || event.metaKey) {
+          return;
+        }
+        const index = choices.indexOf(document.activeElement);
+        let nextIndex;
+        if (event.key === &quot;ArrowDown&quot;) {
+          nextIndex = index &lt; 0 ? active : (index + 1) % choices.length;
+        } else if (event.key === &quot;ArrowUp&quot;) {
+          nextIndex = index &lt; 0 ? active : (index + choices.length - 1) % choices.length;
+        } else if (picker.open &amp;&amp; event.key === &quot;Home&quot;) {
+          nextIndex = 0;
+        } else if (picker.open &amp;&amp; event.key === &quot;End&quot;) {
+          nextIndex = choices.length - 1;
+        } else {
+          return;
+        }
+        event.preventDefault();
+        picker.open = true;
+        choices[nextIndex].focus();
+      });
+      picker.addEventListener(&quot;focusout&quot;, (event) =&gt; {
+        if (!picker.contains(event.relatedTarget)) {
+          picker.open = false;
+          mousePointerId = null;
+        }
+      });
+      const dismiss = (event) =&gt; {
+        if (!summary.contains(event.target)) {
+          mousePointerId = null;
+        }
+        if (!picker.contains(event.target)) {
+          picker.open = false;
+        }
+      };
+      const endPointerSelection = () =&gt; {
+        mousePointerId = null;
+      };
+      const sizePicker = () =&gt; {
+        root.style.setProperty(
+          &quot;--viz-carousel-picker-height&quot;,
+          `${picker.open ? options.offsetHeight : 0}px`,
+        );
+      };
+      picker.addEventListener(&quot;toggle&quot;, sizePicker);
+      window.addEventListener(&quot;resize&quot;, sizePicker);
+      document.addEventListener(&quot;pointerdown&quot;, dismiss);
+      document.addEventListener(&quot;pointerup&quot;, endPointerSelection);
+      document.addEventListener(&quot;pointercancel&quot;, endPointerSelection);
+      window.addEventListener(&quot;blur&quot;, endPointerSelection);
+      window.addEventListener(
+        &quot;pagehide&quot;,
+        () =&gt; {
+          document.removeEventListener(&quot;pointerdown&quot;, dismiss);
+          document.removeEventListener(&quot;pointerup&quot;, endPointerSelection);
+          document.removeEventListener(&quot;pointercancel&quot;, endPointerSelection);
+          window.removeEventListener(&quot;blur&quot;, endPointerSelection);
+          window.removeEventListener(&quot;resize&quot;, sizePicker);
+        },
+        { once: true },
+      );
+      root.append(controls, status);
+      select(0);
+    }
+  })();
+&lt;/script&gt;
+&lt;script id=&quot;codex-visualization-lucide&quot; async src=&quot;https://unpkg.com/lucide@1.17.0/dist/umd/lucide.js&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+(() =&gt; {
+  const initialize = () =&gt; {
+    globalThis.lucide?.createIcons({ attrs: { width: 16, height: 16 } });
+  };
+  if (globalThis.lucide != null) {
+    initialize();
+    return;
+  }
+  document
+    .getElementById(&quot;codex-visualization-lucide&quot;)
+    ?.addEventListener(&quot;load&quot;, initialize, { once: true });
+})();
+&lt;/script&gt;
+
+&lt;/body&gt;
+&lt;/html&gt;
+"></iframe>
+
+<script>(() => {
+  const frame = document.getElementById("codex-visualization");
+  if (!(frame instanceof HTMLIFrameElement)) {
+    return;
+  }
+  const isShare = document.documentElement.classList.contains(
+    "visualization-share-root",
+  );
+  let viewportHeight = globalThis.innerHeight;
+  let sizeFingerprint = null;
+  let sizeWriteTimeout;
+  let lastSize = null;
+  let pendingSize = null;
+  const storageKey = `codex:visualization-widget-state-v2:${JSON.stringify([
+    globalThis.location.pathname,
+    globalThis.location.search,
+  ])}`;
+  const sizeStorageKey = `${storageKey}:share-size-v1`;
+  const parseState = (serializedState) => {
+    if (
+      typeof serializedState !== "string" ||
+      new TextEncoder().encode(serializedState).length > 16 * 1024
+    ) {
+      throw new TypeError(
+        "Widget state must be a JSON object of at most 16 KiB",
+      );
+    }
+    /** @type {unknown} */
+    const state = JSON.parse(serializedState);
+    if (
+      state == null ||
+      typeof state !== "object" ||
+      Array.isArray(state) ||
+      ("imageIds" in state &&
+        (!Array.isArray(state.imageIds) || state.imageIds.length > 0))
+    ) {
+      throw new TypeError("Widget state must be a JSON object");
+    }
+    const storedState = { modelContent: null, privateContent: null, ...state };
+    const canonicalState = JSON.stringify(
+      storedState,
+      (_key, /** @type {unknown} */ value) => {
+        if (typeof value === "number" && !Number.isFinite(value)) {
+          throw new TypeError("Widget state must contain finite numbers");
+        }
+        return value;
+      },
+    );
+    if (new TextEncoder().encode(canonicalState).length > 16 * 1024) {
+      throw new TypeError(
+        "Widget state must be a JSON object of at most 16 KiB",
+      );
+    }
+    return storedState;
+  };
+  let storage = null;
+  let state = null;
+  try {
+    const localStorage = globalThis.localStorage;
+    const probeKey = `${storageKey}:probe`;
+    localStorage.setItem(probeKey, "1");
+    localStorage.removeItem(probeKey);
+    storage = localStorage;
+    const savedState = storage.getItem(storageKey);
+    if (savedState != null) {
+      try {
+        state = parseState(savedState);
+      } catch {
+        // Invalid saved state does not disable future writes.
+      }
+    }
+  } catch {
+    storage = null;
+  }
+  const persistSize = () => {
+    globalThis.clearTimeout(sizeWriteTimeout);
+    if (pendingSize == null) {
+      return;
+    }
+    try {
+      storage?.setItem(sizeStorageKey, pendingSize);
+    } catch {
+      // A denied or full cache must not affect the visualization.
+    }
+    pendingSize = null;
+  };
+  if (isShare) {
+    globalThis.addEventListener("pagehide", persistSize);
+  }
+  const initialGlobals = {
+    widgetState: state,
+    statePersistence: storage == null ? "none" : "local",
+  };
+
+  const channel = new MessageChannel();
+  channel.port1.addEventListener("message", (event) => {
+    const data = event.data;
+    if (typeof data !== "object" || data == null) {
+      return;
+    }
+    if (data.type === "widget-state-write") {
+      if (!Number.isSafeInteger(data.id) || data.id <= 0) {
+        return;
+      }
+      let ok = false;
+      try {
+        if (storage != null) {
+          const state = parseState(data.state);
+          storage.setItem(storageKey, JSON.stringify(state));
+          ok = true;
+        }
+      } catch {
+        // Storage denial, quota limits, and invalid state return a failed receipt.
+      }
+      channel.port1.postMessage({
+        type: "widget-state-result",
+        id: data.id,
+        ok,
+      });
+      return;
+    }
+    if (data.type === "height") {
+      const height = data.height;
+      if (
+        typeof height !== "number" ||
+        !Number.isFinite(height) ||
+        height < 0
+      ) {
+        return;
+      }
+      if (height <= 10_000) {
+        const width = isShare && storage != null ? frame.clientWidth : null;
+        frame.style.height = Math.ceil(height) + "px";
+        if (isShare && storage != null) {
+          const size = JSON.stringify({
+            fingerprint: sizeFingerprint,
+            width,
+            viewportHeight: globalThis.innerHeight,
+            dark: globalThis.matchMedia("(prefers-color-scheme: dark)").matches,
+            scale: globalThis.devicePixelRatio,
+            height: Math.ceil(height),
+          });
+          if (size !== lastSize) {
+            lastSize = size;
+            pendingSize = size;
+            globalThis.clearTimeout(sizeWriteTimeout);
+            sizeWriteTimeout = globalThis.setTimeout(persistSize, 100);
+          }
+        }
+      }
+      if (isShare) {
+        // Keep unusually tall content accessible without accepting an unbounded height.
+        if (height > 10_000 && Number.parseFloat(frame.style.height) === 0) {
+          frame.style.removeProperty("height");
+        }
+        frame.scrolling = height > 10_000 ? "auto" : "no";
+        document.documentElement.classList.add("visualization-share-ready");
+      }
+      return;
+    }
+    if (data.type === "scroll-to") {
+      const top = data.top;
+      if (
+        typeof top === "number" &&
+        Number.isFinite(top) &&
+        top >= 0 &&
+        globalThis.navigator.userActivation?.isActive === true
+      ) {
+        globalThis.scrollTo({
+          top: Math.ceil(
+            globalThis.scrollY + frame.getBoundingClientRect().top + top,
+          ),
+        });
+      }
+      return;
+    }
+    if (data.type === "open-external") {
+      const rawHref = data.href;
+      if (typeof rawHref !== "string") {
+        return;
+      }
+      let href;
+      try {
+        const url = new URL(rawHref, document.baseURI);
+        if (url.protocol !== "https:") {
+          return;
+        }
+        href = url.href;
+      } catch {
+        return;
+      }
+      if (globalThis.navigator.userActivation?.isActive === true) {
+        const anchor = document.createElement("a");
+        anchor.href = href;
+        anchor.rel = "noopener noreferrer";
+        anchor.target = "_blank";
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+      }
+      return;
+    }
+    if (data.type === "follow-up") {
+      const prompt = data.prompt;
+      if (
+        typeof prompt !== "string" ||
+        globalThis.navigator.userActivation?.isActive !== true
+      ) {
+        return;
+      }
+      const title = data.title;
+      globalThis.prompt(typeof title === "string" ? title : prompt, prompt);
+    }
+  });
+  channel.port1.start();
+  const srcdoc = frame.dataset.srcdoc;
+  if (srcdoc == null) {
+    return;
+  }
+  globalThis.addEventListener("resize", () => {
+    const height = Number.parseFloat(frame.style.height);
+    if (!isShare && (!Number.isFinite(height) || height <= viewportHeight)) {
+      frame.style.removeProperty("height");
+    }
+    viewportHeight = globalThis.innerHeight;
+    channel.port1.postMessage({ type: "measure" });
+  });
+  frame.addEventListener(
+    "load",
+    () => {
+      frame.contentWindow?.postMessage(
+        { type: "codex-visualization-initialize" },
+        "*",
+        [channel.port2],
+      );
+    },
+    { once: true },
+  );
+  // Match the trusted bootstrap element, not the same text in an authored title.
+  const frameHtml = srcdoc.replace(
+    '<script type="application/json" id="codex-visualization-widget-state">__CODEX_VISUALIZATION_WIDGET_STATE__<\/script>',
+    () =>
+      '<script type="application/json" id="codex-visualization-widget-state">' +
+      JSON.stringify(initialGlobals).replaceAll("<", "\\u003c") +
+      "<\/script>",
+  );
+  if (isShare && storage != null) {
+    // Fingerprint the rendered document, including restored widget state, without
+    // storing its content. This is a layout cache, not a security identity.
+    let hash = 5381;
+    for (let index = 0; index < frameHtml.length; index += 1) {
+      hash = (hash * 33 + frameHtml.charCodeAt(index)) % 4_294_967_296;
+    }
+    sizeFingerprint = hash.toString(36);
+    try {
+      const size = JSON.parse(storage.getItem(sizeStorageKey) ?? "null");
+      if (
+        size?.fingerprint === sizeFingerprint &&
+        size.width === frame.clientWidth &&
+        size.viewportHeight === globalThis.innerHeight &&
+        size.dark ===
+          globalThis.matchMedia("(prefers-color-scheme: dark)").matches &&
+        size.scale === globalThis.devicePixelRatio &&
+        typeof size.height === "number" &&
+        Number.isFinite(size.height) &&
+        size.height >= 0 &&
+        size.height <= 10_000
+      ) {
+        frame.style.height = size.height + "px";
+      }
+    } catch {
+      // Ignore missing or invalid cache entries and measure the live frame.
+    }
+  }
+  frame.srcdoc = frameHtml;
+  delete frame.dataset.srcdoc;
+})();
+</script>
+</body>
+</html>

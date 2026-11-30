@@ -1,0 +1,893 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import {
+  BookMarked,
+  Box,
+  HardDrive,
+  Search,
+  Settings,
+  Sparkles,
+  X
+} from 'lucide-react'
+import { addDays, format, parseISO, startOfWeek } from 'date-fns'
+import { NOTE_TYPE_META } from '../../shared/constants'
+import type {
+  AppSettings,
+  ExportFormat,
+  NoteRecord,
+  NoteSummary,
+  NoteType,
+  ProjectRecord,
+  SaveNoteInput,
+  StorageUsage,
+  TagRecord,
+  WorkbookSnapshot
+} from '../../shared/types'
+import { EditorPane } from './components/EditorPane'
+import { ExportDialog } from './components/ExportDialog'
+import { MoveNoteDialog } from './components/MoveNoteDialog'
+import { NoteList } from './components/NoteList'
+import { ProjectDialog } from './components/ProjectDialog'
+import { SettingsDialog } from './components/SettingsDialog'
+import { ConfirmDialog } from './components/Modal'
+import { Sidebar, type NavigationMode } from './components/Sidebar'
+import {
+  extractErrorMessage,
+  formatBytes,
+  plainTextDocument,
+  todayIso
+} from './utils'
+
+const api = window.notesApi
+
+interface ToastState {
+  id: number
+  message: string
+  tone: 'default' | 'error'
+}
+
+type ConfirmState =
+  | {
+      kind: 'note' | 'trash' | 'permanent'
+      title: string
+      message: string
+      confirmLabel: string
+      note?: NoteRecord
+    }
+  | null
+
+export default function App() {
+  const [snapshot, setSnapshot] = useState<WorkbookSnapshot | null>(null)
+  const [selectedDate, setSelectedDate] = useState(todayIso())
+  const [mode, setMode] = useState<NavigationMode>('day')
+  const [typeFilter, setTypeFilter] = useState<NoteType | 'all'>('all')
+  const [selectedTag, setSelectedTag] = useState<string | null>(null)
+  const [searchText, setSearchText] = useState('')
+  const [debouncedSearch, setDebouncedSearch] = useState('')
+  const [notes, setNotes] = useState<NoteSummary[]>([])
+  const [allProjectNotes, setAllProjectNotes] = useState<NoteSummary[]>([])
+  const [tags, setTags] = useState<TagRecord[]>([])
+  const [selectedNoteId, setSelectedNoteId] = useState<string | null>(null)
+  const [currentNote, setCurrentNote] = useState<NoteRecord | null>(null)
+  const [sidebarWidth, setSidebarWidth] = useState(216)
+  const [listWidth, setListWidth] = useState(300)
+  const [loading, setLoading] = useState(true)
+  const [listLoading, setListLoading] = useState(false)
+  const [settingsDialog, setSettingsDialog] = useState<'general' | 'storage' | null>(null)
+  const [projectDialog, setProjectDialog] = useState<'manage' | 'create' | null>(null)
+  const [exportOpen, setExportOpen] = useState(false)
+  const [moveOpen, setMoveOpen] = useState(false)
+  const [confirmState, setConfirmState] = useState<ConfirmState>(null)
+  const [toast, setToast] = useState<ToastState | null>(null)
+  const toastTimer = useRef<number | null>(null)
+  const searchRef = useRef<HTMLInputElement>(null)
+  const visibleLoadRequest = useRef(0)
+
+  const currentProject = useMemo(() => {
+    if (!snapshot) return null
+    return (
+      snapshot.activeProjects.find((project) => project.id === snapshot.settings.currentProjectId) ??
+      snapshot.activeProjects[0] ??
+      null
+    )
+  }, [snapshot])
+
+  useEffect(() => {
+    void bootstrap()
+  }, [])
+
+  useEffect(() => {
+    if (!snapshot || !currentProject) return
+    setSidebarWidth(snapshot.settings.sidebarWidth)
+    setListWidth(snapshot.settings.listWidth)
+    if (mode === 'day') {
+      setSelectedDate(snapshot.currentDateByProject[currentProject.id] ?? selectedDate)
+    }
+  }, [snapshot?.settings.currentProjectId])
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedSearch(searchText.trim()), 240)
+    return () => window.clearTimeout(timer)
+  }, [searchText])
+
+  useEffect(() => {
+    if (!currentProject) return
+    void refreshProjectCollections(currentProject.id)
+  }, [currentProject?.id])
+
+  useEffect(() => {
+    if (!currentProject) return
+    void loadVisibleNotes()
+  }, [currentProject?.id, selectedDate, mode, typeFilter, selectedTag, debouncedSearch])
+
+  useEffect(() => {
+    if (!selectedNoteId) {
+      setCurrentNote(null)
+      return
+    }
+    void api.getNote(selectedNoteId).then(setCurrentNote).catch(showError)
+  }, [selectedNoteId])
+
+  useEffect(() => {
+    const handleKeyboard = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        searchRef.current?.focus()
+      }
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'n' && currentProject) {
+        event.preventDefault()
+        void createNote('quick')
+      }
+    }
+    window.addEventListener('keydown', handleKeyboard)
+    return () => window.removeEventListener('keydown', handleKeyboard)
+  }, [currentProject?.id, selectedDate])
+
+  async function bootstrap() {
+    try {
+      const next = await api.getSnapshot()
+      setSnapshot(next)
+      const projectId = next.settings.currentProjectId
+      if (projectId) setSelectedDate(next.currentDateByProject[projectId] ?? todayIso())
+      setSidebarWidth(next.settings.sidebarWidth)
+      setListWidth(next.settings.listWidth)
+    } catch (error) {
+      showError(error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  async function refreshSnapshot(options: { keepDate?: boolean; projectId?: string } = {}) {
+    const next = await api.getSnapshot()
+    setSnapshot(next)
+    setSidebarWidth(next.settings.sidebarWidth)
+    setListWidth(next.settings.listWidth)
+    if (!options.keepDate && options.projectId) {
+      setSelectedDate(next.currentDateByProject[options.projectId] ?? selectedDate)
+    }
+    return next
+  }
+
+  async function refreshProjectCollections(projectId: string) {
+    const [allNotes, nextTags] = await Promise.all([
+      api.listNotes({ projectId }),
+      api.listTags(projectId)
+    ])
+    setAllProjectNotes(allNotes)
+    setTags(nextTags)
+  }
+
+  async function loadVisibleNotes() {
+    if (!currentProject) return
+    const requestId = ++visibleLoadRequest.current
+    setListLoading(true)
+    try {
+      let result: NoteSummary[] = []
+      if (mode === 'trash') {
+        result = await api.listNotes({ projectId: currentProject.id, deleted: true })
+      } else if (mode === 'search') {
+        result = debouncedSearch
+          ? await api.searchNotes({ projectId: currentProject.id, query: debouncedSearch, type: typeFilter })
+          : []
+      } else if (mode === 'all') {
+        result = await api.listNotes({ projectId: currentProject.id, type: typeFilter })
+        result.sort((a, b) => b.noteDate.localeCompare(a.noteDate) || b.createdAt.localeCompare(a.createdAt))
+      } else if (mode === 'tags') {
+        result = await api.listNotes({ projectId: currentProject.id, type: typeFilter })
+        if (selectedTag) result = result.filter((note) => note.tags.includes(selectedTag))
+        result.sort((a, b) => b.noteDate.localeCompare(a.noteDate))
+      } else {
+        result = await api.listNotes({
+          projectId: currentProject.id,
+          date: selectedDate,
+          type: typeFilter
+        })
+      }
+      if (requestId !== visibleLoadRequest.current) return
+      setNotes(result)
+      setSelectedNoteId((previous) => {
+        if (previous && result.some((note) => note.id === previous)) return previous
+        return result[0]?.id ?? null
+      })
+    } catch (error) {
+      if (requestId === visibleLoadRequest.current) showError(error)
+    } finally {
+      if (requestId === visibleLoadRequest.current) setListLoading(false)
+    }
+  }
+
+  async function selectDate(date: string) {
+    if (!currentProject) return
+    setMode('day')
+    setSelectedDate(date)
+    setSnapshot((previous) =>
+      previous
+        ? {
+            ...previous,
+            currentDateByProject: {
+              ...previous.currentDateByProject,
+              [currentProject.id]: date
+            }
+          }
+        : previous
+    )
+    await api.setCurrentDate(currentProject.id, date)
+  }
+
+  async function switchProject(projectId: string) {
+    try {
+      await api.setCurrentProject(projectId)
+      await api.setCurrentDate(projectId, selectedDate)
+      const next = await refreshSnapshot({ keepDate: true })
+      setMode('day')
+      setTypeFilter('all')
+      setSelectedTag(null)
+      setSearchText('')
+      setDebouncedSearch('')
+      setSelectedNoteId(null)
+      setCurrentNote(null)
+      setSelectedDate(next.currentDateByProject[projectId] ?? selectedDate)
+    } catch (error) {
+      showError(error)
+    }
+  }
+
+  async function changeMode(nextMode: NavigationMode) {
+    setMode(nextMode)
+    setTypeFilter('all')
+    if (nextMode !== 'tags') setSelectedTag(null)
+    if (nextMode === 'search') {
+      window.setTimeout(() => searchRef.current?.focus(), 0)
+    }
+  }
+
+  async function createNote(type: NoteType) {
+    if (!currentProject) return
+    try {
+      let note: NoteRecord
+      if (type === 'daily_review') {
+        note = await api.getOrCreateDailyReview(currentProject.id, selectedDate)
+      } else {
+        const template = plainTextDocument('')
+        note = await api.saveNote({
+          projectId: currentProject.id,
+          noteDate: selectedDate,
+          type,
+          title: NOTE_TYPE_META[type].defaultTitle,
+          status: type === 'question' ? 'open' : type === 'mistake' ? 'review' : null,
+          tags: [],
+          ...template
+        })
+      }
+      setMode('day')
+      setTypeFilter('all')
+      await refreshAfterNoteChange()
+      setSelectedDate(note.noteDate)
+      setSelectedNoteId(note.id)
+      setCurrentNote(note)
+      setNotes([toSummary(note)])
+    } catch (error) {
+      showError(error)
+    }
+  }
+
+  async function openDailyReview() {
+    await createNote('daily_review')
+  }
+
+  async function quickCapture(text: string) {
+    if (!currentProject) return
+    try {
+      const template = plainTextDocument(text)
+      const title = text.replace(/\s+/g, ' ').slice(0, 48)
+      const note = await api.saveNote({
+        projectId: currentProject.id,
+        noteDate: selectedDate,
+        type: 'quick',
+        title,
+        status: null,
+        tags: [],
+        ...template
+      })
+      setTypeFilter('all')
+      await refreshAfterNoteChange()
+      setSelectedNoteId(note.id)
+      setCurrentNote(note)
+      setNotes([toSummary(note)])
+      showToast('小记已保存')
+    } catch (error) {
+      showError(error)
+    }
+  }
+
+  async function openWeeklyReview() {
+    if (!currentProject) return
+    try {
+      const weekStart = format(startOfWeek(parseISO(selectedDate), { weekStartsOn: 1 }), 'yyyy-MM-dd')
+      const note = await api.getOrCreateWeeklyReview(currentProject.id, weekStart)
+      setMode('day')
+      setTypeFilter('all')
+      setSelectedDate(note.noteDate)
+      await api.setCurrentDate(currentProject.id, note.noteDate)
+      await refreshAfterNoteChange()
+      setSelectedNoteId(note.id)
+      setCurrentNote(note)
+      setNotes([toSummary(note)])
+    } catch (error) {
+      showError(error)
+    }
+  }
+
+  async function refreshAfterNoteChange() {
+    if (!currentProject) return
+    await Promise.all([
+      refreshProjectCollections(currentProject.id),
+      api.getStorageUsage().then((storage) =>
+        setSnapshot((previous) => (previous ? { ...previous, storage } : previous))
+      )
+    ])
+    await loadVisibleNotes()
+  }
+
+  async function saveNote(input: SaveNoteInput): Promise<NoteRecord> {
+    const saved = await api.saveNote(input)
+    setNotes((previous) =>
+      previous.map((note) => (note.id === saved.id ? toSummary(saved) : note))
+    )
+    setAllProjectNotes((previous) =>
+      previous.map((note) => (note.id === saved.id ? toSummary(saved) : note))
+    )
+    return saved
+  }
+
+  function onNoteSaved(saved: NoteRecord) {
+    setNotes((previous) =>
+      previous.map((note) => (note.id === saved.id ? toSummary(saved) : note))
+    )
+    setAllProjectNotes((previous) =>
+      previous.map((note) => (note.id === saved.id ? toSummary(saved) : note))
+    )
+    if (currentProject) {
+      void api.listTags(currentProject.id).then(setTags)
+      void api.getStorageUsage().then((storage) =>
+        setSnapshot((previous) => (previous ? { ...previous, storage } : previous))
+      )
+    }
+  }
+
+  async function deleteCurrentNote() {
+    if (!currentNote) return
+    try {
+      await api.deleteNote(currentNote.id)
+      setConfirmState(null)
+      setSelectedNoteId(null)
+      setCurrentNote(null)
+      await refreshAfterNoteChange()
+      showToast('笔记已移入回收站')
+    } catch (error) {
+      showError(error)
+    }
+  }
+
+  async function restoreCurrentNote() {
+    if (!currentNote) return
+    try {
+      await api.restoreNote(currentNote.id)
+      const restored = await api.getNote(currentNote.id)
+      setCurrentNote(restored)
+      setMode('day')
+      setSelectedDate(restored?.noteDate ?? selectedDate)
+      await refreshAfterNoteChange()
+      showToast('笔记已恢复')
+    } catch (error) {
+      showError(error)
+    }
+  }
+
+  async function permanentlyDeleteCurrentNote() {
+    if (!currentNote) return
+    try {
+      await api.permanentlyDeleteNote(currentNote.id)
+      setConfirmState(null)
+      setSelectedNoteId(null)
+      setCurrentNote(null)
+      await refreshAfterNoteChange()
+      showToast('笔记已永久删除')
+    } catch (error) {
+      showError(error)
+    }
+  }
+
+  async function emptyCurrentTrash() {
+    if (!currentProject) return
+    try {
+      const count = await api.emptyTrash(currentProject.id)
+      setConfirmState(null)
+      setSelectedNoteId(null)
+      setCurrentNote(null)
+      await refreshAfterNoteChange()
+      showToast(`已永久删除 ${count} 篇笔记`)
+    } catch (error) {
+      showError(error)
+    }
+  }
+
+  async function moveNote(projectId: string, date: string) {
+    if (!currentNote) return
+    const moved = await api.moveNote({ noteId: currentNote.id, projectId, noteDate: date })
+    await api.setCurrentProject(projectId)
+    await api.setCurrentDate(projectId, date)
+    const next = await refreshSnapshot({ keepDate: true })
+    setSelectedDate(date)
+    setMode('day')
+    setSelectedTag(null)
+    setTypeFilter('all')
+    setSelectedNoteId(moved.id)
+    setCurrentNote(moved)
+    setNotes([toSummary(moved)])
+    setAllProjectNotes([])
+    if (!next.currentDateByProject[projectId]) {
+      await api.setCurrentDate(projectId, date)
+    }
+    showToast('笔记已移动')
+  }
+
+  async function exportNotes(
+    scope: 'note' | 'day' | 'range',
+    formatType: ExportFormat,
+    startDate?: string,
+    endDate?: string
+  ) {
+    if (!currentProject || !currentNote) return
+    const result = await api.exportNotes({
+      projectId: currentProject.id,
+      scope,
+      format: formatType,
+      noteId: currentNote.id,
+      date: selectedDate,
+      startDate,
+      endDate
+    })
+    if (!result.canceled) showToast(`已导出到 ${result.path}`)
+  }
+
+  async function updateSettings(patch: Partial<AppSettings>) {
+    const settings = await api.updateSettings(patch)
+    setSnapshot((previous) => (previous ? { ...previous, settings } : previous))
+    return settings
+  }
+
+  async function updateQuota(enabled: boolean, bytes: number): Promise<StorageUsage> {
+    const storage = await api.updateStorageQuota({ enabled, bytes })
+    setSnapshot((previous) => (previous ? { ...previous, storage } : previous))
+    return storage
+  }
+
+  async function recalculateStorage(): Promise<StorageUsage> {
+    const storage = await api.getStorageUsage()
+    setSnapshot((previous) => (previous ? { ...previous, storage } : previous))
+    return storage
+  }
+
+  async function backupNow() {
+    const result = await api.backupNow()
+    if (result.canceled) return
+    await refreshSnapshot({ keepDate: true })
+    if (result.path) showToast(`备份已保存到 ${result.path}`)
+  }
+
+  async function createProject(name: string, color: string): Promise<ProjectRecord> {
+    const project = await api.createProject({ name, color })
+    await api.setCurrentProject(project.id)
+    await refreshSnapshot({ keepDate: true })
+    setProjectDialog(null)
+    setMode('day')
+    showToast('项目已创建')
+    return project
+  }
+
+  async function updateProject(
+    project: ProjectRecord,
+    patch: { name: string; color: string; weeklyReviewEnabled: boolean }
+  ): Promise<ProjectRecord> {
+    const updated = await api.updateProject({
+      id: project.id,
+      name: patch.name,
+      color: patch.color,
+      weeklyReviewEnabled: patch.weeklyReviewEnabled
+    })
+    await refreshSnapshot({ keepDate: true })
+    showToast('项目设置已保存')
+    return updated
+  }
+
+  async function archiveProject(projectId: string) {
+    await api.archiveProject(projectId)
+    await refreshSnapshot({ keepDate: true })
+  }
+
+  async function restoreProject(projectId: string) {
+    await api.restoreProject(projectId)
+    await refreshSnapshot({ keepDate: true })
+  }
+
+  async function deleteProject(projectId: string) {
+    await api.deleteProject(projectId)
+    await refreshSnapshot({ keepDate: true })
+  }
+
+  function beginResize(kind: 'sidebar' | 'list', event: React.PointerEvent<HTMLDivElement>) {
+    event.preventDefault()
+    const startX = event.clientX
+    const startValue = kind === 'sidebar' ? sidebarWidth : listWidth
+    let latestValue = startValue
+    const onMove = (moveEvent: PointerEvent) => {
+      const delta = moveEvent.clientX - startX
+      if (kind === 'sidebar') {
+        latestValue = Math.min(320, Math.max(190, startValue + delta))
+        setSidebarWidth(latestValue)
+      } else {
+        latestValue = Math.min(420, Math.max(250, startValue + delta))
+        setListWidth(latestValue)
+      }
+    }
+    const onUp = async () => {
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerup', onUp)
+      try {
+        await updateSettings({
+          ...(kind === 'sidebar' ? { sidebarWidth: latestValue } : { listWidth: latestValue })
+        })
+      } catch (error) {
+        showError(error)
+      }
+    }
+    window.addEventListener('pointermove', onMove)
+    window.addEventListener('pointerup', onUp)
+  }
+
+  function nudgePaneWidth(kind: 'sidebar' | 'list', delta: number) {
+    if (kind === 'sidebar') {
+      const next = Math.min(320, Math.max(190, sidebarWidth + delta))
+      setSidebarWidth(next)
+      void updateSettings({ sidebarWidth: next })
+    } else {
+      const next = Math.min(420, Math.max(250, listWidth + delta))
+      setListWidth(next)
+      void updateSettings({ listWidth: next })
+    }
+  }
+
+  function showToast(message: string, tone: 'default' | 'error' = 'default') {
+    if (toastTimer.current) window.clearTimeout(toastTimer.current)
+    const next = { id: Date.now(), message, tone }
+    setToast(next)
+    toastTimer.current = window.setTimeout(() => {
+      setToast((value) => (value?.id === next.id ? null : value))
+    }, tone === 'error' ? 5200 : 3000)
+  }
+
+  function showError(error: unknown) {
+    showToast(extractErrorMessage(error), 'error')
+  }
+
+  if (loading || !snapshot || !currentProject) {
+    return (
+      <div className="app-loading">
+        <span className="app-logo large">
+          <BookMarked size={24} />
+        </span>
+        <strong>正在打开我的笔记</strong>
+        <span>准备本地数据库与项目…</span>
+      </div>
+    )
+  }
+
+  const storage = snapshot.storage
+  const showStorageWarning = storage.warning !== 'none'
+
+  return (
+    <div className="app-shell">
+      <header className="topbar">
+        <div className="brand-block">
+          <span className="app-logo">
+            <BookMarked size={17} />
+          </span>
+          <div className="brand-copy">
+            <strong>我的笔记</strong>
+            <span>{currentProject.name}</span>
+          </div>
+        </div>
+
+        <label className="global-search">
+          <Search size={15} />
+          <input
+            ref={searchRef}
+            value={searchText}
+            placeholder={`在“${currentProject.name}”中搜索`}
+            aria-label="搜索当前项目"
+            onChange={(event) => {
+              setSearchText(event.target.value)
+              if (event.target.value.trim()) setMode('search')
+              else if (mode === 'search') setMode('day')
+            }}
+          />
+          {searchText ? (
+            <button
+              type="button"
+              aria-label="清空搜索"
+              onClick={() => {
+                setSearchText('')
+                setMode('day')
+              }}
+            >
+              <X size={14} />
+            </button>
+          ) : (
+            <kbd>Ctrl K</kbd>
+          )}
+        </label>
+
+        <div className="topbar-actions">
+          {showStorageWarning && (
+            <button
+              className={`storage-badge ${storage.warning}`}
+              type="button"
+              onClick={() => setSettingsDialog('storage')}
+            >
+              <HardDrive size={14} />
+              <span>
+                存储已用 {storage.percent}%
+                <small>{formatBytes(storage.totalBytes)}</small>
+              </span>
+            </button>
+          )}
+          <button className="icon-button" type="button" aria-label="打开设置" onClick={() => setSettingsDialog('general')}>
+            <Settings size={16} />
+          </button>
+        </div>
+      </header>
+
+      <div
+        className={`workspace ${listLoading ? 'is-loading' : ''}`}
+        style={
+          {
+            '--sidebar-width': `${sidebarWidth}px`,
+            '--list-width': `${listWidth}px`
+          } as React.CSSProperties
+        }
+      >
+        <Sidebar
+          snapshot={snapshot}
+          project={currentProject}
+          selectedDate={selectedDate}
+          navigationMode={mode}
+          projectNotes={allProjectNotes}
+          tags={tags}
+          selectedTag={selectedTag}
+          onSelectDate={(date) => void selectDate(date)}
+          onSwitchProject={(projectId) => void switchProject(projectId)}
+          onNewProject={() => setProjectDialog('create')}
+          onManageProjects={() => setProjectDialog('manage')}
+          onOpenSettings={() => setSettingsDialog('general')}
+          onModeChange={(next) => void changeMode(next)}
+          onSelectTag={(tag) => {
+            setSelectedTag(tag)
+            setMode('tags')
+          }}
+          onOpenWeeklyReview={() => void openWeeklyReview()}
+        />
+
+        <div
+          className="resize-handle"
+          role="separator"
+          aria-label="调整左侧导航宽度"
+          aria-orientation="vertical"
+          aria-valuemin={190}
+          aria-valuemax={320}
+          aria-valuenow={Math.round(sidebarWidth)}
+          tabIndex={0}
+          onPointerDown={(event) => beginResize('sidebar', event)}
+          onKeyDown={(event) => {
+            if (event.key === 'ArrowLeft') nudgePaneWidth('sidebar', -8)
+            if (event.key === 'ArrowRight') nudgePaneWidth('sidebar', 8)
+          }}
+          onDoubleClick={() => {
+            setSidebarWidth(216)
+            void updateSettings({ sidebarWidth: 216 })
+          }}
+        />
+
+        <NoteList
+          mode={mode}
+          project={currentProject}
+          selectedDate={selectedDate}
+          notes={notes}
+          allProjectNotes={allProjectNotes}
+          selectedNoteId={selectedNoteId}
+          typeFilter={typeFilter}
+          searchQuery={debouncedSearch}
+          selectedTag={selectedTag}
+          tags={tags}
+          onTypeFilter={setTypeFilter}
+          onSelectedTag={setSelectedTag}
+          onSelectNote={setSelectedNoteId}
+          onNewNote={(type) => void createNote(type)}
+          onDailyReview={() => void openDailyReview()}
+          onQuickCapture={quickCapture}
+          onEmptyTrash={() =>
+            setConfirmState({
+              kind: 'trash',
+              title: '清空回收站',
+              message: '当前项目回收站中的笔记将被永久删除，此操作无法撤销。',
+              confirmLabel: '清空回收站'
+            })
+          }
+        />
+
+        <div
+          className="resize-handle"
+          role="separator"
+          aria-label="调整笔记列表宽度"
+          aria-orientation="vertical"
+          aria-valuemin={250}
+          aria-valuemax={420}
+          aria-valuenow={Math.round(listWidth)}
+          tabIndex={0}
+          onPointerDown={(event) => beginResize('list', event)}
+          onKeyDown={(event) => {
+            if (event.key === 'ArrowLeft') nudgePaneWidth('list', -8)
+            if (event.key === 'ArrowRight') nudgePaneWidth('list', 8)
+          }}
+          onDoubleClick={() => {
+            setListWidth(300)
+            void updateSettings({ listWidth: 300 })
+          }}
+        />
+
+        <EditorPane
+          note={currentNote}
+          project={currentProject}
+          activeProjects={snapshot.activeProjects}
+          onSave={saveNote}
+          onSaved={onNoteSaved}
+          onDelete={() => {
+            if (!currentNote) return
+            setConfirmState({
+              kind: 'note',
+              title: '删除笔记',
+              message: `“${currentNote.title}”将移入回收站，可在保留期内恢复。`,
+              confirmLabel: '移入回收站',
+              note: currentNote
+            })
+          }}
+          onRestore={() => void restoreCurrentNote()}
+          onPermanentDelete={() => {
+            if (!currentNote) return
+            setConfirmState({
+              kind: 'permanent',
+              title: '永久删除笔记',
+              message: '这篇笔记和其中的图片附件将被永久删除，此操作无法撤销。',
+              confirmLabel: '永久删除',
+              note: currentNote
+            })
+          }}
+          onMoveRequest={() => setMoveOpen(true)}
+          onExportRequest={() => setExportOpen(true)}
+          onShowToast={showToast}
+        />
+      </div>
+
+      {toast && (
+        <div className={`toast ${toast.tone}`} role={toast.tone === 'error' ? 'alert' : 'status'}>
+          <Sparkles size={15} />
+          <span>{toast.message}</span>
+          <button type="button" aria-label="关闭提示" onClick={() => setToast(null)}>
+            <X size={14} />
+          </button>
+        </div>
+      )}
+
+      {settingsDialog && (
+        <SettingsDialog
+          settings={snapshot.settings}
+          storage={storage}
+          dataRoot={snapshot.dataRoot}
+          initialTab={settingsDialog}
+          onClose={() => setSettingsDialog(null)}
+          onUpdateSettings={async (patch) => {
+            const next = await updateSettings(patch)
+            showToast('设置已保存')
+            return next
+          }}
+          onUpdateQuota={updateQuota}
+          onRecalculate={recalculateStorage}
+          onOpenFolder={() => api.openDataFolder()}
+          onEmptyTrash={async () => {
+            await emptyCurrentTrash()
+            const usage = await recalculateStorage()
+            setSnapshot((previous) => (previous ? { ...previous, storage: usage } : previous))
+          }}
+          onBackup={backupNow}
+          onShowToast={showToast}
+        />
+      )}
+
+      {projectDialog && (
+        <ProjectDialog
+          snapshot={snapshot}
+          currentProjectId={currentProject.id}
+          initialCreate={projectDialog === 'create'}
+          onClose={() => setProjectDialog(null)}
+          onCreate={createProject}
+          onUpdate={updateProject}
+          onArchive={archiveProject}
+          onRestore={restoreProject}
+          onDelete={deleteProject}
+          onShowToast={showToast}
+        />
+      )}
+
+      {exportOpen && currentNote && (
+        <ExportDialog
+          note={currentNote}
+          project={currentProject}
+          selectedDate={selectedDate}
+          onClose={() => setExportOpen(false)}
+          onExport={exportNotes}
+        />
+      )}
+
+      {moveOpen && currentNote && (
+        <MoveNoteDialog
+          note={currentNote}
+          projects={snapshot.activeProjects}
+          currentProject={currentProject}
+          onClose={() => setMoveOpen(false)}
+          onMove={moveNote}
+        />
+      )}
+
+      {confirmState && (
+        <ConfirmDialog
+          title={confirmState.title}
+          message={confirmState.message}
+          confirmLabel={confirmState.confirmLabel}
+          destructive
+          onCancel={() => setConfirmState(null)}
+          onConfirm={() => {
+            if (confirmState.kind === 'note') void deleteCurrentNote()
+            else if (confirmState.kind === 'trash') void emptyCurrentTrash()
+            else void permanentlyDeleteCurrentNote()
+          }}
+        />
+      )}
+    </div>
+  )
+}
+
+function toSummary(note: NoteRecord): NoteSummary {
+  const { contentJson: _contentJson, contentHtml: _contentHtml, plainText: _plainText, attachments: _attachments, ...summary } =
+    note
+  return summary
+}

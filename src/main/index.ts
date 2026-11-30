@@ -1,0 +1,109 @@
+import { mkdirSync } from 'node:fs'
+import { join, resolve, sep } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { app, BrowserWindow, Menu, net, protocol, shell } from 'electron'
+import { NotesDatabase } from './database'
+import { registerIpc } from './ipc'
+import { WorkspaceService } from './workspace'
+
+protocol.registerSchemesAsPrivileged([
+  {
+    scheme: 'my-notes-asset',
+    privileges: {
+      standard: true,
+      secure: true,
+      supportFetchAPI: true,
+      stream: true
+    }
+  }
+])
+
+let mainWindow: BrowserWindow | null = null
+let db: NotesDatabase | null = null
+
+function dataRoot(): string {
+  return process.env.MY_NOTES_DATA_DIR || join(app.getPath('documents'), '我的笔记')
+}
+
+function createWindow(): void {
+  mainWindow = new BrowserWindow({
+    width: 1440,
+    height: 900,
+    minWidth: 1024,
+    minHeight: 720,
+    title: '我的笔记',
+    show: false,
+    backgroundColor: '#f3f3f3',
+    autoHideMenuBar: true,
+    webPreferences: {
+      preload: join(__dirname, '../preload/index.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true
+    }
+  })
+
+  mainWindow.once('ready-to-show', () => mainWindow?.show())
+  mainWindow.webContents.setWindowOpenHandler(({ url }) => {
+    if (/^https?:\/\//i.test(url)) void shell.openExternal(url)
+    return { action: 'deny' }
+  })
+  mainWindow.webContents.on('will-navigate', (event, url) => {
+    const current = mainWindow?.webContents.getURL() ?? ''
+    if (url !== current && /^https?:\/\//i.test(url)) {
+      event.preventDefault()
+      void shell.openExternal(url)
+    }
+  })
+
+  if (process.env.ELECTRON_RENDERER_URL) {
+    void mainWindow.loadURL(process.env.ELECTRON_RENDERER_URL)
+  } else {
+    void mainWindow.loadFile(join(__dirname, '../renderer/index.html'))
+  }
+}
+
+async function registerAssetProtocol(database: NotesDatabase): Promise<void> {
+  const root = resolve(database.attachmentsRoot)
+  protocol.handle('my-notes-asset', (request) => {
+    try {
+      const requestUrl = new URL(request.url)
+      if (requestUrl.hostname !== 'attachments') {
+        return new Response('Not found', { status: 404 })
+      }
+      const relativePath = decodeURIComponent(requestUrl.pathname).replace(/^\/+/, '')
+      const filePath = resolve(root, relativePath)
+      if (filePath !== root && !filePath.startsWith(`${root}${sep}`)) {
+        return new Response('Forbidden', { status: 403 })
+      }
+      return net.fetch(pathToFileURL(filePath).toString())
+    } catch {
+      return new Response('Not found', { status: 404 })
+    }
+  })
+}
+
+app.whenReady().then(async () => {
+  Menu.setApplicationMenu(null)
+  const root = dataRoot()
+  mkdirSync(root, { recursive: true })
+  db = new NotesDatabase(root)
+  db.purgeExpiredTrash()
+  await registerAssetProtocol(db)
+  const workspace = new WorkspaceService(db)
+  registerIpc(db, workspace)
+  createWindow()
+
+  app.on('activate', () => {
+    if (BrowserWindow.getAllWindows().length === 0) createWindow()
+  })
+})
+
+app.on('window-all-closed', () => {
+  if (process.platform !== 'darwin') app.quit()
+})
+
+app.on('before-quit', () => {
+  db?.close()
+  db = null
+})

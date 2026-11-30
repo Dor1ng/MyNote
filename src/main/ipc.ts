@@ -1,0 +1,56 @@
+import { ipcMain } from 'electron'
+import type {
+  CreateProjectInput,
+  ExportRequest,
+  MoveNoteInput,
+  NoteListQuery,
+  SaveAttachmentInput,
+  SaveNoteInput,
+  SearchQuery,
+  StorageQuota,
+  UpdateProjectInput,
+  AppSettings
+} from '../shared/types'
+import { NotesDatabase } from './database'
+import { WorkspaceService } from './workspace'
+
+export function registerIpc(db: NotesDatabase, workspace: WorkspaceService): void {
+  ipcMain.handle('app:getSnapshot', () => workspace.getSnapshot())
+  ipcMain.handle('app:setCurrentProject', (_event, projectId: string) => db.setCurrentProject(projectId))
+  ipcMain.handle('app:setCurrentDate', (_event, projectId: string, date: string) =>
+    db.setCurrentDate(projectId, date)
+  )
+  ipcMain.handle('project:list', (_event, includeArchived = false) => db.listProjects(includeArchived))
+  ipcMain.handle('project:create', (_event, input: CreateProjectInput) => db.createProject(input))
+  ipcMain.handle('project:update', (_event, input: UpdateProjectInput) => db.updateProject(input))
+  ipcMain.handle('project:archive', (_event, projectId: string) => db.archiveProject(projectId))
+  ipcMain.handle('project:restore', (_event, projectId: string) => db.restoreProject(projectId))
+  ipcMain.handle('project:delete', (_event, projectId: string) => db.deleteProject(projectId))
+
+  ipcMain.handle('notes:list', (_event, query: NoteListQuery) => db.listNotes(query))
+  ipcMain.handle('notes:get', (_event, noteId: string) => db.getNote(noteId))
+  ipcMain.handle('notes:save', (_event, input: SaveNoteInput) => db.saveNote(input))
+  ipcMain.handle('notes:move', (_event, input: MoveNoteInput) => db.moveNote(input))
+  ipcMain.handle('notes:delete', (_event, noteId: string) => db.deleteNote(noteId))
+  ipcMain.handle('notes:restore', (_event, noteId: string) => db.restoreNote(noteId))
+  ipcMain.handle('notes:permanentDelete', (_event, noteId: string) => db.permanentlyDeleteNote(noteId))
+  ipcMain.handle('notes:emptyTrash', (_event, projectId: string) => db.emptyTrash(projectId))
+  ipcMain.handle('notes:search', (_event, query: SearchQuery) => db.searchNotes(query))
+  ipcMain.handle('notes:getOrCreateDailyReview', (_event, projectId: string, date: string) =>
+    db.getOrCreateDailyReview(projectId, date)
+  )
+  ipcMain.handle('notes:getOrCreateWeeklyReview', (_event, projectId: string, weekStart: string) =>
+    db.getOrCreateWeeklyReview(projectId, weekStart)
+  )
+  ipcMain.handle('tags:list', (_event, projectId: string) => db.listTags(projectId))
+
+  ipcMain.handle('attachments:save', (_event, input: SaveAttachmentInput) => workspace.saveAttachment(input))
+  ipcMain.handle('export:notes', (_event, request: ExportRequest) => workspace.exportNotes(request))
+  ipcMain.handle('backup:now', () => workspace.backupNow())
+  ipcMain.handle('storage:getUsage', () => db.getStorageUsage())
+  ipcMain.handle('storage:updateQuota', (_event, quota: StorageQuota) => db.updateStorageQuota(quota))
+  ipcMain.handle('settings:update', (_event, settings: Partial<AppSettings>) => db.updateSettings(settings))
+  ipcMain.handle('app:openDataFolder', () => workspace.openDataFolder())
+  ipcMain.handle('app:getDataRoot', () => db.dataRoot)
+  ipcMain.handle('app:openExternal', (_event, url: string) => workspace.openExternal(url))
+}
