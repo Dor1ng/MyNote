@@ -2,6 +2,23 @@
 
 Windows 本地优先的每日学习复盘应用。应用采用“项目 → 日期 → 笔记类型”的结构，所有数据保存在本机。
 
+## Windows 快速体验
+
+[下载 Windows x64 安装包](https://github.com/Dor1ng/MyNote/releases/download/v1.0.2/MyNote-1.0.2-x64.exe) · [版本说明和 SHA-256](https://github.com/Dor1ng/MyNote/releases/tag/v1.0.2)
+
+安装版无需 Node.js 或 pnpm。已有数据请先在设置中备份。安装包未签名，Windows 可能提示未知发布者。在下载目录打开 PowerShell，核对下列命令的输出与发布页一致。若不一致，请勿运行。
+
+```powershell
+Get-FileHash .\MyNote-1.0.2-x64.exe -Algorithm SHA256
+```
+
+1. 双击安装包，按向导选择安装位置。安装后打开“我的笔记”。
+2. 在左侧选择项目和日期，点击“新建”，选择“每日复盘”。
+3. 输入标题和正文，按 `Ctrl+S`，确认出现“已保存”。在左侧列表重新打开这篇笔记，确认内容已保留。
+4. 要快速记录一句话，使用“快捷小记”。需要迁移数据时，先用设置中的备份功能生成 ZIP 文件。
+
+![我的笔记界面预览](quickstart.png)
+
 ## 功能
 
 - 项目隔离：每个项目拥有独立的日期、标签、回收站、搜索和导出范围。
@@ -21,19 +38,20 @@ Windows 本地优先的每日学习复盘应用。应用采用“项目 → 日�
 - 删除笔记时，标签筛选会自动隐藏只属于回收站内容的标签。
 - 设置中包含版本更新日志，并与仓库根目录的 `CHANGELOG.md` 保持同步。
 
-## 开发
+## 从源码运行
+
+在 Windows x64 使用 Node.js 24 和 pnpm 12（实测 24.21.0 和 12.5.1）。首次安装需联网。已下载源码时直接在项目根目录执行依赖安装命令。
 
 ```powershell
-pnpm install
+git clone https://github.com/Dor1ng/MyNote.git
+cd MyNote
+pnpm install --frozen-lockfile
+node .\node_modules\electron\install.js
+$env:MY_NOTES_DATA_DIR = Join-Path $env:TEMP 'MyNote-dev'
 pnpm dev
 ```
 
-如果 Electron 下载较慢，可以在安装前设置镜像：
-
-```powershell
-$env:ELECTRON_MIRROR='https://npmmirror.com/mirrors/electron/'
-pnpm install
-```
+开发时使用独立数据目录，以免影响日常笔记。终端中按 Ctrl+C 结束。若提示找不到 electronDist，请在项目根目录重跑上面的 Electron 下载命令，确认 `node_modules/electron/dist/electron.exe` 存在后再启动或打包。
 
 ## 验证
 
@@ -70,5 +88,6 @@ attachments/
 
 ```powershell
 $env:MY_NOTES_DATA_DIR='C:\temp\my-notes-data'
+pnpm build
 pnpm preview
 ```
