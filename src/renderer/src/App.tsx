@@ -522,7 +522,7 @@ export default function App() {
       scope,
       format: formatType,
       noteId: currentNote.id,
-      date: selectedDate,
+      date: currentNote.noteDate,
       startDate,
       endDate
     })
@@ -868,9 +868,9 @@ export default function App() {
 
       {exportOpen && currentNote && (
         <ExportDialog
+          key={currentNote.id}
           note={currentNote}
           project={currentProject}
-          selectedDate={selectedDate}
           onClose={() => setExportOpen(false)}
           onExport={exportNotes}
         />

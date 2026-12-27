@@ -5,6 +5,7 @@ import { normalizeDate } from './utils'
 import { z } from 'zod'
 import { readFileSync } from 'node:fs'
 import { managedPath } from './media'
+import { resolveExportNotes } from './export-format'
 
 const papers = { A4: [210, 297], A5: [148, 210], Letter: [215.9, 279.4] }
 
@@ -15,7 +16,7 @@ export function pdfNotes(db: NotesDatabase, request: PdfRequest): NoteRecord[] {
   if (scope === 'note') {
     const note = db.getNote(request.noteId ?? '')
     if (!note || note.deletedAt || note.projectId !== projectId) throw new Error('笔记不存在')
-    return [note]
+    return resolveExportNotes(db, [note])
   }
   const from = normalizeDate((scope === 'day' ? request.date : request.startDate) ?? '')
   const to = scope === 'day' ? from : normalizeDate(request.endDate ?? '')
@@ -25,7 +26,7 @@ export function pdfNotes(db: NotesDatabase, request: PdfRequest): NoteRecord[] {
     .sort((a, b) => a.noteDate.localeCompare(b.noteDate))
     .map(n => db.getNote(n.id)!)
   if (!notes.length) throw new Error('所选范围内没有笔记')
-  return notes
+  return resolveExportNotes(db, notes)
 }
 
 interface PrintNote {

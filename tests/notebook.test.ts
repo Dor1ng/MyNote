@@ -3,6 +3,8 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { NotesDatabase } from '../src/main/database'
+import { pdfNotes } from '../src/main/pdf'
+import { renderExportDocument } from '../src/main/export-format'
 import { resolveReference, backlinks } from '../src/shared/notebook'
 import { activeDate, closeTab, openTab, reorder, split } from '../src/renderer/src/notebook/tabs'
 
@@ -66,6 +68,9 @@ it('copies rich templates with their own image, PDF, OCR and annotation data aft
   expect(() => db.templates.get(other, template.id)).toThrow()
   db.deleteNote(original.id)
   db.permanentlyDeleteNote(original.id)
+  expect(() => db.deleteProject(project)).toThrow(/模板/)
+  expect(db.getProject(project)?.id).toBe(project)
+  expect(db.templates.list(project)).toEqual([template])
   db.templates.save(project, { ...db.templates.get(project, template.id), global: true, name: '新课堂' })
   expect(db.templates.list(other)[0].name).toBe('新课堂')
   const templateCopy = db.templates.apply(other, template.id, '2026-12-21')
@@ -81,6 +86,36 @@ it('copies rich templates with their own image, PDF, OCR and annotation data aft
   expect(db.templates.list(project)).toEqual([])
   expect(db.media.read(templateCopy.id, img.id).ocr).toBe('图片文字')
   expect(db.media.marks(templateCopy.id, templateCopy.attachments.find(a => a.fileName === 'b.pdf')!.id)[0].comment).toBe('批注')
+})
+
+it('exports live note and paragraph references while preserving literal arrows and hiding inaccessible targets', () => {
+  const target = db.saveNote(input())
+  const blockId = db.referenceIndex(project)[0].blocks[0].id
+  const foreign = db.saveNote({ ...input(), projectId: other, title: '其他项目的秘密' })
+  const refs = [{ noteId: target.id }, { noteId: target.id, blockId }, { noteId: foreign.id }]
+  const source = db.saveNote({ ...input(),
+    contentJson: { type: 'doc', content: [{ type: 'paragraph', content: [
+      { type: 'text', text: '箭头↗ ' }, ...refs.map(attrs => ({type:'noteReference', attrs}))
+    ] }] },
+    plainText: '箭头↗ ↗↗↗',
+    contentHtml: '<p>箭头↗ ' + refs.map(r => '<span data-reference="' + r.noteId + '"' +
+      (r.blockId ? ' data-block="' + r.blockId + '"' : '') + '>〔笔记引用〕</span>').join('') + '</p>'
+  })
+  db.saveNote({ ...target, title: '新标题<&' })
+  const request = { projectId: project, scope: 'note' as const, noteId: source.id, paper:'A4' as const, margin: 15 }
+  const notes = pdfNotes(db, request)
+  expect(notes[0].contentHtml).toContain('新标题&lt;&amp; · 同文')
+  for (const format of ['txt','md'] as const) {
+    const text = renderExportDocument(notes, format, '导出', root, root)
+    expect(text).toContain('箭头↗ ')
+    expect(text.match(/新标题/g)).toHaveLength(2)
+    expect(text).toContain(' · 同文')
+    expect(text).toContain('引用已失效')
+    expect(text).not.toContain('秘密')
+  }
+  db.deleteNote(target.id)
+  expect(pdfNotes(db, request)[0].contentHtml.match(/引用已失效/g)).toHaveLength(3)
+  expect(db.getNote(source.id)?.plainText).toBe('箭头↗ ↗↗↗')
 })
 
 it('does not duplicate a live pane on tab activation, preserves tab order and keeps the peer on close', () => {

@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import {
-  addTopic, canReparent, createDiagram, layout, moveNode, readModel, removeItem, reparent,
+  addTopic, canReparent, createDiagram, hitNode, layout, moveNode, readModel, removeItem, reparent,
   type Diagram
 } from '../src/renderer/src/diagram/model'
 import { diagramAttrs, staticSvg } from '../src/renderer/src/diagram/Drawing'
@@ -16,6 +16,11 @@ function branches() {
   const child = tree.nodes[3].id
   return { tree, root, parent, peer, child }
 }
+
+test('the centre cannot gain a peer via Enter when the sibling button is disabled', () => {
+  const tree = createDiagram('mind')
+  expect(addTopic(tree, tree.nodes[0].id, 'peer')).toBe(tree)
+})
 
 test('rejects moves into descendants, loops, missing targets and root moves', () => {
   const { tree, root, parent, peer, child } = branches()
@@ -72,6 +77,16 @@ test('snaps flow nodes to another center axis and drops dangling edges on deleti
   expect(moveNode(chart, 'a', 363, 175).nodes[0]).toMatchObject({ x: 360, y: 175 })
   expect(removeItem(chart, 'b').edges).toEqual([])
   expect(removeItem(chart, 'e1').edges.map(e => e.id)).toEqual(['e2'])
+})
+
+test.each(['circle','diamond'] as const)('%s clicks include the arrow tip but exclude blank corners', shape => {
+  const model = createDiagram('flow')
+  Object.assign(model.nodes[0], { shape, noteId: 'target', x: 20, y: 40 })
+  const [node] = layout(model).nodes
+  expect(hitNode(node, 20, 40)).toBe(true)
+  expect(hitNode(node, 20 + node.w/2 + 1, 40 - node.h/2 - 2)).toBe(true)
+  expect(hitNode(node, 20 - node.w/2 + 1, 40 - node.h/2 + 1)).toBe(false)
+  expect(hitNode({ ...node, noteId: undefined }, 20 + node.w/2 - 4, 40 - node.h/2 + 2)).toBe(false)
 })
 
 test('persists editable links and a self-contained, escaped SVG with both labelled connectors', () => {

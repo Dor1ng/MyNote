@@ -90,7 +90,8 @@ export function reparent(tree: Diagram, source: string, target: string): Diagram
 export function addTopic(tree: Diagram, selected: string, position: 'child' | 'peer'): Diagram {
   const base = tree.nodes.find(n => n.id === selected)
   if (!base) return tree
-  const parent = position === 'peer' && base.parent ? base.parent : base.id
+  const parent = position === 'peer' ? base.parent : base.id
+  if (!parent) return tree
   const nodes = tree.nodes.map(n => n.id === parent ? { ...n, folded: false } : n)
   nodes.push({ ...topic('rectangle', 0, 0), parent, text: '新主题' })
   return { ...tree, nodes }
@@ -137,6 +138,25 @@ function measure(node: Topic) {
 }
 
 export type Box = ReturnType<typeof measure>
+
+export function linkMarker(n: Box) {
+  return { x: n.w/2 - 4, y: -n.h/2 + 2 }
+}
+
+export function shapeDistance(n: Box, dx: number, dy: number) {
+  const x = Math.abs(dx) * 2 / n.w, y = Math.abs(dy) * 2 / n.h
+  return n.shape === 'diamond' ? x + y : n.shape === 'circle' ? Math.hypot(x, y) : Math.max(x, y)
+}
+
+export function hitNode(n: Box, x: number, y: number) {
+  const dx = x - n.x, dy = y - n.y
+  if (n.noteId) {
+    const marker = linkMarker(n)
+    if (Math.abs(dx - marker.x) <= 12 && Math.abs(dy - marker.y) <= 12) return true
+  }
+  return shapeDistance(n, dx, dy) <= 1
+}
+
 export function layout(model: Diagram) {
   let nodes = model.nodes.map(measure)
   let edges = model.edges

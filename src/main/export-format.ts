@@ -3,7 +3,37 @@ import { basename, join, relative } from 'node:path'
 import TurndownService from 'turndown'
 import { gfm } from 'turndown-plugin-gfm'
 import { NOTE_TYPE_META } from '../shared/constants'
+import { resolveReference, visitContent, type ReferenceEntry } from '../shared/notebook'
 import type { AttachmentRecord, NoteRecord } from '../shared/types'
+import type { NotesDatabase } from './database'
+import { escapeHtml } from './utils'
+
+// Resolve at export time so a rename, move or deletion never leaves a stale
+// title in a note or a reusable template. Only load indexes for linked notes.
+export function resolveExportNotes(db: NotesDatabase, notes: NoteRecord[]) {
+  const indexes = new Map<string, ReferenceEntry[]>()
+  return notes.map(note => {
+    if (!note.contentHtml.includes('data-reference=')) return note
+    const index = indexes.get(note.projectId) ?? db.referenceIndex(note.projectId)
+    indexes.set(note.projectId, index)
+    const label = (noteId: string, blockId?: string) =>
+      '〔' + (resolveReference(index, { noteId, blockId }) ?? '引用已失效') + '〕'
+    const contentHtml = note.contentHtml.replace(
+      /<span data-reference="([^"]*)"(?: data-block="([^"]*)")?>[^<]*<\/span>/g,
+      (_, id, block) => escapeHtml(label(id, block))
+    )
+    // Tiptap serializes each reference as ↗. Account for arrows typed as
+    // ordinary text as well, leaving the original block separators intact.
+    const arrows: string[] = []
+    visitContent(note.contentJson, node => {
+      if (node.type === 'noteReference') arrows.push(label(node.attrs?.noteId, node.attrs?.blockId))
+      if (node.type === 'text') for (const arrow of node.text?.match(/↗/g) ?? []) arrows.push(arrow)
+    })
+    let i = 0
+    const plainText = note.plainText.replace(/↗/g, () => arrows[i++] ?? '↗')
+    return { ...note, contentHtml, plainText }
+  })
+}
 
 export function renderExportDocument(
   notes: NoteRecord[],

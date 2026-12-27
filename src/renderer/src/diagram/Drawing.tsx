@@ -1,10 +1,9 @@
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { layout, type Diagram, type Edge, type Box, type Scene } from './model'
+import { layout, linkMarker, shapeDistance, type Diagram, type Edge, type Box, type Scene } from './model'
 
 function boundary(n: Box, dx: number, dy: number) {
-  const x = Math.abs(dx) * 2 / n.w, y = Math.abs(dy) * 2 / n.h
-  const div = n.shape === 'diamond' ? x + y : n.shape === 'circle' ? Math.hypot(x, y) : Math.max(x, y)
+  const div = shapeDistance(n, dx, dy)
   return [n.x + dx / (div || 1), n.y + dy / (div || 1)]
 }
 
@@ -59,7 +58,7 @@ export function Drawing({ model, scene, selected, target, interactive = false }:
       <g fill={n.fill} stroke={n.color} strokeWidth={2}><Shape node={n} /></g>
       {n.lines.map((line, i) => <text key={i} fill={n.ink} fontSize={n.fontSize}
         y={(i-(n.lines.length-1)/2)*(n.fontSize+5)}>{line}</text>)}
-      {n.noteId && <text x={n.w/2-4} y={-n.h/2+2} fontSize={19} stroke="#ffffff" strokeWidth="3"
+      {n.noteId && <text {...linkMarker(n)} fontSize={19} stroke="#ffffff" strokeWidth="3"
         paintOrder="stroke" fill="#1565b0">↗</text>}
       {n.folded && model.nodes.some(c => c.parent === n.id) &&
         <text x={n.w/2+10} fill="#165a95" fontSize="22">⊕</text>}

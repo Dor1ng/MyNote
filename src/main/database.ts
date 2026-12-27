@@ -454,6 +454,9 @@ export class NotesDatabase {
     if (this.db.prepare('SELECT 1 FROM tasks WHERE project_id=?').get(projectId)) {
       throw new Error('项目内仍有待办，请先归档项目或删除待办')
     }
+    if (this.db.prepare('SELECT 1 FROM note_templates WHERE project_id=?').get(projectId)) {
+      throw new Error('项目内仍有模板，请先归档项目、将模板改为全局或删除模板')
+    }
     this.db.prepare('DELETE FROM projects WHERE id = ?').run(projectId)
     const settings = this.getSettings()
     if (settings.currentProjectId === projectId) {

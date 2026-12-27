@@ -10,12 +10,12 @@ import { Modal } from './Modal'
 interface ExportDialogProps {
   note: NoteRecord
   project: ProjectRecord
-  selectedDate: string
   onClose: () => void
   onExport: (scope: 'note' | 'day' | 'range', format: ExportFormat, startDate?: string, endDate?: string) => Promise<void>
 }
 
-export function ExportDialog({ note, project, selectedDate, onClose, onExport }: ExportDialogProps) {
+export function ExportDialog({ note, project, onClose, onExport }: ExportDialogProps) {
+  const selectedDate = note.noteDate
   const [scope, setScope] = useState<'note' | 'day' | 'range'>('note')
   const [format, setFormat] = useState<ExportFormat | 'pdf'>('md')
   const [startDate, setStartDate] = useState(selectedDate)

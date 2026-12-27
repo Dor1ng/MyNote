@@ -16,7 +16,7 @@ import { normalizeDate, sanitizeFileName } from './utils'
 import { createBackupArchive } from './backup'
 import { pdfNotes, printNotes } from './pdf'
 import type { PdfRequest } from '../shared/media'
-import { renderExportDocument } from './export-format'
+import { renderExportDocument, resolveExportNotes } from './export-format'
 
 const IMAGE_MIME_EXTENSIONS: Record<string, string> = {
   'image/png': '.png',
@@ -144,7 +144,7 @@ export class WorkspaceService {
       if (result.canceled || !result.filePath) return { canceled: true }
       const outputPath = result.filePath.endsWith(extension) ? result.filePath : `${result.filePath}${extension}`
       const assetsDir = join(dirname(outputPath), 'assets')
-      this.writeExportFile(outputPath, [note], request.format, project.name, assetsDir)
+      this.writeExportFile(outputPath, resolveExportNotes(this.db, [note]), request.format, project.name, assetsDir)
       return { canceled: false, path: outputPath, fileCount: 1 }
     }
 
@@ -163,7 +163,7 @@ export class WorkspaceService {
         .filter((note): note is NoteRecord => Boolean(note))
       if (notes.length === 0) throw new Error('当天没有可导出的笔记')
       const filePath = join(folder.filePaths[0], `${date}_${sanitizeFileName(project.name)}${extension}`)
-      this.writeExportFile(filePath, notes, request.format, project.name, join(folder.filePaths[0], 'assets'))
+      this.writeExportFile(filePath, resolveExportNotes(this.db, notes), request.format, project.name, join(folder.filePaths[0], 'assets'))
       return { canceled: false, path: filePath, fileCount: 1 }
     }
 
@@ -182,7 +182,7 @@ export class WorkspaceService {
     )
     mkdirSync(directory, { recursive: true })
     const byDate = new Map<string, NoteRecord[]>()
-    for (const note of notes) {
+    for (const note of resolveExportNotes(this.db, notes)) {
       const list = byDate.get(note.noteDate) ?? []
       list.push(note)
       byDate.set(note.noteDate, list)

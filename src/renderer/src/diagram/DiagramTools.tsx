@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import type { NoteSummary } from '../../../shared/types'
 import { diagramAttrs } from './Drawing'
-import { createDiagram, layout, readModel, type Diagram } from './model'
+import { createDiagram, hitNode, layout, readModel, type Diagram } from './model'
 import { Studio } from './Studio'
 import './diagram.css'
 
@@ -71,7 +71,7 @@ export const DiagramNode = Node.create({
         const rect = img.getBoundingClientRect()
         const x = (event.clientX - rect.left) * scene.width / rect.width + scene.left
         const y = (event.clientY - rect.top) * scene.height / rect.height + scene.top
-        const hit = scene.nodes.reverse().find(n => Math.abs(n.x - x) <= n.w/2 && Math.abs(n.y - y) <= n.h/2)
+        const hit = scene.nodes.reverse().find(n => hitNode(n, x, y))
         if (hit?.noteId) send({ noteId: hit.noteId })
       }
       dom.append(img)
