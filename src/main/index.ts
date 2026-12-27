@@ -1,7 +1,7 @@
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { app, BrowserWindow, dialog, Menu, net, protocol, shell } from 'electron'
+import { app, BrowserWindow, dialog, Menu, net, Notification, protocol, shell } from 'electron'
 import { NotesDatabase, openNotesDatabase } from './database'
 import { registerIpc } from './ipc'
 import { WorkspaceService } from './workspace'
@@ -102,10 +102,32 @@ app.whenReady().then(async () => {
     app.quit()
     return
   }
+  if (process.platform === 'win32') app.setAppUserModelId('local.my-notes')
   await registerAssetProtocol(db)
   const workspace = new WorkspaceService(db)
   registerIpc(db, workspace)
   createWindow()
+  if (Notification.isSupported()) {
+    const checkTasks = () => {
+      if (!db) return
+      try {
+        for (const task of db.tasks.due(new Date())) {
+          const alert = new Notification({
+            title: '待办提醒 · ' + db.getProject(task.projectId)?.name,
+            body: task.title + '\n' + task.date + ' ' + task.start
+          })
+          alert.on('click', () => { mainWindow?.show(); mainWindow?.focus() })
+          alert.show()
+          db.tasks.markNotified(task)
+        }
+      } catch (error) {
+        console.warn('待办提醒发送失败', error)
+      }
+    }
+    checkTasks()
+    const timer = setInterval(checkTasks, 30_000)
+    app.on('will-quit', () => clearInterval(timer))
+  }
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow()

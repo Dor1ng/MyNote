@@ -1,4 +1,5 @@
 import { managedPath, MediaStore } from './media'
+import { identifyBoxes, TaskStore } from './tasks'
 import { randomUUID } from 'node:crypto'
 import { existsSync, rmSync, statSync } from 'node:fs'
 import { join } from 'node:path'
@@ -78,6 +79,7 @@ export function openNotesDatabase(root: string): NotesDatabase {
 export class NotesDatabase {
   private readonly db: DatabaseSync
   readonly media: MediaStore
+  readonly tasks: TaskStore
   readonly dataRoot: string
   readonly attachmentsRoot: string
 
@@ -87,6 +89,7 @@ export class NotesDatabase {
     this.attachmentsRoot = join(dataRoot, 'attachments')
     this.db = new DatabaseSync(join(dataRoot, 'notes.db'))
     this.media = new MediaStore(this.db, this.attachmentsRoot)
+    this.tasks = new TaskStore(this.db, work => this.transaction(work))
     try {
       const version = Number(this.db.prepare('PRAGMA user_version').get()?.user_version)
       const upgrading = version < UPGRADE_VERSION &&
@@ -97,6 +100,7 @@ export class NotesDatabase {
       this.transaction(() => {
         this.migrate()
         this.media.migrate()
+        this.tasks.migrate()
         this.ensureDefaultProject()
         if (upgrading) {
           this.db.prepare('INSERT INTO upgrade_history(version, upgraded_at) VALUES (?, ?)')
@@ -442,6 +446,9 @@ export class NotesDatabase {
     if (!project.archivedAt && active.length <= 1) throw new Error('至少需要保留一个活动项目')
     const count = this.db.prepare('SELECT COUNT(*) AS count FROM notes WHERE project_id = ?').get(projectId) as Row
     if (Number(count.count) > 0) throw new Error('项目内仍有笔记，只能归档，不能永久删除')
+    if (this.db.prepare('SELECT 1 FROM tasks WHERE project_id=?').get(projectId)) {
+      throw new Error('项目内仍有待办，请先归档项目或删除待办')
+    }
     this.db.prepare('DELETE FROM projects WHERE id = ?').run(projectId)
     const settings = this.getSettings()
     if (settings.currentProjectId === projectId) {
@@ -497,12 +504,11 @@ export class NotesDatabase {
       .get(noteId) as Row | undefined
     if (!row) return null
     const summary = this.mapSummary(row)
+    const contentJson = jsonParse<Record<string, unknown>>(String(row.content_json), {type: 'doc', content: []})
+    identifyBoxes(contentJson)
     return {
       ...summary,
-      contentJson: jsonParse<Record<string, unknown>>(String(row.content_json), {
-        type: 'doc',
-        content: []
-      }),
+      contentJson,
       contentHtml: String(row.content_html ?? ''),
       plainText: String(row.plain_text ?? ''),
       attachments: this.listAttachments(noteId)
@@ -584,6 +590,7 @@ export class NotesDatabase {
             )
         }
         this.syncTags(id, input.projectId, tags)
+        this.tasks.sync(id, input.projectId, savedDate, structuredClone(input.contentJson), input.contentHtml)
         const note = this.getNote(id)
         if (!note) throw new Error('笔记保存失败')
         return note

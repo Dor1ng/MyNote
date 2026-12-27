@@ -2,6 +2,10 @@ import { contextBridge, ipcRenderer } from 'electron'
 import type { AppApi } from '../shared/types'
 
 const api: AppApi = {
+  listTasks: project => ipcRenderer.invoke('tasks:list', project),
+  saveTask: (project, task, id) => ipcRenderer.invoke('tasks:save', project, task, id),
+  toggleTask: (project, id, done, date) => ipcRenderer.invoke('tasks:toggle', project, id, done, date),
+  removeTask: (project, id) => ipcRenderer.invoke('tasks:remove', project, id),
   getSnapshot: () => ipcRenderer.invoke('app:getSnapshot'),
   setCurrentProject: (projectId) => ipcRenderer.invoke('app:setCurrentProject', projectId),
   setCurrentDate: (projectId, date) => ipcRenderer.invoke('app:setCurrentDate', projectId, date),

@@ -1,4 +1,5 @@
 import { ipcMain } from 'electron'
+import type { TaskInput } from '../shared/tasks'
 import type {
   CreateProjectInput,
   ExportRequest,
@@ -15,6 +16,13 @@ import { NotesDatabase } from './database'
 import { WorkspaceService } from './workspace'
 
 export function registerIpc(db: NotesDatabase, workspace: WorkspaceService): void {
+  ipcMain.handle('tasks:list', (_, project: string) => db.tasks.list(project))
+  ipcMain.handle('tasks:save', (_, project: string, task: TaskInput, id?: string) => db.tasks.save(project, task, id))
+  ipcMain.handle('tasks:remove', (_, project: string, id: string) => db.tasks.remove(project, id))
+  ipcMain.handle('tasks:toggle', (_, project: string, id: string, done: boolean, date: string) => {
+    const noteId = db.tasks.toggle(project, id, done, date)
+    return noteId ? db.getNote(noteId) : null
+  })
   ipcMain.handle('app:getSnapshot', () => workspace.getSnapshot())
   ipcMain.handle('app:setCurrentProject', (_event, projectId: string) => db.setCurrentProject(projectId))
   ipcMain.handle('app:setCurrentDate', (_event, projectId: string, date: string) =>

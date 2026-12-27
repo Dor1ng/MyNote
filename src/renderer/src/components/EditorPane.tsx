@@ -10,7 +10,7 @@ import { MediaTools } from '../media/MediaTools'
 import { Image } from '@tiptap/extension-image'
 import { Placeholder } from '@tiptap/extension-placeholder'
 import { TaskList } from '@tiptap/extension-task-list'
-import { TaskItem } from '@tiptap/extension-task-item'
+import { SyncedTaskItem, useSavedBoxes } from '../tasks/checkbox'
 import { Table, TableCell, TableHeader } from '@tiptap/extension-table'
 import { TableRow } from '@tiptap/extension-table-row'
 import {
@@ -346,7 +346,7 @@ function EditorSession({
             : '开始记录今天的学习与思考……'
       }),
       TaskList,
-      TaskItem.configure({ nested: true }),
+      SyncedTaskItem,
       Table.configure({ resizable: true }),
       TableRow,
       TableHeader,
@@ -419,6 +419,7 @@ function EditorSession({
     }
   })
 
+  useSavedBoxes(editor, note?.id, latestRef)
   const editorState = useEditorState({
     editor,
     selector: ({ editor: current }) => {

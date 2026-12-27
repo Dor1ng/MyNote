@@ -1,4 +1,5 @@
 import type { MediaApi } from './media'
+import type { TaskApi } from './tasks'
 
 export const NOTE_TYPES = [
   'quick',
@@ -197,7 +198,7 @@ export interface SaveAttachmentInput {
   bytes: Uint8Array
 }
 
-export interface AppApi extends MediaApi {
+export interface AppApi extends MediaApi, TaskApi {
   getSnapshot(): Promise<WorkbookSnapshot>
   setCurrentProject(projectId: string): Promise<void>
   setCurrentDate(projectId: string, date: string): Promise<void>

@@ -24,6 +24,7 @@ import { zhCN } from 'date-fns/locale'
 import { NOTE_TYPE_META } from '../../../shared/constants'
 import type { NoteSummary, NoteType, ProjectRecord, TagRecord, WorkbookSnapshot } from '../../../shared/types'
 import { groupByDate } from '../editing/dates'
+import { taskOnDay, type Task } from '../../../shared/tasks'
 import { formatChineseDate, isDateInMonth, monthGrid, todayIso } from '../utils'
 
 export type NavigationMode = 'day' | 'all' | 'tags' | 'trash' | 'search'
@@ -61,6 +62,8 @@ interface CombinedSidebarProps {
   onTagFilter: (tag: string | null) => void
   onSelectNote: (noteId: string) => void
   onOpenNewNoteDialog: () => void
+  onOpenTasks: () => void
+  tasks: Task[]
   onOpenQuickCapture: () => void
   onDeleteNote: (note: NoteSummary, permanent: boolean) => void
   onBatchDelete: (notes: NoteSummary[], permanent: boolean) => void
@@ -90,6 +93,8 @@ export function CombinedSidebar({
   onTagFilter,
   onSelectNote,
   onOpenNewNoteDialog,
+  onOpenTasks,
+  tasks,
   onOpenQuickCapture,
   onDeleteNote,
   onBatchDelete,
@@ -258,9 +263,11 @@ export function CombinedSidebar({
             <div className="calendar-grid">
               {calendarDays.map((date) => {
                 const iso = format(date, 'yyyy-MM-dd')
+                const count = tasks.filter(t => !t.done && taskOnDay(t, iso)).length
                 return (
                   <button
                     key={iso}
+                    title={count ? iso + ' · ' + count + ' 项待办' : iso}
                     className={[
                       'calendar-day',
                       !isDateInMonth(date, monthAnchor) ? 'outside' : '',
@@ -275,6 +282,7 @@ export function CombinedSidebar({
                   >
                     <span>{format(date, 'd')}</span>
                     {(noteCounts.get(iso) ?? 0) > 0 && <i className="note-dot" />}
+                    {count > 0 && <i className="task-dot" />}
                   </button>
                 )
               })}
@@ -290,6 +298,9 @@ export function CombinedSidebar({
           <button className="button secondary new-note-button" type="button" onClick={onOpenQuickCapture}>
             <Sparkles size={15} />
             快捷小记
+          </button>
+          <button className="button secondary new-note-button" type="button" onClick={onOpenTasks} title="待办中心">
+            <CheckSquare2 size={15} />待办中心
           </button>
         </div>
 

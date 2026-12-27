@@ -26,6 +26,8 @@ import { EditorPane } from './components/EditorPane'
 import { ExportDialog } from './components/ExportDialog'
 import { MoveNoteDialog } from './components/MoveNoteDialog'
 import { NewNoteDialog } from './components/NewNoteDialog'
+import { TaskCenter, useProjectTasks } from './tasks/TaskCenter'
+import { syncSavedBoxes } from './tasks/checkbox'
 import { QuickCaptureDialog } from './components/QuickCaptureDialog'
 import { CombinedSidebar, type NavigationMode } from './components/CombinedSidebar'
 import { ProjectDialog } from './components/ProjectDialog'
@@ -79,6 +81,7 @@ export default function App() {
   const [exportOpen, setExportOpen] = useState(false)
   const [moveOpen, setMoveOpen] = useState(false)
   const [newNoteDialogOpen, setNewNoteDialogOpen] = useState(false)
+  const [taskDialog, setTaskDialog] = useState<'list' | 'new' | null>(null)
   const [quickCaptureOpen, setQuickCaptureOpen] = useState(false)
   const [confirmState, setConfirmState] = useState<ConfirmState>(null)
   const [toast, setToast] = useState<ToastState | null>(null)
@@ -94,6 +97,7 @@ export default function App() {
       null
     )
   }, [snapshot])
+  const taskState = useProjectTasks(currentProject?.id, allProjectNotes)
 
   useEffect(() => {
     void bootstrap()
@@ -366,6 +370,7 @@ export default function App() {
   }
 
   function onNoteSaved(saved: NoteRecord) {
+    syncSavedBoxes(saved)
     setNotes((previous) =>
       previous.map((note) => (note.id === saved.id ? toSummary(saved) : note))
     )
@@ -721,6 +726,8 @@ export default function App() {
           onTagFilter={setSelectedTag}
           onSelectNote={setSelectedNoteId}
           onOpenNewNoteDialog={() => setNewNoteDialogOpen(true)}
+          tasks={taskState.tasks}
+          onOpenTasks={() => setTaskDialog('list')}
           onOpenQuickCapture={() => setQuickCaptureOpen(true)}
           onDeleteNote={(note, permanent) => requestDelete(note, permanent)}
           onBatchDelete={(items, permanent) => requestBatchDelete(items, permanent)}
@@ -862,8 +869,34 @@ export default function App() {
 
       {newNoteDialogOpen && (
         <NewNoteDialog
+          onTask={() => setTaskDialog('new')}
           onClose={() => setNewNoteDialogOpen(false)}
           onSelect={(type) => void createNote(type)}
+        />
+      )}
+
+      {taskDialog && (
+        <TaskCenter
+          key={currentProject.id}
+          projectId={currentProject.id}
+          projectName={currentProject.name}
+          notes={allProjectNotes.filter(n => n.projectId === currentProject.id)}
+          initialDate={taskDialog === 'new' ? selectedDate : undefined}
+          {...taskState}
+          onClose={() => setTaskDialog(null)}
+          onSaved={saved => {
+            setCurrentNote(previous => previous?.id === saved.id ? saved : previous)
+            onNoteSaved(saved)
+          }}
+          onOpen={target => {
+            setTaskDialog(null)
+            setTypeFilter('all')
+            setSelectedTag(null)
+            setSearchText('')
+            setDebouncedSearch('')
+            setSelectedNoteId(target.id)
+            void selectDate(target.noteDate).catch(showError)
+          }}
         />
       )}
 
