@@ -23,7 +23,8 @@ import { addDays, format, parseISO } from 'date-fns'
 import { zhCN } from 'date-fns/locale'
 import { NOTE_TYPE_META } from '../../../shared/constants'
 import type { NoteSummary, NoteType, ProjectRecord, TagRecord, WorkbookSnapshot } from '../../../shared/types'
-import { formatChineseDate, formatShortDate, isDateInMonth, monthGrid, todayIso } from '../utils'
+import { groupByDate } from '../editing/dates'
+import { formatChineseDate, isDateInMonth, monthGrid, todayIso } from '../utils'
 
 export type NavigationMode = 'day' | 'all' | 'tags' | 'trash' | 'search'
 
@@ -128,15 +129,8 @@ export function CombinedSidebar({
     return types
   }, [project.weeklyReviewEnabled])
 
-  const groupedNotes = useMemo(() => {
-    const groups = new Map<string, NoteSummary[]>()
-    for (const note of notes) {
-      const group = groups.get(note.noteDate) ?? []
-      group.push(note)
-      groups.set(note.noteDate, group)
-    }
-    return [...groups.entries()].sort(([a], [b]) => b.localeCompare(a))
-  }, [notes])
+  const [order, setOrder] = useState<'desc' | 'asc'>('desc')
+  const groupedNotes = useMemo(() => groupByDate(notes, mode === 'all' ? order : 'desc'), [notes, mode, order])
 
   const selectedNotes = notes.filter((note) => selectedIds.has(note.id))
   const permanentDelete = mode === 'trash'
@@ -144,7 +138,7 @@ export function CombinedSidebar({
     mode === 'trash'
       ? '回收站'
       : mode === 'all'
-        ? '全部笔记'
+        ? '全部日期'
         : mode === 'tags'
           ? selectedTagName
             ? `标签：#${selectedTagName}`
@@ -216,21 +210,36 @@ export function CombinedSidebar({
           )}
         </div>
 
-        <button
-          className={`today-button ${calendarOpen ? 'calendar-active' : ''}`}
-          type="button"
-          onClick={() => {
-            onSelectDate(today)
-            setCalendarOpen((open) => !open)
-          }}
-        >
-          <CalendarDays size={16} />
-          <span>
-            <strong>今天</strong>
-            <small>{format(parseISO(today), 'M月d日 EEEE', { locale: zhCN })}</small>
-          </span>
-          <ChevronDown size={14} className={calendarOpen ? 'rotated' : ''} />
-        </button>
+        <div className="date-controls">
+          <button
+            className={`today-button ${mode === 'day' && selectedDate === today ? 'active' : ''}`}
+            type="button"
+            aria-expanded={calendarOpen}
+            onClick={() => {
+              onSelectDate(today)
+              setCalendarOpen((open) => !open)
+            }}
+          >
+            <CalendarDays size={16} />
+            <span>
+              <strong>今天</strong>
+              <small>{format(parseISO(today), 'M月d日 EEEE', { locale: zhCN })}</small>
+            </span>
+            <ChevronDown size={14} className={calendarOpen ? 'rotated' : ''} />
+          </button>
+          <button
+            type="button"
+            className={`today-button ${mode === 'all' ? 'active' : ''}`}
+            aria-pressed={mode === 'all'}
+            onClick={() => {
+              setCalendarOpen(false)
+              onModeChange('all')
+            }}
+          >
+            <Library size={16} />
+            <span><strong>全部日期</strong><small>{noteCounts.size} 天</small></span>
+          </button>
+        </div>
 
         {calendarOpen && (
           <section className="calendar-popover" aria-label="月历">
@@ -334,6 +343,12 @@ export function CombinedSidebar({
           <strong>{title}</strong>
           <span>{notes.length} 篇</span>
         </div>
+        {mode === 'all' && !selectMode && (
+          <select className="date-sort" aria-label="日期排序" value={order} onChange={event => setOrder(event.target.value as 'asc' | 'desc')}>
+            <option value="desc">从新到旧</option>
+            <option value="asc">从旧到新</option>
+          </select>
+        )}
         {selectMode && (
           <button
             className="button danger compact"
@@ -364,7 +379,7 @@ export function CombinedSidebar({
           <section key={date} className="merged-note-group">
             {mode !== 'day' && (
               <div className="note-group-heading">
-                <span>{formatShortDate(date)}</span>
+                <span>{formatChineseDate(date, true)}</span>
                 <small>{group.length}</small>
               </div>
             )}

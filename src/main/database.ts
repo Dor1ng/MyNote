@@ -53,6 +53,10 @@ const DEFAULT_SETTINGS: AppSettings = {
   quotaBytes: DEFAULT_QUOTA_BYTES,
   leftWidth: 470,
   pageMargin: 64,
+  bodyFont: 'DengXian',
+  bodyFontSize: 16,
+  codeFont: 'Consolas',
+  codeFontSize: 14,
   saveMode: 'auto',
   autoSaveSeconds: 5,
   currentProjectId: null,
@@ -281,6 +285,10 @@ export class NotesDatabase {
       quotaBytes: this.getSetting('quotaBytes', DEFAULT_SETTINGS.quotaBytes),
       leftWidth: this.getSetting('leftWidth', DEFAULT_SETTINGS.leftWidth),
       pageMargin: this.getSetting('pageMargin', DEFAULT_SETTINGS.pageMargin),
+      bodyFont: this.getSetting('bodyFont', DEFAULT_SETTINGS.bodyFont),
+      bodyFontSize: this.getSetting('bodyFontSize', DEFAULT_SETTINGS.bodyFontSize),
+      codeFont: this.getSetting('codeFont', DEFAULT_SETTINGS.codeFont),
+      codeFontSize: this.getSetting('codeFontSize', DEFAULT_SETTINGS.codeFontSize),
       saveMode: this.getSetting('saveMode', DEFAULT_SETTINGS.saveMode),
       autoSaveSeconds: this.getSetting('autoSaveSeconds', DEFAULT_SETTINGS.autoSaveSeconds),
       currentProjectId: this.getSetting('currentProjectId', null),
@@ -289,6 +297,21 @@ export class NotesDatabase {
   }
 
   updateSettings(patch: Partial<AppSettings>): AppSettings {
+    const fonts = ['bodyFont', 'codeFont'] as const
+    const sizes = ['bodyFontSize', 'codeFontSize'] as const
+    for (const key of fonts) {
+      const value = patch[key]
+      if (value === undefined) continue
+      if (typeof value !== 'string' || !value.trim() || value.length > 128 || /[;"{}\\\r\n]/.test(value)) {
+        throw new Error('请选择有效字体')
+      }
+    }
+    for (const key of sizes) {
+      const value = patch[key]
+      if (value !== undefined && (!Number.isFinite(value) || value < 8 || value > 128)) {
+        throw new Error('字号必须在 8 至 128 像素之间')
+      }
+    }
     if (patch.trashRetentionDays !== undefined) {
       const days = Math.round(patch.trashRetentionDays)
       if (days < 1 || days > 3650) throw new Error('回收站保留天数必须在 1 至 3650 天之间')
@@ -307,6 +330,9 @@ export class NotesDatabase {
     }
     if (patch.pageMargin !== undefined) {
       this.setSetting('pageMargin', Math.min(160, Math.max(24, Math.round(patch.pageMargin))))
+    }
+    for (const key of [...fonts, ...sizes]) {
+      if (patch[key] !== undefined) this.setSetting(key, patch[key])
     }
     if (patch.saveMode !== undefined) {
       this.setSetting('saveMode', patch.saveMode === 'manual' ? 'manual' : 'auto')

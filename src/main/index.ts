@@ -44,6 +44,18 @@ function createWindow(): void {
   })
 
   mainWindow.once('ready-to-show', () => mainWindow?.show())
+  mainWindow.webContents.on('will-prevent-unload', event => {
+    if (!mainWindow) return
+    const choice = dialog.showMessageBoxSync(mainWindow, {
+      type: 'warning',
+      buttons: ['返回编辑', '放弃更改并离开'],
+      defaultId: 0,
+      cancelId: 0,
+      message: '仍有未保存的笔记',
+      detail: '离开后会丢失未保存的更改。请返回编辑并保存笔记，或确认放弃更改。'
+    })
+    if (choice === 1) event.preventDefault()
+  })
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https?:\/\//i.test(url)) void shell.openExternal(url)
     return { action: 'deny' }
@@ -108,7 +120,7 @@ app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit()
 })
 
-app.on('before-quit', () => {
+app.on('will-quit', () => {
   db?.close()
   db = null
 })

@@ -13,6 +13,7 @@ import {
 import { CHANGELOG, CURRENT_VERSION } from '../../../shared/changelog'
 import type { AppSettings, StorageUsage } from '../../../shared/types'
 import { extractErrorMessage, formatBytes, formatDateTime } from '../utils'
+import { FontSettings, type Typography } from '../editing/Typography'
 import { Modal } from './Modal'
 
 interface SettingsDialogProps {
@@ -46,6 +47,12 @@ export function SettingsDialog({
 }: SettingsDialogProps) {
   const [tab, setTab] = useState(initialTab)
   const [retentionDays, setRetentionDays] = useState(String(settings.trashRetentionDays))
+  const [typography, setTypography] = useState<Typography>(() => ({
+    bodyFont: settings.bodyFont,
+    bodyFontSize: settings.bodyFontSize,
+    codeFont: settings.codeFont,
+    codeFontSize: settings.codeFontSize
+  }))
   const [pageMargin, setPageMargin] = useState(String(settings.pageMargin))
   const [saveMode, setSaveMode] = useState<'auto' | 'manual'>(settings.saveMode)
   const [autoSaveSeconds, setAutoSaveSeconds] = useState(String(settings.autoSaveSeconds))
@@ -92,6 +99,7 @@ export function SettingsDialog({
               void run(async () => {
                 await onUpdateSettings({
                   trashRetentionDays: Number(retentionDays),
+                  ...typography,
                   pageMargin: Number(pageMargin),
                   saveMode,
                   autoSaveSeconds: Number(autoSaveSeconds)
@@ -150,9 +158,10 @@ export function SettingsDialog({
                   <Archive size={16} />
                   <div>
                     <h3>编辑器页面</h3>
-                    <p>控制 Word 式编辑页正文的左右留白。</p>
+                    <p>默认字体和字号仅应用于未单独设置格式的文字。</p>
                   </div>
                 </div>
+                <FontSettings value={typography} onChange={setTypography} />
                 <label className="field horizontal-field">
                   <span>左右页边距</span>
                   <span className="input-suffix">

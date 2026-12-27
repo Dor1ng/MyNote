@@ -1415,6 +1415,7 @@ button:disabled {
 }
 
 .editor-scroll {
+  container-type: inline-size;
   min-height: 0;
   padding: 22px;
   overflow-y: auto;
@@ -1425,7 +1426,7 @@ button:disabled {
   width: min(100%, 900px);
   min-height: 100%;
   margin: 0 auto;
-  padding: 38px var(--page-margin, 64px) 72px;
+  padding: 38px min(var(--page-margin, 64px), 12%) 72px;
   border: 1px solid var(--border);
   border-radius: 2px;
   background: var(--surface-raised);
@@ -1769,7 +1770,7 @@ button:disabled {
 }
 
 .table-tools-wrap {
-  position: relative;
+  position: static;
   display: inline-flex;
   flex: 0 0 auto;
 }
@@ -1779,7 +1780,7 @@ button:disabled {
   z-index: 45;
   top: calc(100% + 5px);
   right: 0;
-  width: 292px;
+  width: min(292px, 100%);
   padding: 8px;
   border: 1px solid var(--border-strong);
   border-radius: 7px;
@@ -1862,8 +1863,9 @@ button:disabled {
   min-height: 430px;
   outline: 0;
   color: var(--text);
-  font-family: "DengXian", "等线", "Microsoft YaHei UI", "Segoe UI", sans-serif;
-  font-size: 16px;
+  font-family: var(--body-font, "DengXian"), "Microsoft YaHei UI", "Segoe UI", sans-serif;
+  font-size: var(--body-size, 16px);
+  tab-size: 4;
   line-height: 1.5;
   user-select: text;
   overflow-wrap: anywhere;
@@ -1933,8 +1935,8 @@ button:disabled {
   border: 1px solid var(--border);
   border-radius: 4px;
   background: var(--surface-soft);
-  font-family: "Cascadia Code", Consolas, monospace;
-  font-size: 0.82em;
+  font-family: var(--code-font, Consolas), monospace;
+  font-size: var(--code-size, 14px);
 }
 
 .tiptap-document pre {
@@ -1945,12 +1947,13 @@ button:disabled {
   border-radius: 6px;
   color: var(--text);
   background: var(--surface-soft);
-  font-family: "Cascadia Code", Consolas, monospace;
-  font-size: 0.82em;
+  font-family: var(--code-font, Consolas), monospace;
+  font-size: var(--code-size, 14px);
   line-height: 1.6;
 }
 
 .tiptap-document pre code {
+  font: inherit;
   padding: 0;
   border: 0;
   background: transparent;
@@ -2055,6 +2058,7 @@ button:disabled {
 
 .tiptap-document th,
 .tiptap-document td {
+  position: relative;
   min-width: 60px;
   padding: 6px 8px;
   border: 1px solid var(--border-strong);
@@ -2092,6 +2096,10 @@ button:disabled {
   height: 0;
   color: var(--text-faint);
   pointer-events: none;
+}
+
+.tiptap-document .selectedCell ::selection {
+  background: transparent;
 }
 
 .tiptap-document .selectedCell::after {
@@ -2933,4 +2941,187 @@ button:disabled {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
+}
+
+.date-controls {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 6px;
+}
+
+.date-sort,
+.font-settings select,
+.code-tools select,
+.note-find input {
+  min-width: 0;
+  padding: 4px 7px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  color: var(--text);
+  background: var(--surface-raised);
+  font-size: 11px;
+}
+
+.font-settings {
+  display: grid;
+  gap: 7px;
+  margin: 12px 0;
+}
+
+.font-settings > div {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 46px minmax(80px, 1fr) 74px auto;
+  gap: 8px;
+  font-size: 11px;
+}
+
+.font-settings :is(input, select) {
+  width: 100%;
+}
+
+.toolbar-select option {
+  color: var(--text);
+  background: var(--surface-raised);
+}
+
+.highlight-control small {
+  color: var(--accent-strong);
+  font-size: 10px;
+}
+
+.tiptap-document.painting {
+  cursor: crosshair;
+}
+
+.note-find {
+  position: sticky;
+  top: -22px;
+  z-index: 6;
+  display: grid;
+  width: min(100%, 460px);
+  gap: 6px;
+  margin: -12px 0 10px auto;
+  padding: 9px;
+  font-size: 11px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-soft);
+}
+
+.note-find + .editor-page .editor-toolbar {
+  top: 64px;
+}
+
+.note-find div,
+.code-tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.note-find input {
+  flex: 1 1 80px;
+}
+
+.note-find output {
+  color: var(--text-soft);
+  margin-inline: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.note-find button,
+.code-tools button {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 7px;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-soft);
+  font: 11px "Microsoft YaHei UI", sans-serif;
+}
+
+:is(.note-find, .code-tools) button:is([aria-pressed="true"], :hover) {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.tiptap-document .note-match {
+  color: #402e06;
+  background: #fbdf87;
+}
+
+.tiptap-document .note-match.current {
+  background: #ffab51;
+  outline: 1px solid #dd6c21;
+  border-radius: 2px;
+}
+
+.code-block {
+  min-width: 0;
+  margin: 1em 0;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface-soft);
+}
+
+.code-tools {
+  padding: 6px;
+  margin: 0;
+  white-space: normal;
+  user-select: none;
+}
+
+.code-tools select {
+  margin-right: auto;
+  max-width: 100%;
+}
+
+.tiptap-document .code-block pre {
+  position: relative;
+  margin: 0;
+  border: none;
+  border-top: 1px solid var(--border);
+  border-radius: 0 0 6px 6px;
+  white-space: pre;
+  overflow-wrap: normal;
+  padding-left: 1em;
+}
+
+.tiptap-document .code-block pre[data-wrap="true"] {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.tiptap-document .code-block pre[data-numbers="true"] {
+  padding-left: 5.5ch;
+}
+
+.code-line-number {
+  position: absolute;
+  left: 0;
+  width: 4ch;
+  color: var(--text-faint);
+  text-align: right;
+  user-select: none;
+  pointer-events: none;
+}
+
+.code-line-number::before {
+  content: attr(data-line);
+}
+
+.code-block :is(.hljs-keyword, .hljs-meta, .hljs-selector-tag, .hljs-tag) { color: light-dark(#7f3da5, #dcb0ff); }
+.code-block :is(.hljs-string, .hljs-regexp, .hljs-attr) { color: light-dark(#027964, #81debf); }
+.code-block :is(.hljs-title, .hljs-built_in, .hljs-type) { color: light-dark(#235eae, #92c4ff); }
+.code-block :is(.hljs-literal, .hljs-number, .hljs-variable) { color: light-dark(#a14512, #ffac78); }
+.code-block .hljs-comment { color: var(--text-faint); font-style: italic; }
+
+@container (max-width: 440px) {
+  .editor-page { padding-inline: 14px; }
+  .editor-toolbar { position: relative; top: 0 !important; padding-inline: 5px; }
+  .table-size-fields { flex-wrap: wrap; }
+  .table-tools-menu { overflow-y: auto; max-height: 40vh; }
 }

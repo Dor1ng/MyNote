@@ -69,6 +69,10 @@ export interface AppSettings {
   quotaBytes: number
   leftWidth: number
   pageMargin: number
+  bodyFont: string
+  bodyFontSize: number
+  codeFont: string
+  codeFontSize: number
   saveMode: 'auto' | 'manual'
   autoSaveSeconds: number
   currentProjectId: string | null

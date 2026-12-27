@@ -20,9 +20,9 @@ import {
   Calendar,
   CheckSquare,
   ChevronRight,
+  Code,
   Code2,
   Download,
-  Highlighter,
   ImageIcon,
   Italic,
   List,
@@ -37,7 +37,13 @@ import {
   Underline as UnderlineIcon,
   Undo2
 } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { CodeBlock } from '../editing/codeBlock'
+import { editorExtensions } from '../editing/extensions'
+import { FindBar } from '../editing/FindBar'
+import { Highlighter } from '../editing/Highlighter'
+import { useNoteDraft } from '../editing/drafts'
+import { FontSelect, SizeInput, type Typography } from '../editing/Typography'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { NOTE_TYPE_META } from '../../../shared/constants'
 import type { NoteRecord, NoteStatus, NoteType, ProjectRecord, SaveNoteInput } from '../../../shared/types'
 import { extractErrorMessage, formatChineseDate } from '../utils'
@@ -241,6 +247,7 @@ const EMPTY_EDITOR_STATE = {
   bulletList: false,
   orderedList: false,
   taskList: false,
+  code: false,
   codeBlock: false,
   heading: 'p' as 'p' | 'h1' | 'h2' | 'h3',
   fontFamily: 'DengXian',
@@ -248,25 +255,13 @@ const EMPTY_EDITOR_STATE = {
   textColor: '#202020',
   lineHeight: '1.5',
   textAlign: 'left',
-  highlight: false,
-  highlightColor: '#ffe58f',
   imageSelected: false
-}
-
-type SaveState = 'saved' | 'saving' | 'dirty' | 'error'
-
-interface DraftData {
-  title: string
-  contentJson: Record<string, unknown>
-  contentHtml: string
-  plainText: string
-  tags: string[]
-  status: NoteStatus
 }
 
 interface EditorPaneProps {
   note: NoteRecord | null
   project: ProjectRecord
+  typography: Typography
   pageMargin: number
   onPageMarginChange: (value: number) => void
   saveMode: 'auto' | 'manual'
@@ -281,7 +276,13 @@ interface EditorPaneProps {
   onShowToast: (message: string, tone?: 'default' | 'error') => void
 }
 
-export function EditorPane({
+export function EditorPane(props: EditorPaneProps) {
+  const { note } = props
+  return <EditorSession key={note?.id + (note?.deletedAt ? '-trash' : '')} {...props} />
+}
+
+function EditorSession({
+  typography,
   note,
   project,
   pageMargin,
@@ -297,43 +298,32 @@ export function EditorPane({
   onExportRequest,
   onShowToast
 }: EditorPaneProps) {
-  const [title, setTitle] = useState('')
-  const [tags, setTags] = useState<string[]>([])
+  const { latestRef, persistNow, queueSave, saveState } = useNoteDraft({
+    note, saveMode, autoSaveSeconds, onSave, onSaved, onShowToast
+  })
+  const [title, setTitle] = useState(latestRef.current?.title ?? '')
+  const [tags, setTags] = useState<string[]>(latestRef.current?.tags ?? [])
   const [tagInput, setTagInput] = useState('')
-  const [status, setStatus] = useState<NoteStatus>(null)
-  const [saveState, setSaveState] = useState<SaveState>('saved')
-  const [highlightColor, setHighlightColor] = useState('#ffe58f')
+  const [status, setStatus] = useState<NoteStatus>(latestRef.current?.status ?? null)
   const [tableMenuOpen, setTableMenuOpen] = useState(false)
   const [tableRows, setTableRows] = useState(3)
   const [tableCols, setTableCols] = useState(3)
-  const latestRef = useRef<DraftData | null>(null)
-  const dirtyRef = useRef(false)
-  const timerRef = useRef<number | null>(null)
   const hydratingRef = useRef(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
-  const onSaveRef = useRef(onSave)
-  const onSavedRef = useRef(onSaved)
   const onShowToastRef = useRef(onShowToast)
-  const noteTypeRef = useRef<NoteType | null>(null)
-  const saveModeRef = useRef(saveMode)
-  const autoSaveSecondsRef = useRef(autoSaveSeconds)
-  const queueSaveRef = useRef<() => void>(() => {})
-  const persistNowRef = useRef<() => Promise<void>>(async () => {})
-
-  onSaveRef.current = onSave
-  onSavedRef.current = onSaved
+  const noteTypeRef = useRef<NoteType | null>(note?.type ?? null)
   onShowToastRef.current = onShowToast
-  noteTypeRef.current = note?.type ?? null
-  saveModeRef.current = saveMode
-  autoSaveSecondsRef.current = autoSaveSeconds
 
   const extensions = useMemo(
     () => [
       StarterKit.configure({
         heading: { levels: [1, 2, 3] },
         link: false,
+        codeBlock: false,
         underline: {}
       }),
+      ...editorExtensions,
+      CodeBlock,
       TextAlign.configure({ types: ['heading', 'paragraph'] }),
       TextStyle,
       FontSize,
@@ -360,7 +350,7 @@ export function EditorPane({
 
   const editor = useEditor({
     extensions,
-    content: note?.contentJson ?? { type: 'doc', content: [] },
+    content: latestRef.current?.contentJson ?? { type: 'doc', content: [] },
     editable: Boolean(note && !note.deletedAt),
     immediatelyRender: false,
     editorProps: {
@@ -418,7 +408,7 @@ export function EditorPane({
       if (noteTypeRef.current === 'quick') {
         latestRef.current.title = Array.from(plainText.trim()).slice(0, 50).join('')
       }
-      queueSaveRef.current()
+      queueSave()
     }
   })
 
@@ -426,7 +416,7 @@ export function EditorPane({
     editor,
     selector: ({ editor: current }) => {
       if (!current) return EMPTY_EDITOR_STATE
-      const textStyle = current.getAttributes('textStyle')
+      const textStyle = current.getAttributes(current.isActive('codeBlock') ? 'codeBlock' : 'textStyle')
       const paragraph = current.getAttributes('paragraph')
       const heading = current.getAttributes('heading')
       return {
@@ -437,6 +427,7 @@ export function EditorPane({
         bulletList: current.isActive('bulletList'),
         orderedList: current.isActive('orderedList'),
         taskList: current.isActive('taskList'),
+        code: current.isActive('code'),
         codeBlock: current.isActive('codeBlock'),
         heading: current.isActive('heading', { level: 1 })
           ? ('h1' as const)
@@ -445,8 +436,8 @@ export function EditorPane({
             : current.isActive('heading', { level: 3 })
               ? ('h3' as const)
               : ('p' as const),
-        fontFamily: String(textStyle.fontFamily ?? 'DengXian'),
-        fontSize: String(textStyle.fontSize ?? '16px'),
+        fontFamily: String(textStyle.fontFamily ?? ''),
+        fontSize: String(textStyle.fontSize ?? ''),
         textColor: String(textStyle.color ?? '#202020'),
         lineHeight: String(heading.lineHeight ?? paragraph.lineHeight ?? '1.5'),
         textAlign: current.isActive({ textAlign: 'center' })
@@ -454,8 +445,6 @@ export function EditorPane({
           : current.isActive({ textAlign: 'right' })
             ? 'right'
             : 'left',
-        highlight: current.isActive('highlight'),
-        highlightColor: String(current.getAttributes('highlight').color ?? '#ffe58f'),
         imageSelected: current.isActive('image')
       }
     }
@@ -463,104 +452,15 @@ export function EditorPane({
   const active = editorState ?? EMPTY_EDITOR_STATE
 
   useEffect(() => {
-    if (!note) {
-      setTitle('')
-      setTags([])
-      setStatus(null)
-      latestRef.current = null
-      return
-    }
-    if (dirtyRef.current) void persistNowRef.current()
-    hydratingRef.current = true
-    setTableMenuOpen(false)
-    setTitle(note.title)
-    setTags(note.tags)
-    setStatus(note.status)
-    setTagInput('')
-    setSaveState(note.deletedAt ? 'saved' : 'saved')
-    latestRef.current = {
-      title: note.title,
-      contentJson: note.contentJson,
-      contentHtml: note.contentHtml,
-      plainText: note.plainText,
-      tags: note.tags,
-      status: note.status
-    }
-    dirtyRef.current = false
-    if (timerRef.current) window.clearTimeout(timerRef.current)
-    editor?.commands.setContent(note.contentJson, { emitUpdate: false })
-    editor?.setEditable(!note.deletedAt)
-    window.setTimeout(() => {
-      hydratingRef.current = false
-    }, 0)
-  }, [note?.id, editor])
-
-  useEffect(() => {
-    if (!note) return
-    editor?.setEditable(!note.deletedAt)
-  }, [editor, note?.deletedAt])
-
-  useEffect(() => {
     const handleSaveShortcut = (event: KeyboardEvent) => {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
+      if (!event.defaultPrevented && (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
         event.preventDefault()
-        void persistNowRef.current()
+        void persistNow()
       }
     }
     window.addEventListener('keydown', handleSaveShortcut)
     return () => window.removeEventListener('keydown', handleSaveShortcut)
-  }, [])
-
-  const queueSave = useCallback(() => {
-    if (!note || note.deletedAt || !latestRef.current) return
-    dirtyRef.current = true
-    setSaveState('dirty')
-    if (timerRef.current) window.clearTimeout(timerRef.current)
-    if (saveModeRef.current === 'manual') return
-    timerRef.current = window.setTimeout(() => {
-      void persistNowRef.current()
-    }, autoSaveSecondsRef.current * 1000)
-  }, [note?.id, note?.deletedAt])
-
-  const persistNow = useCallback(async () => {
-    if (!note || note.deletedAt || !latestRef.current) return
-    if (timerRef.current) window.clearTimeout(timerRef.current)
-    const draft = latestRef.current
-    setSaveState('saving')
-    try {
-      const saved = await onSaveRef.current({
-        id: note.id,
-        projectId: note.projectId,
-        noteDate: note.noteDate,
-        type: note.type,
-        title: draft.title,
-        contentJson: draft.contentJson,
-        contentHtml: draft.contentHtml,
-        plainText: draft.plainText,
-        status: draft.status,
-        tags: draft.tags,
-        weekStart: note.weekStart
-      })
-      dirtyRef.current = false
-      setSaveState('saved')
-      onSavedRef.current(saved)
-    } catch (error) {
-      setSaveState('error')
-      onShowToastRef.current(extractErrorMessage(error), 'error')
-    }
-  }, [note?.id, note?.deletedAt])
-
-  queueSaveRef.current = queueSave
-  persistNowRef.current = persistNow
-
-  useEffect(() => {
-    if (timerRef.current) window.clearTimeout(timerRef.current)
-    if (saveMode === 'auto' && dirtyRef.current) {
-      timerRef.current = window.setTimeout(() => {
-        void persistNowRef.current()
-      }, autoSaveSeconds * 1000)
-    }
-  }, [saveMode, autoSaveSeconds])
+  }, [persistNow])
 
   const addTag = () => {
     const value = tagInput.trim().replace(/^#/, '')
@@ -627,6 +527,7 @@ export function EditorPane({
         mimeType: file.type,
         bytes
       })
+      if (editor.isDestroyed || !editor.isEditable) return
       editor.chain().focus().setImage({ src: attachment.url, alt: attachment.fileName }).run()
       onShowToast('图片已保存到本地附件目录')
     } catch (error) {
@@ -662,7 +563,13 @@ export function EditorPane({
   return (
     <main
       className={`editor-pane ${isDeleted ? 'has-deleted-banner' : ''}`}
-      style={{ '--note-color': meta.color } as React.CSSProperties}
+      style={{
+        '--note-color': meta.color,
+        '--body-font': JSON.stringify(typography.bodyFont),
+        '--body-size': typography.bodyFontSize + 'px',
+        '--code-font': JSON.stringify(typography.codeFont),
+        '--code-size': typography.codeFontSize + 'px'
+      } as React.CSSProperties}
     >
       <header className="editor-header">
         <div className="editor-breadcrumb">
@@ -717,9 +624,10 @@ export function EditorPane({
       <div
         className="editor-scroll"
         onBlurCapture={() => {
-          if (dirtyRef.current && saveModeRef.current === 'auto') void persistNowRef.current()
+          if (saveState === 'dirty' && saveMode === 'auto') void persistNow()
         }}
       >
+        {editor && <FindBar editor={editor} showError={onShowToast} quick={note.type === 'quick'} />}
         <div
           className="editor-page"
           style={{ '--page-margin': `${pageMargin}px` } as React.CSSProperties}
@@ -802,33 +710,19 @@ export function EditorPane({
 
           {!isDeleted && editor && (
             <div className="editor-toolbar" role="toolbar" aria-label="富文本工具栏">
-              <select
-                className="toolbar-select font-select"
-                aria-label="字体"
-                value={active.fontFamily}
-                onChange={(event) => editor.chain().focus().setFontFamily(event.target.value).run()}
-              >
-                <option value="DengXian">等线</option>
-                <option value="Microsoft YaHei UI">微软雅黑</option>
-                <option value="SimSun">宋体</option>
-                <option value="Segoe UI">Segoe UI</option>
-              </select>
-              <select
-                className="toolbar-select size-select"
-                aria-label="字号"
-                value={active.fontSize}
-                onChange={(event) =>
-                  editor
-                    .chain()
-                    .focus()
-                    .setMark('textStyle', { fontSize: event.target.value })
-                    .run()
-                }
-              >
-                {['12px', '14px', '16px', '18px', '20px', '24px', '28px'].map((size) => (
-                  <option key={size}>{size}</option>
-                ))}
-              </select>
+              <FontSelect label="字体" allowDefault value={active.fontFamily || (active.codeBlock ? typography.codeFont : typography.bodyFont)}
+                onChange={font => {
+                  const chain = editor.chain().focus()
+                  if (active.codeBlock) chain.updateAttributes('codeBlock', { fontFamily: font || null }).run()
+                  else if (font) chain.setFontFamily(font).run()
+                  else chain.unsetFontFamily().run()
+                }} />
+              <SizeInput value={active.fontSize || (active.codeBlock ? typography.codeFontSize : typography.bodyFontSize) + 'px'}
+                apply={fontSize => {
+                  const chain = editor.chain().focus()
+                  if (active.codeBlock) chain.updateAttributes('codeBlock', { fontSize }).run()
+                  else chain.setMark('textStyle', { fontSize }).removeEmptyTextStyle().run()
+                }} />
               <label className="toolbar-labeled-control">
                 <span>行距</span>
                 <select
@@ -877,30 +771,7 @@ export function EditorPane({
                   onChange={(event) => editor.chain().focus().setColor(event.target.value).run()}
                 />
               </label>
-              <span className="highlight-control">
-                <ToolbarButton
-                  label="高亮"
-                  active={active.highlight}
-                  onClick={() => editor.chain().focus().toggleHighlight({ color: highlightColor }).run()}
-                >
-                  <Highlighter size={15} />
-                </ToolbarButton>
-                <label
-                  className="highlight-color-input"
-                  title="选择荧光笔颜色"
-                  style={{ color: highlightColor }}
-                >
-                  <input
-                    type="color"
-                    aria-label="荧光笔颜色"
-                    value={highlightColor}
-                    onChange={(event) => {
-                      setHighlightColor(event.target.value)
-                      editor.chain().focus().setHighlight({ color: event.target.value }).run()
-                    }}
-                  />
-                </label>
-              </span>
+              <Highlighter editor={editor} />
               <span className="toolbar-divider" />
               <select
                 className="toolbar-select heading-select"
@@ -1024,6 +895,9 @@ export function EditorPane({
               </div>
               <ToolbarButton label="插入图片" onClick={() => fileInputRef.current?.click()}>
                 <ImageIcon size={15} />
+              </ToolbarButton>
+              <ToolbarButton label="行内代码" active={active.code} onClick={() => editor.chain().focus().toggleCode().run()}>
+                <Code size={15} />
               </ToolbarButton>
               <ToolbarButton label="代码块" active={active.codeBlock} onClick={() => editor.chain().focus().toggleCodeBlock().run()}>
                 <Code2 size={15} />

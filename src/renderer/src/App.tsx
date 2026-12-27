@@ -21,6 +21,7 @@ import type {
   TagRecord,
   WorkbookSnapshot
 } from '../../shared/types'
+import { discardDraft, protectDrafts } from './editing/drafts'
 import { EditorPane } from './components/EditorPane'
 import { ExportDialog } from './components/ExportDialog'
 import { MoveNoteDialog } from './components/MoveNoteDialog'
@@ -96,6 +97,8 @@ export default function App() {
 
   useEffect(() => {
     void bootstrap()
+    window.addEventListener('beforeunload', protectDrafts)
+    return () => window.removeEventListener('beforeunload', protectDrafts)
   }, [])
 
   useEffect(() => {
@@ -126,7 +129,13 @@ export default function App() {
       setCurrentNote(null)
       return
     }
-    void api.getNote(selectedNoteId).then(setCurrentNote).catch(showError)
+    let current = true
+    void api.getNote(selectedNoteId).then(note => {
+      if (current) setCurrentNote(note)
+    }).catch(error => {
+      if (current) showError(error)
+    })
+    return () => { current = false }
   }, [selectedNoteId])
 
   useEffect(() => {
@@ -256,7 +265,7 @@ export default function App() {
 
   async function changeMode(nextMode: NavigationMode) {
     setMode(nextMode)
-    setTypeFilter('all')
+    if (nextMode !== 'all') setTypeFilter('all')
     if (nextMode !== 'tags') setSelectedTag(null)
     if (nextMode === 'search') {
       window.setTimeout(() => searchRef.current?.focus(), 0)
@@ -405,7 +414,10 @@ export default function App() {
   async function permanentlyDeleteNotes(items: NoteSummary[]) {
     if (items.length === 0) return
     try {
-      await Promise.all(items.map((note) => api.permanentlyDeleteNote(note.id)))
+      await Promise.all(items.map(async note => {
+        await api.permanentlyDeleteNote(note.id)
+        discardDraft(note.id)
+      }))
       setConfirmState(null)
       if (currentNote && items.some((note) => note.id === currentNote.id)) {
         setSelectedNoteId(null)
@@ -447,7 +459,9 @@ export default function App() {
   async function emptyCurrentTrash() {
     if (!currentProject) return
     try {
+      const trash = await api.listNotes({ projectId: currentProject.id, deleted: true })
       const count = await api.emptyTrash(currentProject.id)
+      trash.forEach(note => discardDraft(note.id))
       setConfirmState(null)
       setSelectedNoteId(null)
       setCurrentNote(null)
@@ -743,6 +757,7 @@ export default function App() {
         <EditorPane
           note={currentNote}
           project={currentProject}
+          typography={snapshot.settings}
           pageMargin={snapshot.settings.pageMargin}
           onPageMarginChange={(value) => void updateSettings({ pageMargin: value })}
           saveMode={snapshot.settings.saveMode}
