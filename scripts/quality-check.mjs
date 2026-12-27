@@ -318,10 +318,11 @@ await page.evaluate(() => window.notesApi.updateSettings({ saveMode: 'auto', aut
 await page.getByRole('button', { name: '打开设置' }).click()
 const changelogDialog = page.getByRole('dialog', { name: '设置' })
 await changelogDialog.getByRole('button', { name: '更新日志' }).click()
-if ((await changelogDialog.locator('.changelog-entry').count()) !== 3) {
-  throw new Error('Changelog must contain 1.0.0, 1.0.1 and 1.0.2')
+const versions = await changelogDialog.locator('.changelog-entry strong').allTextContents()
+if (versions.join(',') !== 'v1.1.0,v1.0.2,v1.0.1,v1.0.0') {
+  throw new Error(`Unexpected changelog versions: ${versions.join(', ')}`)
 }
-await changelogDialog.getByText('我的笔记 1.0.2').waitFor()
+await changelogDialog.getByText('我的笔记 1.1.0').waitFor()
 await changelogDialog.getByLabel('关闭', { exact: true }).click()
 
 await page.emulateMedia({ colorScheme: 'dark' })
