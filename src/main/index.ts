@@ -2,7 +2,7 @@ import { mkdirSync } from 'node:fs'
 import { join, resolve, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { app, BrowserWindow, dialog, Menu, net, protocol, shell } from 'electron'
-import { NotesDatabase } from './database'
+import { NotesDatabase, openNotesDatabase } from './database'
 import { registerIpc } from './ipc'
 import { WorkspaceService } from './workspace'
 
@@ -88,8 +88,7 @@ app.whenReady().then(async () => {
   const root = dataRoot()
   try {
     mkdirSync(root, { recursive: true })
-    db = new NotesDatabase(root)
-    if (!db.upgraded) db.purgeExpiredTrash()
+    db = openNotesDatabase(root)
   } catch (error) {
     dialog.showErrorBox('我的笔记启动失败', error instanceof Error ? error.message : String(error))
     app.quit()

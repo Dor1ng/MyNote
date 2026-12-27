@@ -59,11 +59,21 @@ const DEFAULT_SETTINGS: AppSettings = {
   lastBackupAt: null
 }
 
+export function openNotesDatabase(root: string): NotesDatabase {
+  const db = new NotesDatabase(root)
+  try {
+    db.purgeExpiredTrash()
+    return db
+  } catch (error) {
+    db.close()
+    throw error
+  }
+}
+
 export class NotesDatabase {
   private readonly db: DatabaseSync
   readonly dataRoot: string
   readonly attachmentsRoot: string
-  readonly upgraded: boolean
 
   constructor(dataRoot: string) {
     prepareUpgrade(dataRoot)
@@ -72,7 +82,7 @@ export class NotesDatabase {
     this.db = new DatabaseSync(join(dataRoot, 'notes.db'))
     try {
       const version = Number(this.db.prepare('PRAGMA user_version').get()?.user_version)
-      this.upgraded = version < UPGRADE_VERSION &&
+      const upgrading = version < UPGRADE_VERSION &&
         Boolean(this.db.prepare("SELECT 1 FROM sqlite_schema WHERE name = 'notes'").get())
       this.db.exec('PRAGMA journal_mode = WAL;')
       this.db.exec('PRAGMA synchronous = NORMAL;')
@@ -80,6 +90,10 @@ export class NotesDatabase {
       this.transaction(() => {
         this.migrate()
         this.ensureDefaultProject()
+        if (upgrading) {
+          this.db.prepare('INSERT INTO upgrade_history(version, upgraded_at) VALUES (?, ?)')
+            .run(UPGRADE_VERSION, nowIso())
+        }
         if (version < UPGRADE_VERSION) this.db.exec(`PRAGMA user_version = ${UPGRADE_VERSION}`)
       })
     } catch (error) {
@@ -98,6 +112,11 @@ export class NotesDatabase {
 
   private migrate(): void {
     this.db.exec(`
+      CREATE TABLE IF NOT EXISTS upgrade_history (
+        version INTEGER PRIMARY KEY,
+        upgraded_at TEXT NOT NULL
+      );
+
       CREATE TABLE IF NOT EXISTS projects (
         id TEXT PRIMARY KEY,
         name TEXT NOT NULL,
@@ -659,6 +678,9 @@ export class NotesDatabase {
   purgeExpiredTrash(): number {
     const days = this.getSettings().trashRetentionDays
     const cutoff = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString()
+    // No note can expire before a full retention period has passed since upgrade.
+    const upgrade = this.db.prepare('SELECT upgraded_at FROM upgrade_history WHERE version = ?').get(UPGRADE_VERSION)
+    if (upgrade && cutoff <= String(upgrade.upgraded_at)) return 0
     const ids = (this.db
       .prepare('SELECT id FROM notes WHERE deleted_at IS NOT NULL AND deleted_at < ?')
       .all(cutoff) as Row[]).map((row) => String(row.id))

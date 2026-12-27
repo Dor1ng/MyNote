@@ -6,7 +6,7 @@ import {
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
-import { NotesDatabase } from '../src/main/database'
+import { NotesDatabase, openNotesDatabase } from '../src/main/database'
 import { WorkspaceService } from '../src/main/workspace'
 
 const electron = vi.hoisted(() => ({
@@ -29,7 +29,10 @@ beforeEach(() => {
   backups = join(root, 'backups')
 })
 
-afterEach(() => rmSync(root, { recursive: true, force: true }))
+afterEach(() => {
+  vi.useRealTimers()
+  rmSync(root, { recursive: true, force: true })
+})
 
 function legacy() {
   const db = new NotesDatabase(root)
@@ -87,9 +90,8 @@ it('preserves old notes and trash on upgrade and repeated workspace reads, and r
     }
     const snapshotBefore = snapshot(root)
     for (let open = 0; open < 2; open++) {
-      const db = new NotesDatabase(root)
+      const db = openNotesDatabase(root)
       try {
-        expect(db.upgraded).toBe(open === 0)
         const workspace = new WorkspaceService(db)
         expect(workspace.getSnapshot().settings.saveMode).toBe('manual')
         workspace.getSnapshot()
@@ -116,6 +118,44 @@ it('preserves old notes and trash on upgrade and repeated workspace reads, and r
     }
   } finally {
     writer.close()
+  }
+})
+
+it('gives old trash a full configured period from upgrade without resetting it at each startup', () => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  const start = Date.UTC(2026, 11, 27)
+  vi.setSystemTime(start)
+  const { id, projectId } = legacy()
+  const old = new DatabaseSync(file)
+  old.exec(`INSERT INTO settings(key, value) VALUES ('trashRetentionDays', '45')
+    ON CONFLICT(key) DO UPDATE SET value = '45'`)
+  old.close()
+  const before = snapshot(root)
+  openNotesDatabase(root).close()
+  vi.setSystemTime(start + 45 * 86400000 - 1)
+  openNotesDatabase(root).close()
+  expect(snapshot(root)).toEqual(before)
+  vi.setSystemTime(start + 45 * 86400000 + 1)
+  const db = openNotesDatabase(root)
+  try {
+    expect(db.listNotes({ projectId, deleted: true })).toEqual([])
+    expect(db.getNote(id)).toBeNull()
+    expect(existsSync(join(root, relative))).toBe(false)
+  } finally {
+    db.close()
+  }
+})
+
+it.each(['empty', 'permanent'])('honours explicit %s actions during the grace period', action => {
+  const { id, projectId } = legacy()
+  const db = openNotesDatabase(root)
+  try {
+    if (action === 'empty') expect(db.emptyTrash(projectId)).toBe(1)
+    else db.permanentlyDeleteNote(id)
+    expect(db.getNote(id)).toBeNull()
+    expect(existsSync(join(root, relative))).toBe(false)
+  } finally {
+    db.close()
   }
 })
 
