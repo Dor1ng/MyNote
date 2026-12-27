@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { addMonths, format, isSameMonth, parseISO } from 'date-fns'
 import { Bell, ChevronLeft, ChevronRight, FileText, ListChecks, Pencil, Plus, Repeat2, Trash2 } from 'lucide-react'
-import { matchesTask, taskOnDay, type Task, type TaskInput, type TaskFilter } from '../../../shared/tasks'
+import { matchesTask, taskOnDay, taskReminderTime, type Task, type TaskInput, type TaskFilter } from '../../../shared/tasks'
 import type { NoteRecord, NoteSummary } from '../../../shared/types'
 import { extractErrorMessage, monthGrid, todayIso } from '../utils'
 import { Modal } from '../components/Modal'
@@ -169,7 +169,7 @@ export function TaskCenter({projectId, projectName, tasks, notes, initialDate, l
             {notes.map(n=><option key={n.id} value={n.id}>{n.noteDate} · {n.title}</option>)}
           </select></label>
           <label className="wide task-remind"><input type="checkbox" checked={form.remind} onChange={e=>setForm({...form,remind:e.target.checked})}/>
-            桌面提醒 <small>本地时间 {form.start || '09:00'} 提醒，离线期间的提醒在启动后补发。</small>
+            桌面提醒 <small>本地时间 {taskReminderTime(form)} 提醒，离线期间的提醒在启动后补发。</small>
           </label>
           <footer className="wide">
             <button type="button" className="button secondary" disabled={busy} onClick={reset}>取消</button>

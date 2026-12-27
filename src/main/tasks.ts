@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import type { DatabaseSync } from 'node:sqlite'
 import { addDays, differenceInCalendarDays, format, parseISO } from 'date-fns'
 import { z } from 'zod'
-import { nextOccurrence, taskBoxes, type BoxNode, type Task, type TaskInput } from '../shared/tasks'
+import { nextOccurrence, taskBoxes, taskReminderTime, type BoxNode, type Task, type TaskInput } from '../shared/tasks'
 import { jsonParse, localDateString, nowIso } from './utils'
 
 const date = z.iso.date()
@@ -98,7 +98,7 @@ export class TaskStore {
 
   private write(task: Task) {
     const { id, projectId, noteId, boxId, ...payload } = task
-    const reminder = task.remind && !task.done ? task.date + 'T' + (task.start || '09:00') : null
+    const reminder = task.remind && !task.done ? task.date + 'T' + taskReminderTime(task) : null
     this.db.prepare(`INSERT INTO tasks(id,project_id,note_id,box_id,payload,reminder)
       VALUES(?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET note_id=excluded.note_id,
       payload=excluded.payload,reminder=excluded.reminder`)
@@ -200,6 +200,6 @@ export class TaskStore {
 
   markNotified(task: Task) {
     this.db.prepare('UPDATE tasks SET notified=reminder WHERE id=? AND reminder=?')
-      .run(task.id,task.date + 'T' + (task.start || '09:00'))
+      .run(task.id,task.date + 'T' + taskReminderTime(task))
   }
 }

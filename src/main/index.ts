@@ -5,6 +5,8 @@ import { app, BrowserWindow, dialog, Menu, net, Notification, protocol, shell } 
 import { NotesDatabase, openNotesDatabase } from './database'
 import { registerIpc } from './ipc'
 import { WorkspaceService } from './workspace'
+import { createReminderPoller } from './taskReminders'
+import { taskReminderTime } from '../shared/tasks'
 
 protocol.registerSchemesAsPrivileged([
   {
@@ -108,25 +110,27 @@ app.whenReady().then(async () => {
   registerIpc(db, workspace)
   createWindow()
   if (Notification.isSupported()) {
+    const poller = createReminderPoller(db.tasks, task => {
+      const alert = new Notification({
+        title: '待办提醒 · ' + db?.getProject(task.projectId)?.name,
+        body: task.title + '\n' + task.date + ' ' + taskReminderTime(task)
+      })
+      alert.on('click', () => { mainWindow?.show(); mainWindow?.focus() })
+      return alert
+    })
     const checkTasks = () => {
-      if (!db) return
       try {
-        for (const task of db.tasks.due(new Date())) {
-          const alert = new Notification({
-            title: '待办提醒 · ' + db.getProject(task.projectId)?.name,
-            body: task.title + '\n' + task.date + ' ' + task.start
-          })
-          alert.on('click', () => { mainWindow?.show(); mainWindow?.focus() })
-          alert.show()
-          db.tasks.markNotified(task)
-        }
+        poller.check(new Date())
       } catch (error) {
-        console.warn('待办提醒发送失败', error)
+        console.warn('检查待办提醒失败', error)
       }
     }
     checkTasks()
     const timer = setInterval(checkTasks, 30_000)
-    app.on('will-quit', () => clearInterval(timer))
+    app.on('will-quit', () => {
+      clearInterval(timer)
+      poller.stop()
+    })
   }
 
   app.on('activate', () => {

@@ -184,3 +184,11 @@ it('checks all-day reminders at 09:00 local and never after disabling', () => {
   db.tasks.save(project,{...t, remind:false},t.id)
   expect(db.tasks.due(new Date(2028,0,31,9,0))).toHaveLength(0)
 })
+
+it.each(['', day])('reminds at the same-day deadline when no start time is given (%s)', endDate => {
+  const task = db.tasks.save(project, {...plan,start:'',end:'08:00',endDate})
+  expect(db.tasks.due(new Date(2028,0,31,7,59))).toHaveLength(0)
+  expect(db.tasks.due(new Date(2028,0,31,8,0))).toEqual([task])
+  db.tasks.markNotified(task)
+  expect(db.tasks.due(new Date(2028,0,31,9,0))).toHaveLength(0)
+})

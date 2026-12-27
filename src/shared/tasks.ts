@@ -43,6 +43,12 @@ export function taskOnDay(t: Task, date: string) {
   return t.date <= date && (t.endDate || t.date) >= date
 }
 
+export function taskReminderTime(task: TaskInput) {
+  if (task.start) return task.start
+  if (task.end && (!task.endDate || task.endDate === task.date)) return task.end
+  return '09:00'
+}
+
 export function matchesTask(t: Task, filter: TaskFilter, now: Date) {
   switch (filter) {
     case 'all': return true
