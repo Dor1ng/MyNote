@@ -22,6 +22,7 @@ import type {
   WorkbookSnapshot
 } from '../../shared/types'
 import { discardDraft, protectDrafts } from './editing/drafts'
+import { activeDate, openTab, type Tabs } from './notebook/tabs'
 import { TabStrip, useNotebook } from './notebook/Workspace'
 import { TemplateLibrary } from './notebook/TemplateLibrary'
 import type { Destination } from './notebook/References'
@@ -227,16 +228,25 @@ export default function App() {
     }
   }
 
-  function navigate(target: Destination, back?: boolean) {
+  function switchWorkspace(next: Tabs) {
+    book.setWorkspace(next)
+    if (next.active === selectedNoteId) return
+    const date = activeDate(next, projectNotes)
+    if (date) showNoteDate(date)
+  }
+
+  function navigate(target: Destination, back = false) {
     const note = projectNotes.find(item => item.id === target.id)
     if (!note) return showToast('链接已失效，笔记已删除或移出当前项目', 'error')
+    if (book.jump(target, back)) showNoteDate(note.noteDate)
+  }
+
+  function showNoteDate(date: string) {
     setTypeFilter('all')
     setSelectedTag(null)
     setSearchText('')
     setDebouncedSearch('')
-    if (back !== undefined) book.jump(target, back)
-    else book.activate(target.id)
-    void selectDate(note.noteDate).catch(showError)
+    void selectDate(date).catch(showError)
   }
 
   async function selectDate(date: string) {
@@ -766,12 +776,12 @@ export default function App() {
         />
 
         <section className="notebook">
-          {mode !== 'trash' && <TabStrip book={book} notes={projectNotes} navigate={navigate}/>}
+          {mode !== 'trash' && <TabStrip book={book} notes={projectNotes} navigate={navigate} onSwitch={switchWorkspace}/>}
           <div className={book.panes.length === 2 ? 'notebook-pages split' : 'notebook-pages'}>
           {(book.panes.length ? book.panes : ['']).map(id => {
             const note = book.records[id]
             const focused = selectedNoteId === id
-            const activate = () => { if (id && !focused) book.activate(id) }
+            const activate = () => { if (id && !focused) switchWorkspace(openTab(book.workspace,id)) }
             return <div key={id} className={'notebook-pane' + (focused ? ' active' : '')}
               onPointerDownCapture={activate} onFocusCapture={activate}>
               <EditorPane

@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { NotesDatabase } from '../src/main/database'
 import { resolveReference, backlinks } from '../src/shared/notebook'
-import { closeTab, openTab, reorder, split } from '../src/renderer/src/notebook/tabs'
+import { activeDate, closeTab, openTab, reorder, split } from '../src/renderer/src/notebook/tabs'
 
 let db: NotesDatabase, root: string, project: string, other: string
 const para = (text: string) => ({ type: 'paragraph', content: [{ type: 'text', text }] })
@@ -93,6 +93,28 @@ it('does not duplicate a live pane on tab activation, preserves tab order and ke
   expect(openTab(left, 'c').panes).toEqual(['c','b'])
   expect(reorder(left.tabs,'c','a')).toEqual(['c','a','b'])
   expect(closeTab(left, 'a')).toMatchObject({ panes:['b'], active:'b', tabs:['b','c'] })
+})
+
+it('does not replay a paragraph jump on returning to a note from the sidebar', () => {
+  const source = { tabs:['a'], panes:['a'], active:'a' }
+  const jump = {id:'b', blockId:'p2'}
+  const linked = openTab(source, 'b', jump)
+  expect(linked.destination).toBe(jump)
+  const elsewhere = openTab(linked, 'c')
+  expect(openTab(elsewhere, 'b').destination).toBeUndefined()
+  expect(openTab(closeTab(linked, 'b'), 'b').destination).toBeUndefined()
+})
+
+it('follows the newly active date on split, focus transfer, and closing the active pane', () => {
+  const notes = [{id:'a',noteDate:'2026-12-15'}, {id:'b',noteDate:'2026-11-01'}]
+  const source = { tabs:['a','b'], panes:['a'], active:'a' }
+  const both = split(source, 'b')
+  expect(activeDate(both, notes)).toBe('2026-11-01')
+  const left = openTab(both, 'a')
+  expect(activeDate(left, notes)).toBe('2026-12-15')
+  const right = closeTab(left,'a')
+  expect(activeDate(right, notes)).toBe('2026-11-01')
+  expect(activeDate(closeTab(right,'b'), notes)).toBeUndefined()
 })
 
 it('rejects overlong quick templates before opening an editor that would truncate them', () => {

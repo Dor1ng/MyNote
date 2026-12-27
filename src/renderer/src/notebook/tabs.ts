@@ -1,13 +1,22 @@
-export interface Tabs { tabs: string[]; panes: string[]; active: string | null }
+import type { Destination } from './References'
+
+export interface Tabs { tabs: string[]; panes: string[]; active: string | null; destination?: Destination }
+
+export function activeDate(state: Tabs, notes: {id:string; noteDate:string}[]) {
+  return notes.find(note => note.id === state.active)?.noteDate
+}
+
 export const emptyTabs: Tabs = { tabs: [], panes: [], active: null }
 
-export function openTab(state: Tabs, id: string | null): Tabs {
-  if (!id) return { ...state, panes: [], active: null }
-  if (id === state.active) return state
+export function openTab(state: Tabs, id: string | null, destination?: Destination): Tabs {
+  if (!id) return { tabs:state.tabs, panes: [], active: null }
+  // A list refresh can select the same id while the editor is still mounting.
+  // Any real change of selection drops the last anchor automatically.
+  if (id === state.active) return destination ? { ...state, destination } : state
   const tabs = state.tabs.includes(id) ? state.tabs : [...state.tabs, id]
   const panes = state.panes.includes(id) ? state.panes : !state.panes.length ? [id]
     : state.panes.map(pane => pane === state.active ? id : pane)
-  return { tabs, panes, active: id }
+  return { tabs, panes, active: id, destination }
 }
 
 export function split(state: Tabs, id: string): Tabs {

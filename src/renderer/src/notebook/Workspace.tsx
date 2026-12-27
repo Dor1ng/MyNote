@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState, type SetStateAction } from 'react'
 import { indexDocument, resolveReference, type ReferenceEntry } from '../../../shared/notebook'
 import type { NoteRecord, NoteSummary } from '../../../shared/types'
 import { isDirty, useDrafts } from '../editing/drafts'
-import { closeTab, emptyTabs, openTab, reorder, split } from './tabs'
+import { closeTab, emptyTabs, openTab, reorder, split, type Tabs } from './tabs'
 import type { Destination } from './References'
 import './notebook.css'
 
@@ -12,7 +12,6 @@ export function useNotebook(project: string | undefined, notes: NoteSummary[], t
   const [records, setRecords] = useState<Record<string,NoteRecord>>({})
   const [saved, setSaved] = useState<ReferenceEntry[]>([])
   const [trail, setTrail] = useState<Destination[]>([])
-  const [destination,setDestination] = useState<Destination>()
   const [collapsed,setCollapsed] = useState(false)
   const [scope,setScope] = useState(project)
   const drafts = useDrafts()
@@ -20,7 +19,6 @@ export function useNotebook(project: string | undefined, notes: NoteSummary[], t
     setScope(project)
     setWorkspace(emptyTabs)
     setTrail([])
-    setDestination(undefined)
     setRecords({})
     setSaved([])
     setCollapsed(false)
@@ -80,26 +78,21 @@ export function useNotebook(project: string | undefined, notes: NoteSummary[], t
       const top = document.querySelector('.notebook-pane.active .editor-scroll')?.scrollTop
       setTrail(prev => [...prev.slice(-99), {id:active, top}])
     }
-    setDestination(target)
-    select(target.id)
-  }
-  function activate(id: string) {
-    if (active === id) return
-    setDestination(undefined)
-    select(id)
+    setWorkspace(state => openTab(state,target.id,target))
+    return true
   }
   function reset() {
     setWorkspace(emptyTabs)
     setRecords({})
     setTrail([])
-    setDestination(undefined)
   }
-  return { active, tabs, panes, current, records, index, select, setCurrent, jump, destination, reset,
-    activate, trail, setTrail, setWorkspace, collapsed, setCollapsed }
+  return { active, tabs, panes, current, records, index, select, setCurrent, jump, destination: workspace.destination, reset,
+    workspace, trail, setTrail, setWorkspace, collapsed, setCollapsed }
 }
 
-export function TabStrip({ book, notes, navigate }: {
+export function TabStrip({ book, notes, navigate, onSwitch }: {
   book: ReturnType<typeof useNotebook>; notes: NoteSummary[]; navigate: (target:Destination, back?: boolean) => void
+  onSwitch: (state: Tabs) => void
 }) {
   const { active, tabs, panes, setWorkspace, trail, setTrail, collapsed, setCollapsed } = book
   const peer = notes.find(n => n.id !== active && tabs.includes(n.id)) ?? notes.find(n => n.id !== active)
@@ -126,11 +119,11 @@ export function TabStrip({ book, notes, navigate }: {
             const source = e.dataTransfer.getData('application/x-note-tab')
             setWorkspace(state => ({...state,tabs:reorder(state.tabs,source,id)}))
           }} className={panes.includes(id) ? 'visible' : ''}>
-          <button role="tab" aria-selected={id === active} title={label} onClick={() => navigate({id})}>
+          <button role="tab" aria-selected={id === active} title={label} onClick={() => onSwitch(openTab(book.workspace,id))}>
             {isDirty(id) && <span title="未保存">● </span>}{label}
           </button>
           <button className="icon-button" aria-label={'关闭标签 ' + label}
-            onClick={() => setWorkspace(state => closeTab(state,id))}><X size={12}/></button>
+            onClick={() => onSwitch(closeTab(book.workspace,id))}><X size={12}/></button>
         </div>
       })}
     </div>
@@ -139,7 +132,7 @@ export function TabStrip({ book, notes, navigate }: {
         if (!active || !peer) return
         if (isSplit) setWorkspace(state => ({...state, panes:[active]}))
         else {
-          setWorkspace(state => split(state,peer.id))
+          onSwitch(split(book.workspace,peer.id))
           if (window.innerWidth < 1300) setCollapsed(true)
         }
       }}><Columns2 size={16}/></button>
