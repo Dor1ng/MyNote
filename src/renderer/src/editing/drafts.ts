@@ -10,8 +10,12 @@ interface Entry {
 
 // Only unsaved notes live here. A keyed editor can be destroyed without losing
 // its manual draft, and the next note gets its own history and its own timer.
-const entries = new Map<string, Entry>()
+let entries = new Map<string, Entry>()
 const listeners = new Set<() => void>()
+
+export function useDrafts() {
+  return useSyncExternalStore(subscribe, () => entries)
+}
 
 export function isDirty(noteId: string) {
   return entries.has(noteId)
@@ -34,6 +38,7 @@ function subscribe(listener: () => void) {
 }
 
 function publish(id: string, entry?: Entry) {
+  entries = new Map(entries)
   if (entry) entries.set(id, entry)
   else entries.delete(id)
   listeners.forEach(listener => listener())

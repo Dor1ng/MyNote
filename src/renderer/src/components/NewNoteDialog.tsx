@@ -1,5 +1,6 @@
 import {
   BookOpenText,
+  BookCopy,
   ListChecks,
   CircleHelp,
   Lightbulb,
@@ -23,10 +24,12 @@ const OPTIONS: { type: NoteType; description: string; icon: typeof NotebookPen }
 export function NewNoteDialog({
   onClose,
   onTask,
+  onTemplates,
   onSelect
 }: {
   onClose: () => void
   onTask: () => void
+  onTemplates: () => void
   onSelect: (type: NoteType) => void
 }) {
   return (
@@ -54,6 +57,10 @@ export function NewNoteDialog({
         <button className="new-note-option" type="button" onClick={() => { onClose(); onTask() }}>
           <span className="new-note-option-icon" style={{ color: 'var(--success)' }}><ListChecks size={18}/></span>
           <span><strong>待办</strong><small>安排日期、重复周期和桌面提醒</small></span>
+        </button>
+        <button className="new-note-option" type="button" onClick={() => { onClose(); onTemplates() }}>
+          <span className="new-note-option-icon" style={{ color: 'var(--accent)' }}><BookCopy size={18}/></span>
+          <span><strong>我的模板</strong><small>从模板新建或管理富文本模板</small></span>
         </button>
       </div>
     </Modal>

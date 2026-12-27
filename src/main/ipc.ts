@@ -1,3 +1,4 @@
+import type { TemplateInput } from '../shared/notebook'
 import { ipcMain } from 'electron'
 import type { TaskInput } from '../shared/tasks'
 import type {
@@ -16,6 +17,12 @@ import { NotesDatabase } from './database'
 import { WorkspaceService } from './workspace'
 
 export function registerIpc(db: NotesDatabase, workspace: WorkspaceService): void {
+  ipcMain.handle('notebook:index', (_, project: string) => db.referenceIndex(project))
+  ipcMain.handle('templates:list', (_, project: string) => db.templates.list(project))
+  ipcMain.handle('templates:get', (_, project: string, id: string) => db.templates.get(project, id))
+  ipcMain.handle('templates:save', (_, project: string, input: TemplateInput) => db.templates.save(project, input))
+  ipcMain.handle('templates:remove', (_, project: string, id: string) => db.templates.remove(project, id))
+  ipcMain.handle('templates:apply', (_, project: string, id: string, date: string) => db.templates.apply(project, id, date))
   ipcMain.handle('tasks:list', (_, project: string) => db.tasks.list(project))
   ipcMain.handle('tasks:save', (_, project: string, task: TaskInput, id?: string) => db.tasks.save(project, task, id))
   ipcMain.handle('tasks:remove', (_, project: string, id: string) => db.tasks.remove(project, id))

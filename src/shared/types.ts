@@ -1,3 +1,4 @@
+import type { NotebookApi } from './notebook'
 import type { MediaApi } from './media'
 import type { TaskApi } from './tasks'
 
@@ -198,7 +199,7 @@ export interface SaveAttachmentInput {
   bytes: Uint8Array
 }
 
-export interface AppApi extends MediaApi, TaskApi {
+export interface AppApi extends MediaApi, TaskApi, NotebookApi {
   getSnapshot(): Promise<WorkbookSnapshot>
   setCurrentProject(projectId: string): Promise<void>
   setCurrentDate(projectId: string, date: string): Promise<void>

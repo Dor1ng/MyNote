@@ -22,6 +22,10 @@ import type {
   WorkbookSnapshot
 } from '../../shared/types'
 import { discardDraft, protectDrafts } from './editing/drafts'
+import { TabStrip, useNotebook } from './notebook/Workspace'
+import { TemplateLibrary } from './notebook/TemplateLibrary'
+import type { Destination } from './notebook/References'
+import type { TemplateInput } from '../../shared/notebook'
 import { EditorPane } from './components/EditorPane'
 import { ExportDialog } from './components/ExportDialog'
 import { MoveNoteDialog } from './components/MoveNoteDialog'
@@ -71,8 +75,8 @@ export default function App() {
   const [notes, setNotes] = useState<NoteSummary[]>([])
   const [allProjectNotes, setAllProjectNotes] = useState<NoteSummary[]>([])
   const [tags, setTags] = useState<TagRecord[]>([])
-  const [selectedNoteId, setSelectedNoteId] = useState<string | null>(null)
-  const [currentNote, setCurrentNote] = useState<NoteRecord | null>(null)
+  const [templates, setTemplates] = useState<TemplateInput | 'list' | null>(null)
+  const collectionRequest = useRef(0)
   const [leftWidth, setLeftWidth] = useState(470)
   const [loading, setLoading] = useState(true)
   const [listLoading, setListLoading] = useState(false)
@@ -97,6 +101,9 @@ export default function App() {
       null
     )
   }, [snapshot])
+  const book = useNotebook(currentProject?.id, allProjectNotes, mode === 'trash', showError)
+  const { active: selectedNoteId, current: currentNote, select: setSelectedNoteId, setCurrent: setCurrentNote } = book
+  const projectNotes = useMemo(() => allProjectNotes.filter(n => n.projectId === currentProject?.id && !n.deletedAt), [allProjectNotes,currentProject?.id])
   const taskState = useProjectTasks(currentProject?.id, allProjectNotes)
 
   useEffect(() => {
@@ -129,21 +136,8 @@ export default function App() {
   }, [currentProject?.id, selectedDate, mode, typeFilter, selectedTag, debouncedSearch])
 
   useEffect(() => {
-    if (!selectedNoteId) {
-      setCurrentNote(null)
-      return
-    }
-    let current = true
-    void api.getNote(selectedNoteId).then(note => {
-      if (current) setCurrentNote(note)
-    }).catch(error => {
-      if (current) showError(error)
-    })
-    return () => { current = false }
-  }, [selectedNoteId])
-
-  useEffect(() => {
     const handleKeyboard = (event: KeyboardEvent) => {
+      if (document.querySelector('[role="dialog"]')) return
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault()
         searchRef.current?.focus()
@@ -182,10 +176,12 @@ export default function App() {
   }
 
   async function refreshProjectCollections(projectId: string) {
+    const request = ++collectionRequest.current
     const [allNotes, nextTags] = await Promise.all([
       api.listNotes({ projectId }),
       api.listTags(projectId)
     ])
+    if (request !== collectionRequest.current) return
     setAllProjectNotes(allNotes)
     setTags(nextTags)
   }
@@ -231,8 +227,21 @@ export default function App() {
     }
   }
 
+  function navigate(target: Destination, back?: boolean) {
+    const note = projectNotes.find(item => item.id === target.id)
+    if (!note) return showToast('链接已失效，笔记已删除或移出当前项目', 'error')
+    setTypeFilter('all')
+    setSelectedTag(null)
+    setSearchText('')
+    setDebouncedSearch('')
+    if (back !== undefined) book.jump(target, back)
+    else book.activate(target.id)
+    void selectDate(note.noteDate).catch(showError)
+  }
+
   async function selectDate(date: string) {
     if (!currentProject) return
+    if (mode === 'trash') book.reset()
     setMode('day')
     setSelectedDate(date)
     setSnapshot((previous) =>
@@ -268,6 +277,7 @@ export default function App() {
   }
 
   async function changeMode(nextMode: NavigationMode) {
+    if ((nextMode === 'trash') !== (mode === 'trash')) book.reset()
     setMode(nextMode)
     if (nextMode !== 'all') setTypeFilter('all')
     if (nextMode !== 'tags') setSelectedTag(null)
@@ -359,17 +369,11 @@ export default function App() {
   }
 
   async function saveNote(input: SaveNoteInput): Promise<NoteRecord> {
-    const saved = await api.saveNote(input)
-    setNotes((previous) =>
-      previous.map((note) => (note.id === saved.id ? toSummary(saved) : note))
-    )
-    setAllProjectNotes((previous) =>
-      previous.map((note) => (note.id === saved.id ? toSummary(saved) : note))
-    )
-    return saved
+    return api.saveNote(input)
   }
 
   function onNoteSaved(saved: NoteRecord) {
+    setCurrentNote(saved)
     syncSavedBoxes(saved)
     setNotes((previous) =>
       previous.map((note) => (note.id === saved.id ? toSummary(saved) : note))
@@ -489,7 +493,7 @@ export default function App() {
     setTypeFilter('all')
     setSelectedNoteId(moved.id)
     setCurrentNote(moved)
-    setAllProjectNotes([])
+    await refreshProjectCollections(projectId)
     if (!next.currentDateByProject[projectId]) {
       await api.setCurrentDate(projectId, date)
     }
@@ -700,7 +704,7 @@ export default function App() {
       </header>
 
       <div
-        className={`workspace ${listLoading ? 'is-loading' : ''}`}
+        className={`workspace ${book.collapsed ? 'sidebar-hidden' : ''} ${listLoading ? 'is-loading' : ''}`}
         style={{ '--left-width': `${leftWidth}px` } as React.CSSProperties}
       >
         <CombinedSidebar
@@ -709,7 +713,7 @@ export default function App() {
           selectedDate={selectedDate}
           mode={mode}
           notes={notes}
-          projectNotes={allProjectNotes}
+          projectNotes={projectNotes}
           tags={tags}
           selectedNoteId={selectedNoteId}
           typeFilter={typeFilter}
@@ -761,40 +765,45 @@ export default function App() {
           }}
         />
 
-        <EditorPane
-          note={currentNote}
-          projectNotes={allProjectNotes.filter(item => item.projectId === currentProject.id && !item.deletedAt)}
-          onOpenNote={id => {
-            const target = allProjectNotes.find(item => item.id === id && item.projectId === currentProject.id && !item.deletedAt)
-            if (!target) return showToast('链接已失效，笔记已删除或移出当前项目', 'error')
-            setTypeFilter('all')
-            setSelectedTag(null)
-            setSearchText('')
-            setDebouncedSearch('')
-            setSelectedNoteId(target.id)
-            void selectDate(target.noteDate).catch(showError)
-          }}
-          project={currentProject}
-          typography={snapshot.settings}
-          pageMargin={snapshot.settings.pageMargin}
-          onPageMarginChange={(value) => void updateSettings({ pageMargin: value })}
-          saveMode={snapshot.settings.saveMode}
-          autoSaveSeconds={snapshot.settings.autoSaveSeconds}
-          onSave={saveNote}
-          onSaved={onNoteSaved}
-          onDelete={() => {
-            if (!currentNote) return
-            requestDelete(toSummary(currentNote), false)
-          }}
-          onRestore={() => void restoreCurrentNote()}
-          onPermanentDelete={() => {
-            if (!currentNote) return
-            requestDelete(toSummary(currentNote), true)
-          }}
-          onMoveRequest={() => setMoveOpen(true)}
-          onExportRequest={() => setExportOpen(true)}
-          onShowToast={showToast}
-        />
+        <section className="notebook">
+          {mode !== 'trash' && <TabStrip book={book} notes={projectNotes} navigate={navigate}/>}
+          <div className={book.panes.length === 2 ? 'notebook-pages split' : 'notebook-pages'}>
+          {(book.panes.length ? book.panes : ['']).map(id => {
+            const note = book.records[id]
+            const focused = selectedNoteId === id
+            const activate = () => { if (id && !focused) book.activate(id) }
+            return <div key={id} className={'notebook-pane' + (focused ? ' active' : '')}
+              onPointerDownCapture={activate} onFocusCapture={activate}>
+              <EditorPane
+                note={note?.projectId === currentProject.id ? note : null}
+                focused={focused}
+                projectNotes={projectNotes}
+                index={book.index}
+                destination={book.destination}
+                onTemplate={setTemplates}
+                onOpenNote={(id, blockId) => navigate({id,blockId},false)}
+                project={currentProject}
+                typography={snapshot.settings}
+                pageMargin={snapshot.settings.pageMargin}
+                onPageMarginChange={(value) => void updateSettings({ pageMargin: value })}
+                saveMode={snapshot.settings.saveMode}
+                autoSaveSeconds={snapshot.settings.autoSaveSeconds}
+                onSave={saveNote}
+                onSaved={onNoteSaved}
+                onDelete={() => note && requestDelete(toSummary(note), false)}
+                onRestore={() => void restoreCurrentNote()}
+                onPermanentDelete={() => {
+                  if (!currentNote) return
+                  requestDelete(toSummary(currentNote), true)
+                }}
+                onMoveRequest={() => setMoveOpen(true)}
+                onExportRequest={() => setExportOpen(true)}
+                onShowToast={showToast}
+              />
+            </div>
+          })}
+          </div>
+        </section>
       </div>
 
       {toast && (
@@ -869,12 +878,24 @@ export default function App() {
 
       {newNoteDialogOpen && (
         <NewNoteDialog
+          onTemplates={() => setTemplates('list')}
           onTask={() => setTaskDialog('new')}
           onClose={() => setNewNoteDialogOpen(false)}
           onSelect={(type) => void createNote(type)}
         />
       )}
 
+      {templates && <TemplateLibrary project={currentProject.id} date={selectedDate} initial={templates}
+        onClose={() => setTemplates(null)} onApply={async note => {
+          setTemplates(null)
+          setMode('day')
+          setSelectedTag(null)
+          setTypeFilter('all')
+          await refreshAfterNoteChange()
+          setSelectedDate(note.noteDate)
+          setSelectedNoteId(note.id)
+          setCurrentNote(note)
+        }}/>}
       {taskDialog && (
         <TaskCenter
           key={currentProject.id}
@@ -885,7 +906,6 @@ export default function App() {
           {...taskState}
           onClose={() => setTaskDialog(null)}
           onSaved={saved => {
-            setCurrentNote(previous => previous?.id === saved.id ? saved : previous)
             onNoteSaved(saved)
           }}
           onOpen={target => {

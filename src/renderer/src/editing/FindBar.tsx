@@ -3,8 +3,8 @@ import { ChevronDown, ChevronUp, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { findMatches, replaceMatches, searchKey } from './search'
 
-export function FindBar({ editor, showError, quick }: {
-  editor: Editor; showError: (message: string, tone: 'error') => void; quick: boolean
+export function FindBar({ editor, showError, quick, active }: {
+  editor: Editor; showError: (message: string, tone: 'error') => void; quick: boolean; active: boolean
 }) {
   const [mode, setMode] = useState<'find' | 'replace' | null>(null)
   const [query, setQuery] = useState('')
@@ -23,6 +23,7 @@ export function FindBar({ editor, showError, quick }: {
   }
 
   useEffect(() => {
+    if (!active) return
     function handleShortcut(event: KeyboardEvent) {
       if (event.defaultPrevented || document.querySelector('[role="dialog"]')) return
       if (event.key === 'Escape' && mode) {
@@ -44,14 +45,14 @@ export function FindBar({ editor, showError, quick }: {
     }
     window.addEventListener('keydown', handleShortcut)
     return () => window.removeEventListener('keydown', handleShortcut)
-  }, [editor, mode])
+  }, [editor, mode, active])
 
   useEffect(() => {
     if (!mode) return
     const update = () => setDoc(editor.state.doc)
     editor.on('update', update)
     return () => { editor.off('update', update) }
-  }, [editor, mode])
+  }, [editor, mode, active])
 
   useEffect(() => {
     if (editor.isDestroyed || editor.state.doc !== doc && mode) return

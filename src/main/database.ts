@@ -1,3 +1,5 @@
+import { indexDocument } from '../shared/notebook'
+import { TemplateStore } from './templates'
 import { managedPath, MediaStore } from './media'
 import { identifyBoxes, TaskStore } from './tasks'
 import { randomUUID } from 'node:crypto'
@@ -78,6 +80,7 @@ export function openNotesDatabase(root: string): NotesDatabase {
 
 export class NotesDatabase {
   private readonly db: DatabaseSync
+  readonly templates: TemplateStore
   readonly media: MediaStore
   readonly tasks: TaskStore
   readonly dataRoot: string
@@ -88,6 +91,7 @@ export class NotesDatabase {
     this.dataRoot = dataRoot
     this.attachmentsRoot = join(dataRoot, 'attachments')
     this.db = new DatabaseSync(join(dataRoot, 'notes.db'))
+    this.templates = new TemplateStore(this.db, this, work => this.transaction(work))
     this.media = new MediaStore(this.db, this.attachmentsRoot)
     this.tasks = new TaskStore(this.db, work => this.transaction(work))
     try {
@@ -100,6 +104,7 @@ export class NotesDatabase {
       this.transaction(() => {
         this.migrate()
         this.media.migrate()
+        this.templates.migrate()
         this.tasks.migrate()
         this.ensureDefaultProject()
         if (upgrading) {
@@ -506,6 +511,7 @@ export class NotesDatabase {
     const summary = this.mapSummary(row)
     const contentJson = jsonParse<Record<string, unknown>>(String(row.content_json), {type: 'doc', content: []})
     identifyBoxes(contentJson)
+    indexDocument(noteId, summary.title, contentJson)
     return {
       ...summary,
       contentJson,
@@ -515,7 +521,12 @@ export class NotesDatabase {
     }
   }
 
-  saveNote(input: SaveNoteInput): NoteRecord {
+  referenceIndex(project: string) {
+    return this.db.prepare('SELECT id, title, content_json FROM notes WHERE project_id=? AND deleted_at IS NULL')
+      .all(project).map(row => indexDocument(String(row.id), String(row.title), jsonParse(String(row.content_json), {})))
+  }
+
+  saveNote(input: SaveNoteInput, attach?: (id: string) => void): NoteRecord {
     const project = this.getProject(input.projectId)
     if (!project || project.archivedAt) throw new Error('当前项目不可用')
     if (!NOTE_TYPE_META[input.type]) throw new Error('笔记类型无效')
@@ -590,6 +601,7 @@ export class NotesDatabase {
             )
         }
         this.syncTags(id, input.projectId, tags)
+        attach?.(id)
         this.tasks.sync(id, input.projectId, savedDate, structuredClone(input.contentJson), input.contentHtml)
         const note = this.getNote(id)
         if (!note) throw new Error('笔记保存失败')

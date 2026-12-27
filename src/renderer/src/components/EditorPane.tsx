@@ -1,3 +1,5 @@
+import { NoteReference, ReferenceTools, type Destination, type OpenNote } from '../notebook/References'
+import type { ReferenceEntry, TemplateInput } from '../../../shared/notebook'
 import { Extension } from '@tiptap/core'
 import { useEditor, EditorContent, useEditorState } from '@tiptap/react'
 import { StarterKit } from '@tiptap/starter-kit'
@@ -28,7 +30,7 @@ import {
   Italic,
   List,
   ListOrdered,
-  MoreHorizontal,
+  BookCopy,
   MoveRight,
   Redo2,
   Save,
@@ -241,6 +243,41 @@ const ResizableImage = Image.extend({
   }
 })
 
+export function richExtensions(type: NoteType | null) {
+  return [
+    StarterKit.configure({
+      heading: { levels: [1, 2, 3] },
+      link: false,
+      codeBlock: false,
+      underline: {}
+    }),
+    NoteReference,
+    ...editorExtensions,
+    DiagramNode,
+    CodeBlock,
+    TextAlign.configure({ types: ['heading', 'paragraph'] }),
+    TextStyle,
+    FontSize,
+    LineHeight,
+    FontFamily,
+    Color,
+    Highlight.configure({ multicolor: true }),
+    ResizableImage.configure({ allowBase64: false, inline: false }),
+    Placeholder.configure({
+      placeholder: () =>
+        type === 'quick'
+          ? '写一条 50 字以内的小记……'
+          : '开始记录今天的学习与思考……'
+    }),
+    TaskList,
+    SyncedTaskItem,
+    Table.configure({ resizable: true }),
+    TableRow,
+    TableHeader,
+    TableCell
+  ]
+}
+
 const EMPTY_EDITOR_STATE = {
   bold: false,
   italic: false,
@@ -262,7 +299,11 @@ const EMPTY_EDITOR_STATE = {
 
 interface EditorPaneProps {
   projectNotes: NoteSummary[]
-  onOpenNote: (id: string) => void
+  onOpenNote: OpenNote
+  focused: boolean
+  index: ReferenceEntry[]
+  destination?: Destination
+  onTemplate: (input: TemplateInput) => void
   note: NoteRecord | null
   project: ProjectRecord
   typography: Typography
@@ -288,6 +329,10 @@ export function EditorPane(props: EditorPaneProps) {
 function EditorSession({
   projectNotes,
   onOpenNote,
+  focused,
+  index,
+  destination,
+  onTemplate,
   typography,
   note,
   project,
@@ -320,40 +365,7 @@ function EditorSession({
   const noteTypeRef = useRef<NoteType | null>(note?.type ?? null)
   onShowToastRef.current = onShowToast
 
-  const extensions = useMemo(
-    () => [
-      StarterKit.configure({
-        heading: { levels: [1, 2, 3] },
-        link: false,
-        codeBlock: false,
-        underline: {}
-      }),
-      ...editorExtensions,
-      DiagramNode,
-      CodeBlock,
-      TextAlign.configure({ types: ['heading', 'paragraph'] }),
-      TextStyle,
-      FontSize,
-      LineHeight,
-      FontFamily,
-      Color,
-      Highlight.configure({ multicolor: true }),
-      ResizableImage.configure({ allowBase64: false, inline: false }),
-      Placeholder.configure({
-        placeholder: () =>
-          noteTypeRef.current === 'quick'
-            ? '写一条 50 字以内的小记……'
-            : '开始记录今天的学习与思考……'
-      }),
-      TaskList,
-      SyncedTaskItem,
-      Table.configure({ resizable: true }),
-      TableRow,
-      TableHeader,
-      TableCell
-    ],
-    []
-  )
+  const extensions = useMemo(() => richExtensions(noteTypeRef.current), [])
 
   const editor = useEditor({
     extensions,
@@ -460,15 +472,16 @@ function EditorSession({
   const active = editorState ?? EMPTY_EDITOR_STATE
 
   useEffect(() => {
+    if (!focused || note?.deletedAt) return
     const handleSaveShortcut = (event: KeyboardEvent) => {
-      if (!event.defaultPrevented && (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
+      if (!event.defaultPrevented && !document.querySelector('[role="dialog"]') && (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
         event.preventDefault()
         void persistNow()
       }
     }
     window.addEventListener('keydown', handleSaveShortcut)
     return () => window.removeEventListener('keydown', handleSaveShortcut)
-  }, [persistNow])
+  }, [persistNow, focused, note?.deletedAt])
 
   const addTag = () => {
     const value = tagInput.trim().replace(/^#/, '')
@@ -600,24 +613,29 @@ function EditorSession({
             </>
           ) : (
             <>
-              <button className="button ghost" type="button" onClick={() => void persistNow()}>
+              <button className="button ghost" type="button" title="保存" onClick={() => void persistNow()}>
                 <Save size={14} />
                 {saveMode === 'manual' ? '保存' : '立即保存'}
               </button>
               {editor && <MediaTools key={note.id} editor={editor} note={note} />}
-              <button className="button ghost" type="button" onClick={onExportRequest}>
+              <button className="button ghost" type="button" title="导出" onClick={onExportRequest}>
                 <Download size={14} />
                 导出
               </button>
-              <button className="button ghost" type="button" onClick={onMoveRequest}>
+              <button className="button ghost" type="button" title="移动" onClick={onMoveRequest}>
                 <MoveRight size={14} />
                 移动
               </button>
               <button className="icon-button" type="button" aria-label="删除笔记" title="删除笔记" onClick={onDelete}>
                 <Trash2 size={15} />
               </button>
-              <button className="icon-button" type="button" aria-label="更多操作" title="更多操作">
-                <MoreHorizontal size={16} />
+              {editor && <ReferenceTools editor={editor} index={index} noteId={note.id} open={onOpenNote}
+                destination={destination} />}
+              <button className="icon-button" type="button" aria-label="另存为模板" title="另存为模板" onClick={() => {
+                const value = latestRef.current
+                if (value) onTemplate({ ...value, sourceId: note.id, type: note.type, name: value.title, global: false })
+              }}>
+                <BookCopy size={15} />
               </button>
             </>
           )}
@@ -637,7 +655,7 @@ function EditorSession({
           if (saveState === 'dirty' && saveMode === 'auto') void persistNow()
         }}
       >
-        {editor && <FindBar editor={editor} showError={onShowToast} quick={note.type === 'quick'} />}
+        {editor && <FindBar active={focused} editor={editor} showError={onShowToast} quick={note.type === 'quick'} />}
         <div
           className="editor-page"
           style={{ '--page-margin': `${pageMargin}px` } as React.CSSProperties}
