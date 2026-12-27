@@ -36,7 +36,6 @@ export class WorkspaceService {
     weeklyReviewEnabledByProject: Record<string, boolean>
     dataRoot: string
   } {
-    this.db.purgeExpiredTrash()
     const projects = this.db.listProjects(true)
     const activeProjects = projects.filter((project) => !project.archivedAt)
     const storedSettings = this.db.getSettings()

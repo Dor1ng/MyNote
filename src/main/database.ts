@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { existsSync, rmSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
+import { prepareUpgrade, UPGRADE_VERSION } from './upgrade'
 import {
   DEFAULT_QUOTA_BYTES,
   MAX_QUOTA_BYTES,
@@ -62,16 +63,29 @@ export class NotesDatabase {
   private readonly db: DatabaseSync
   readonly dataRoot: string
   readonly attachmentsRoot: string
+  readonly upgraded: boolean
 
   constructor(dataRoot: string) {
+    prepareUpgrade(dataRoot)
     this.dataRoot = dataRoot
     this.attachmentsRoot = join(dataRoot, 'attachments')
     this.db = new DatabaseSync(join(dataRoot, 'notes.db'))
-    this.db.exec('PRAGMA journal_mode = WAL;')
-    this.db.exec('PRAGMA synchronous = NORMAL;')
-    this.db.exec('PRAGMA foreign_keys = ON;')
-    this.migrate()
-    this.ensureDefaultProject()
+    try {
+      const version = Number(this.db.prepare('PRAGMA user_version').get()?.user_version)
+      this.upgraded = version < UPGRADE_VERSION &&
+        Boolean(this.db.prepare("SELECT 1 FROM sqlite_schema WHERE name = 'notes'").get())
+      this.db.exec('PRAGMA journal_mode = WAL;')
+      this.db.exec('PRAGMA synchronous = NORMAL;')
+      this.db.exec('PRAGMA foreign_keys = ON;')
+      this.transaction(() => {
+        this.migrate()
+        this.ensureDefaultProject()
+        if (version < UPGRADE_VERSION) this.db.exec(`PRAGMA user_version = ${UPGRADE_VERSION}`)
+      })
+    } catch (error) {
+      this.db.close()
+      throw error
+    }
   }
 
   close(): void {

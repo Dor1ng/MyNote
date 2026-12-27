@@ -1,7 +1,7 @@
 import { mkdirSync } from 'node:fs'
 import { join, resolve, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { app, BrowserWindow, Menu, net, protocol, shell } from 'electron'
+import { app, BrowserWindow, dialog, Menu, net, protocol, shell } from 'electron'
 import { NotesDatabase } from './database'
 import { registerIpc } from './ipc'
 import { WorkspaceService } from './workspace'
@@ -86,9 +86,15 @@ async function registerAssetProtocol(database: NotesDatabase): Promise<void> {
 app.whenReady().then(async () => {
   Menu.setApplicationMenu(null)
   const root = dataRoot()
-  mkdirSync(root, { recursive: true })
-  db = new NotesDatabase(root)
-  db.purgeExpiredTrash()
+  try {
+    mkdirSync(root, { recursive: true })
+    db = new NotesDatabase(root)
+    if (!db.upgraded) db.purgeExpiredTrash()
+  } catch (error) {
+    dialog.showErrorBox('我的笔记启动失败', error instanceof Error ? error.message : String(error))
+    app.quit()
+    return
+  }
   await registerAssetProtocol(db)
   const workspace = new WorkspaceService(db)
   registerIpc(db, workspace)
