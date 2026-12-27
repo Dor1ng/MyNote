@@ -60,6 +60,16 @@ describe('indentation', () => {
     expect(indentSelection(state, true).doc.textContent).toBe('a\nb\nc')
     expect(indentSelection(state, false).doc.textContent).toBe('    \ta\n      b\nc')
   })
+  it.each(['codeBlock', 'hardBreak'])('outdents only the caret line in a %s', kind => {
+    const block = kind === 'codeBlock'
+      ? schema.node('codeBlock', null, text('a\n    b\n    c'))
+      : para(text('a'), schema.node('hardBreak'), text('    b'), schema.node('hardBreak'), text('    c'))
+    const lines = schema.node('doc', null, [block])
+    const at = (pos: number) => EditorState.create({ doc: lines, selection: TextSelection.create(lines, pos) })
+    expect(indentSelection(at(2), true).doc.eq(lines)).toBe(true)
+    const changed = indentSelection(at(3), true).doc
+    expect(changed.textBetween(0, changed.content.size, '', '\n')).toBe('a\nb\n    c')
+  })
   it('inserts spaces at a caret and outdents after a hard break', () => {
     const lines = schema.node('doc', null, [para(text('abc'), schema.node('hardBreak'), text('    d'))])
     const at = (pos: number) => EditorState.create({ doc: lines, selection: TextSelection.create(lines, pos) })

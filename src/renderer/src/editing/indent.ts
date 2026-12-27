@@ -19,7 +19,7 @@ export function indentSelection(state: EditorState, outdent: boolean) {
     const text = block.textBetween(0, block.content.size, '', node => node.type.name === 'hardBreak' ? '\n' : '\ufffc')
     let start = pos + 1
     for (const line of text.split('\n')) {
-      if (start + line.length >= from && (empty || start < to)) {
+      if (start + line.length >= from && (empty ? start <= from : start < to)) {
         lines.push({ pos: start, length: line.match(/^(?:\t| {1,4})/)?.[0].length ?? 0 })
       }
       start += line.length + 1
