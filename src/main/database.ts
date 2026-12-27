@@ -1,3 +1,4 @@
+import { managedPath, MediaStore } from './media'
 import { randomUUID } from 'node:crypto'
 import { existsSync, rmSync, statSync } from 'node:fs'
 import { join } from 'node:path'
@@ -76,6 +77,7 @@ export function openNotesDatabase(root: string): NotesDatabase {
 
 export class NotesDatabase {
   private readonly db: DatabaseSync
+  readonly media: MediaStore
   readonly dataRoot: string
   readonly attachmentsRoot: string
 
@@ -84,6 +86,7 @@ export class NotesDatabase {
     this.dataRoot = dataRoot
     this.attachmentsRoot = join(dataRoot, 'attachments')
     this.db = new DatabaseSync(join(dataRoot, 'notes.db'))
+    this.media = new MediaStore(this.db, this.attachmentsRoot)
     try {
       const version = Number(this.db.prepare('PRAGMA user_version').get()?.user_version)
       const upgrading = version < UPGRADE_VERSION &&
@@ -93,6 +96,7 @@ export class NotesDatabase {
       this.db.exec('PRAGMA foreign_keys = ON;')
       this.transaction(() => {
         this.migrate()
+        this.media.migrate()
         this.ensureDefaultProject()
         if (upgrading) {
           this.db.prepare('INSERT INTO upgrade_history(version, upgraded_at) VALUES (?, ?)')
@@ -725,7 +729,10 @@ export class NotesDatabase {
       this.db
         .prepare(`SELECT relative_path FROM attachments WHERE note_id IN (${noteIds.map(() => '?').join(',')})`)
         .all(...noteIds) as Row[]
-    ).map((row) => join(this.dataRoot, String(row.relative_path)))
+    ).flatMap(row => {
+      try { return [managedPath(this.attachmentsRoot, String(row.relative_path))] }
+      catch { return [] } // Missing or outside managed storage: leave it untouched.
+    })
   }
 
   private removeAttachmentFiles(paths: string[]): void {
@@ -764,18 +771,19 @@ export class NotesDatabase {
     const value = query.query.trim()
     if (!value) return this.listNotes({ projectId: query.projectId, type: query.type })
     const params: any[] = [query.projectId]
+    const ocrMatch = 'SELECT a.note_id FROM image_ocr o JOIN attachments a ON a.id = o.attachment_id WHERE instr(lower(o.text), lower(?)) > 0'
     let sql: string
     if ([...value].length >= 3) {
       const ftsQuery = `"${value.replace(/"/g, '""')}"`
       sql = `
         SELECT n.*, COALESCE(GROUP_CONCAT(t.name, char(31)), '') AS tag_names
-        FROM notes_fts f
-        JOIN notes n ON n.rowid = f.rowid
+        FROM notes n
         LEFT JOIN note_tags nt ON nt.note_id = n.id
         LEFT JOIN tags t ON t.id = nt.tag_id
-        WHERE notes_fts MATCH ? AND n.project_id = ? AND n.deleted_at IS NULL
+        WHERE n.project_id = ? AND n.deleted_at IS NULL
+          AND (n.rowid IN (SELECT rowid FROM notes_fts WHERE notes_fts MATCH ?) OR n.id IN (${ocrMatch}))
       `
-      params.unshift(ftsQuery)
+      params.push(ftsQuery, value)
     } else {
       const like = `%${value}%`
       sql = `
@@ -784,9 +792,9 @@ export class NotesDatabase {
         LEFT JOIN note_tags nt ON nt.note_id = n.id
         LEFT JOIN tags t ON t.id = nt.tag_id
         WHERE n.project_id = ? AND n.deleted_at IS NULL
-          AND (n.title LIKE ? OR n.plain_text LIKE ? OR n.tags_text LIKE ?)
+          AND (n.title LIKE ? OR n.plain_text LIKE ? OR n.tags_text LIKE ? OR n.id IN (${ocrMatch}))
       `
-      params.push(like, like, like)
+      params.push(like, like, like, value)
     }
     if (query.type && query.type !== 'all') {
       sql += ' AND n.type = ?'

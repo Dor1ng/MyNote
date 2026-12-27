@@ -1,5 +1,5 @@
 import { mkdirSync } from 'node:fs'
-import { join, resolve, sep } from 'node:path'
+import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { app, BrowserWindow, dialog, Menu, net, protocol, shell } from 'electron'
 import { NotesDatabase, openNotesDatabase } from './database'
@@ -76,7 +76,6 @@ function createWindow(): void {
 }
 
 async function registerAssetProtocol(database: NotesDatabase): Promise<void> {
-  const root = resolve(database.attachmentsRoot)
   protocol.handle('my-notes-asset', (request) => {
     try {
       const requestUrl = new URL(request.url)
@@ -84,10 +83,7 @@ async function registerAssetProtocol(database: NotesDatabase): Promise<void> {
         return new Response('Not found', { status: 404 })
       }
       const relativePath = decodeURIComponent(requestUrl.pathname).replace(/^\/+/, '')
-      const filePath = resolve(root, relativePath)
-      if (filePath !== root && !filePath.startsWith(`${root}${sep}`)) {
-        return new Response('Forbidden', { status: 403 })
-      }
+      const filePath = database.media.imagePath(relativePath)
       return net.fetch(pathToFileURL(filePath).toString())
     } catch {
       return new Response('Not found', { status: 404 })

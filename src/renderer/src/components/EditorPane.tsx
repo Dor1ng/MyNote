@@ -6,6 +6,7 @@ import { TextAlign } from '@tiptap/extension-text-align'
 import { Highlight } from '@tiptap/extension-highlight'
 import { Color } from '@tiptap/extension-color'
 import { FontFamily } from '@tiptap/extension-font-family'
+import { MediaTools } from '../media/MediaTools'
 import { Image } from '@tiptap/extension-image'
 import { Placeholder } from '@tiptap/extension-placeholder'
 import { TaskList } from '@tiptap/extension-task-list'
@@ -518,7 +519,7 @@ function EditorSession({
     queueSave()
   }
 
-  const uploadImage = async (file: File) => {
+  const uploadImage = async (file: File, pasted: boolean) => {
     if (!note || !editor) return
     if (!['image/png', 'image/jpeg', 'image/webp', 'image/gif'].includes(file.type)) {
       onShowToast('仅支持 PNG、JPEG、WebP 和 GIF 图片', 'error')
@@ -535,15 +536,16 @@ function EditorSession({
       })
       if (editor.isDestroyed || !editor.isEditable) return
       editor.chain().focus().setImage({ src: attachment.url, alt: attachment.fileName }).run()
+      if (pasted) editor.view.dom.dispatchEvent(new CustomEvent('media-paste', { detail: attachment }))
       onShowToast('图片已保存到本地附件目录')
     } catch (error) {
       onShowToast(extractErrorMessage(error), 'error')
     }
   }
 
-  const handleImageFiles = (files: FileList | File[]) => {
+  const handleImageFiles = (files: FileList | File[], pasted = false) => {
     const list = [...files].filter((file) => file.type.startsWith('image/'))
-    for (const file of list) void uploadImage(file)
+    for (const file of list) void uploadImage(file, pasted)
     return list.length > 0
   }
 
@@ -601,6 +603,7 @@ function EditorSession({
                 <Save size={14} />
                 {saveMode === 'manual' ? '保存' : '立即保存'}
               </button>
+              {editor && <MediaTools key={note.id} editor={editor} note={note} />}
               <button className="button ghost" type="button" onClick={onExportRequest}>
                 <Download size={14} />
                 导出
@@ -949,8 +952,11 @@ function EditorSession({
 
           <div
             className="editor-content-shell"
-            onPaste={(event) => {
-              if (handleImageFiles(event.clipboardData.files)) event.preventDefault()
+            onPasteCapture={(event) => {
+              if (!isDeleted && handleImageFiles(event.clipboardData.files, true)) {
+                event.preventDefault()
+                event.stopPropagation()
+              }
             }}
             onDrop={(event) => {
               if (handleImageFiles(event.dataTransfer.files)) event.preventDefault()

@@ -14,6 +14,8 @@ import type {
 import { NotesDatabase } from './database'
 import { normalizeDate, sanitizeFileName } from './utils'
 import { createBackupArchive } from './backup'
+import { pdfNotes, printNotes } from './pdf'
+import type { PdfRequest } from '../shared/media'
 import { renderExportDocument } from './export-format'
 
 const IMAGE_MIME_EXTENSIONS: Record<string, string> = {
@@ -63,11 +65,13 @@ export class WorkspaceService {
     const note = this.db.getNote(input.noteId)
     if (!note || note.projectId !== input.projectId) throw new Error('目标笔记不存在')
     const mimeType = input.mimeType.toLowerCase()
-    const extension = IMAGE_MIME_EXTENSIONS[mimeType]
-    if (!extension) throw new Error('仅支持 PNG、JPEG、WebP 和 GIF 图片')
+    const isPdf = mimeType === 'application/pdf'
+    const extension = isPdf ? '.pdf' : Object.hasOwn(IMAGE_MIME_EXTENSIONS, mimeType) && IMAGE_MIME_EXTENSIONS[mimeType]
+    if (!extension) throw new Error('仅支持 PDF 和 PNG、JPEG、WebP、GIF 图片')
     const bytes = Buffer.from(input.bytes)
-    if (bytes.byteLength <= 0) throw new Error('图片内容为空')
-    if (bytes.byteLength > 50 * 1024 * 1024) throw new Error('单张图片不能超过 50MB')
+    if (isPdf && bytes.subarray(0, 5).toString() !== '%PDF-') throw new Error('文件不是有效的 PDF')
+    if (bytes.byteLength <= 0) throw new Error('附件内容为空')
+    if (bytes.byteLength > 50 * 1024 * 1024) throw new Error('单个附件不能超过 50MB')
     this.db.ensureAttachmentCapacity(bytes.byteLength)
     mkdirSync(this.db.attachmentsRoot, { recursive: true })
     const id = randomUUID()
@@ -90,6 +94,36 @@ export class WorkspaceService {
       rmSync(absolutePath, { force: true })
       throw error
     }
+  }
+
+  private previews = new Map<string, { bytes: Buffer; name: string }>()
+
+  async previewPdf(request: PdfRequest) {
+    const notes = pdfNotes(this.db, request)
+    const bytes = await printNotes(this.db, notes, request)
+    const token = randomUUID()
+    const title = request.scope === 'note' ? notes[0].title : this.db.getProject(request.projectId)!.name
+    const name = notes[0].noteDate + '_' + sanitizeFileName(title) + '.pdf'
+    // Bound abandoned previews, including after reloading the renderer.
+    if (this.previews.size >= 3) this.previews.delete(this.previews.keys().next().value!)
+    this.previews.set(token, { bytes, name })
+    return { token, bytes }
+  }
+
+  discardPdf(token: string) {
+    this.previews.delete(token)
+  }
+
+  async savePdf(token: string): Promise<ExportResult> {
+    const preview = this.previews.get(token)
+    if (!preview) throw new Error('请重新预览')
+    const result = await this.showSaveDialog({ title: '保存 PDF', defaultPath: preview.name,
+      filters: [{ name: 'PDF', extensions: ['pdf'] }] })
+    if (!result.filePath || result.canceled) return { canceled: true }
+    const path = /\.pdf$/i.test(result.filePath) ? result.filePath : result.filePath + '.pdf'
+    writeFileSync(path, preview.bytes)
+    this.discardPdf(token)
+    return { canceled: false, path, fileCount: 1 }
   }
 
   async exportNotes(request: ExportRequest): Promise<ExportResult> {
