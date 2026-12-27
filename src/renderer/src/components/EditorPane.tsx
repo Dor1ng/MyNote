@@ -38,6 +38,7 @@ import {
   Undo2
 } from 'lucide-react'
 import { CodeBlock } from '../editing/codeBlock'
+import { DiagramNode, DiagramTools } from '../diagram/DiagramTools'
 import { editorExtensions } from '../editing/extensions'
 import { FindBar } from '../editing/FindBar'
 import { Highlighter } from '../editing/Highlighter'
@@ -45,7 +46,7 @@ import { useNoteDraft } from '../editing/drafts'
 import { FontSelect, SizeInput, type Typography } from '../editing/Typography'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { NOTE_TYPE_META } from '../../../shared/constants'
-import type { NoteRecord, NoteStatus, NoteType, ProjectRecord, SaveNoteInput } from '../../../shared/types'
+import type { NoteRecord, NoteStatus, NoteSummary, NoteType, ProjectRecord, SaveNoteInput } from '../../../shared/types'
 import { extractErrorMessage, formatChineseDate } from '../utils'
 
 const FontSize = Extension.create({
@@ -259,6 +260,8 @@ const EMPTY_EDITOR_STATE = {
 }
 
 interface EditorPaneProps {
+  projectNotes: NoteSummary[]
+  onOpenNote: (id: string) => void
   note: NoteRecord | null
   project: ProjectRecord
   typography: Typography
@@ -282,6 +285,8 @@ export function EditorPane(props: EditorPaneProps) {
 }
 
 function EditorSession({
+  projectNotes,
+  onOpenNote,
   typography,
   note,
   project,
@@ -323,6 +328,7 @@ function EditorSession({
         underline: {}
       }),
       ...editorExtensions,
+      DiagramNode,
       CodeBlock,
       TextAlign.configure({ types: ['heading', 'paragraph'] }),
       TextStyle,
@@ -896,6 +902,7 @@ function EditorSession({
               <ToolbarButton label="插入图片" onClick={() => fileInputRef.current?.click()}>
                 <ImageIcon size={15} />
               </ToolbarButton>
+              {note.type !== 'quick' && <DiagramTools editor={editor} notes={projectNotes} onOpenNote={onOpenNote} />}
               <ToolbarButton label="行内代码" active={active.code} onClick={() => editor.chain().focus().toggleCode().run()}>
                 <Code size={15} />
               </ToolbarButton>

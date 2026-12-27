@@ -756,6 +756,17 @@ export default function App() {
 
         <EditorPane
           note={currentNote}
+          projectNotes={allProjectNotes.filter(item => item.projectId === currentProject.id && !item.deletedAt)}
+          onOpenNote={id => {
+            const target = allProjectNotes.find(item => item.id === id && item.projectId === currentProject.id && !item.deletedAt)
+            if (!target) return showToast('链接已失效，笔记已删除或移出当前项目', 'error')
+            setTypeFilter('all')
+            setSelectedTag(null)
+            setSearchText('')
+            setDebouncedSearch('')
+            setSelectedNoteId(target.id)
+            void selectDate(target.noteDate).catch(showError)
+          }}
           project={currentProject}
           typography={snapshot.settings}
           pageMargin={snapshot.settings.pageMargin}
