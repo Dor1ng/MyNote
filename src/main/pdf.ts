@@ -86,7 +86,8 @@ async function compose(notes: PrintNote[], settings: AppSettings, width: number,
         el.style.fontSize = settings.codeFontSize + 'px'
       }
       for (const prop of ['font-family','font-size','color','background-color','text-align','text-decoration','padding-left','margin-left']) {
-        el.style.setProperty(prop, node.style.getPropertyValue(prop))
+        const value = node.style.getPropertyValue(prop)
+        if (value) el.style.setProperty(prop, value)
       }
       if (tag === 'code') el.dataset.language = node.className.match(/\blanguage-([\w+-]+)/)?.[1] ?? ''
       if (tag === 'img') el.style.width = node.style.width
