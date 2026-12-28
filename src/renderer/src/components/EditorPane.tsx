@@ -40,7 +40,7 @@ import {
   Underline as UnderlineIcon,
   Undo2
 } from 'lucide-react'
-import { CodeBlock } from '../editing/codeBlock'
+import { CodeBlock, setCodeHighlight } from '../editing/codeBlock'
 import { DiagramNode, DiagramTools } from '../diagram/DiagramTools'
 import { editorExtensions } from '../editing/extensions'
 import { FindBar } from '../editing/FindBar'
@@ -470,6 +470,10 @@ function EditorSession({
     }
   })
   const active = editorState ?? EMPTY_EDITOR_STATE
+
+  useEffect(() => {
+    if (editor) setCodeHighlight(editor, typography.codeHighlight)
+  }, [editor, typography.codeHighlight])
 
   useEffect(() => {
     if (!focused || note?.deletedAt) return

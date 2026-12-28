@@ -319,10 +319,10 @@ await page.getByRole('button', { name: '打开设置' }).click()
 const changelogDialog = page.getByRole('dialog', { name: '设置' })
 await changelogDialog.getByRole('button', { name: '更新日志' }).click()
 const versions = await changelogDialog.locator('.changelog-entry strong').allTextContents()
-if (versions.join(',') !== 'v1.1.0,v1.0.2,v1.0.1,v1.0.0') {
+if (versions.join(',') !== 'v1.1.01,v1.1.0,v1.0.2,v1.0.1,v1.0.0') {
   throw new Error(`Unexpected changelog versions: ${versions.join(', ')}`)
 }
-await changelogDialog.getByText('我的笔记 1.1.0').waitFor()
+await changelogDialog.getByText('我的笔记 1.1.01').waitFor()
 await changelogDialog.getByLabel('关闭', { exact: true }).click()
 
 await page.emulateMedia({ colorScheme: 'dark' })

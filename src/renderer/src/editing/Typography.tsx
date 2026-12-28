@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { AppSettings } from '../../../shared/types'
 
-export type Typography = Pick<AppSettings, 'bodyFont' | 'bodyFontSize' | 'codeFont' | 'codeFontSize'>
+export type Typography = Pick<AppSettings, 'bodyFont' | 'bodyFontSize' | 'codeFont' | 'codeFontSize' | 'codeHighlight'>
 
 const known = new Map([
   ['DengXian', '等线'], ['Microsoft YaHei UI', '微软雅黑'], ['SimSun', '宋体'],

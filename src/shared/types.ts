@@ -77,6 +77,7 @@ export interface AppSettings {
   bodyFontSize: number
   codeFont: string
   codeFontSize: number
+  codeHighlight: boolean
   saveMode: 'auto' | 'manual'
   autoSaveSeconds: number
   currentProjectId: string | null

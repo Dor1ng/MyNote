@@ -51,6 +51,7 @@ export function SettingsDialog({
     bodyFont: settings.bodyFont,
     bodyFontSize: settings.bodyFontSize,
     codeFont: settings.codeFont,
+    codeHighlight: settings.codeHighlight,
     codeFontSize: settings.codeFontSize
   }))
   const [pageMargin, setPageMargin] = useState(String(settings.pageMargin))
@@ -162,6 +163,11 @@ export function SettingsDialog({
                   </div>
                 </div>
                 <FontSettings value={typography} onChange={setTypography} />
+                <label className="field horizontal-field">
+                  <span>自动识别代码语言并高亮语法</span>
+                  <input type="checkbox" checked={typography.codeHighlight}
+                    onChange={event => setTypography({ ...typography, codeHighlight: event.target.checked })} />
+                </label>
                 <label className="field horizontal-field">
                   <span>左右页边距</span>
                   <span className="input-suffix">

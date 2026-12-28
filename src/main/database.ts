@@ -61,6 +61,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   bodyFontSize: 16,
   codeFont: 'Consolas',
   codeFontSize: 14,
+  codeHighlight: false,
   saveMode: 'auto',
   autoSaveSeconds: 5,
   currentProjectId: null,
@@ -301,6 +302,7 @@ export class NotesDatabase {
       bodyFont: this.getSetting('bodyFont', DEFAULT_SETTINGS.bodyFont),
       bodyFontSize: this.getSetting('bodyFontSize', DEFAULT_SETTINGS.bodyFontSize),
       codeFont: this.getSetting('codeFont', DEFAULT_SETTINGS.codeFont),
+      codeHighlight: this.getSetting('codeHighlight', DEFAULT_SETTINGS.codeHighlight),
       codeFontSize: this.getSetting('codeFontSize', DEFAULT_SETTINGS.codeFontSize),
       saveMode: this.getSetting('saveMode', DEFAULT_SETTINGS.saveMode),
       autoSaveSeconds: this.getSetting('autoSaveSeconds', DEFAULT_SETTINGS.autoSaveSeconds),
@@ -347,6 +349,7 @@ export class NotesDatabase {
     for (const key of [...fonts, ...sizes]) {
       if (patch[key] !== undefined) this.setSetting(key, patch[key])
     }
+    if (patch.codeHighlight !== undefined) this.setSetting('codeHighlight', Boolean(patch.codeHighlight))
     if (patch.saveMode !== undefined) {
       this.setSetting('saveMode', patch.saveMode === 'manual' ? 'manual' : 'auto')
     }

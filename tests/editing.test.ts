@@ -88,6 +88,9 @@ it('persists independent font settings and rejects invalid sizes in an isolated 
   const root = mkdtempSync(join(tmpdir(), 'my-notes-fonts-'))
   let db = new NotesDatabase(root)
   try {
+    expect(db.getSettings().codeHighlight).toBe(false)
+    db.updateSettings({ codeHighlight: true })
+    expect(db.getSettings().codeHighlight).toBe(true)
     const settings = { bodyFont: 'KaiTi', bodyFontSize: 23, codeFont: 'Consolas', codeFontSize: 17 }
     db.updateSettings(settings)
     db.close()

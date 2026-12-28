@@ -58,9 +58,6 @@ export function FindBar({ editor, showError, quick, active }: {
     if (editor.isDestroyed || editor.state.doc !== doc && mode) return
     editor.view.dispatch(editor.state.tr.setMeta(searchKey, { matches, index: current }))
     const hit = editor.view.dom.querySelector('.note-match.current')
-    if (hit?.closest('pre[hidden]')) {
-      hit.closest('.code-block')?.querySelector<HTMLButtonElement>('.code-fold')?.click()
-    }
     hit?.scrollIntoView({ block: 'center', inline: 'nearest' })
   }, [editor, matches, current, doc, mode])
 

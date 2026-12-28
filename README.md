@@ -4,12 +4,14 @@ Windows 本地优先的每日学习复盘应用。应用采用“项目 → 日�
 
 ## Windows 快速体验
 
-[下载 Windows x64 安装包](https://github.com/Dor1ng/MyNote/releases/download/v1.0.2/MyNote-1.0.2-x64.exe) · [版本说明和 SHA-256](https://github.com/Dor1ng/MyNote/releases/tag/v1.0.2)
+[下载 Windows x64 安装包](https://github.com/Dor1ng/MyNote/releases/download/v1.1.01/MyNote-1.1.01-x64.exe) · [版本说明和 SHA-256](https://github.com/Dor1ng/MyNote/releases/tag/v1.1.01)
+
+当前版本为 1.1.01（Windows 文件版本 1.1.1）。[查看更新日志](CHANGELOG.md)
 
 安装版无需 Node.js 或 pnpm。已有数据请先在设置中备份。安装包未签名，Windows 可能提示未知发布者。在下载目录打开 PowerShell，核对下列命令的输出与发布页一致。若不一致，请勿运行。
 
 ```powershell
-Get-FileHash .\MyNote-1.0.2-x64.exe -Algorithm SHA256
+Get-FileHash .\MyNote-1.1.01-x64.exe -Algorithm SHA256
 ```
 
 1. 双击安装包，按向导选择安装位置。安装后打开“我的笔记”。

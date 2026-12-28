@@ -8,9 +8,19 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
-    version: '1.1.0',
+    version: '1.1.01',
     date: '2026-12-28',
     commit: '本次更新',
+    title: '简化代码块显示',
+    changes: [
+      '代码块恢复简洁样式，移除行号和顶部的语言选择、换行、折叠、复制等控件，保留字体和字号设置。',
+      '代码语言自动识别和语法高亮默认关闭。需要时可在“设置 → 通用 → 编辑器页面”中开启，保存后立即生效。'
+    ]
+  },
+  {
+    version: '1.1.0',
+    date: '2026-12-28',
+    commit: '4336ddd',
     title: '分屏编辑、待办、绘图与 PDF 阅读',
     changes: [
       '在“全部日期”中按天浏览笔记，可调整排序、按类型筛选。',
